@@ -532,7 +532,7 @@
     }
 
     .export-toolbar button {
-      flex: 1 1 200px;
+      flex: 1 1 190px;
       padding: 10px 14px;
       border-radius: var(--radius-md);
     }
@@ -747,6 +747,17 @@
       border-color: #93c5fd;
     }
 
+    .teacher-lock-box {
+      max-width: 480px;
+      margin: 18px auto;
+      background: #ffffff;
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: 0 12px 24px -14px rgba(10, 40, 94, 0.35);
+      text-align: center;
+    }
+
     .school-footer {
       margin-top: 18px;
       text-align: center;
@@ -775,7 +786,8 @@
       .export-toolbar,
       .section-pills,
       #studentDetailsBox,
-      #teacherPanel > section:first-child,
+      #teacherPanel > div > section:first-child,
+      #teacherLockGate,
       .school-footer {
         display: none !important;
       }
@@ -869,7 +881,7 @@
 
   <nav class="tabs">
     <button id="tabTeacherBtn" class="tab-btn active" onclick="switchTab('teacher')">
-      <span>🎓</span>
+      <span>🔒</span>
       <span>لوحة المدرس</span>
     </button>
     <button id="tabStudentBtn" class="tab-btn" onclick="switchTab('student')">
@@ -879,178 +891,189 @@
   </nav>
 
   <div id="teacherPanel">
-    <section class="panel-card">
-      <div class="section-header-bar">
-        <h2 class="section-header-title">إعداد الجلسة وتوليد الأسئلة من المحاضرة</h2>
-        <span>⚙️</span>
-      </div>
+    <div id="teacherLockGate" class="teacher-lock-box">
+      <h3 style="margin-top:0;">🔒 دخول لوحة الأستاذ مقفول</h3>
+      <p class="hint">أدخل رمز الدخول الخاص بالأستاذ لفتح لوحة التحكم وسجلات الشعب.</p>
+      <input type="password" id="teacherAccessCodeInput" placeholder="أدخل رمز الأستاذ" onkeydown="if(event.key==='Enter') unlockTeacherPanel()" style="margin-top:10px;" />
+      <button type="button" class="primary-cta" onclick="unlockTeacherPanel()" style="margin-top:12px;">🔓 فتح لوحة الأستاذ</button>
+      <div id="teacherLockError" class="bad" style="margin-top:8px; font-size:13px;"></div>
+    </div>
 
-      <div class="field-row">
-        <div class="field-row-label-group">
-          <span class="field-icon">🔑</span>
-          <span class="field-label-text">مفتاح Gemini API (يُحفظ تلقائياً في المتصفح)</span>
+    <div id="teacherUnlockedContent" style="display:none;">
+      <section class="panel-card">
+        <div class="section-header-bar">
+          <h2 class="section-header-title">إعداد الجلسة وتوليد الأسئلة من المحاضرة</h2>
+          <button type="button" class="small-btn secondary-soft" onclick="lockTeacherPanel()">🔒 قفل اللوحة</button>
         </div>
-        <div class="field-control-group">
-          <input type="password" id="geminiKey" placeholder="AIza..." oninput="saveGeminiKeyAuto()" />
-          <div id="geminiKeyStatus" class="hint"></div>
+
+        <div class="field-row">
+          <div class="field-row-label-group">
+            <span class="field-icon">🔑</span>
+            <span class="field-label-text">مفتاح Gemini API (يُحفظ تلقائياً في المتصفح)</span>
+          </div>
+          <div class="field-control-group">
+            <input type="password" id="geminiKey" placeholder="AIza..." oninput="saveGeminiKeyAuto()" />
+            <div id="geminiKeyStatus" class="hint"></div>
+          </div>
         </div>
-      </div>
 
-      <div class="field-row">
-        <div class="field-row-label-group">
-          <span class="field-icon danger-icon">🗑️</span>
-          <span class="field-label-text">إدارة المفتاح المحفوظ في المتصفح</span>
+        <div class="field-row">
+          <div class="field-row-label-group">
+            <span class="field-icon danger-icon">🗑️</span>
+            <span class="field-label-text">إدارة المفتاح المحفوظ في المتصفح</span>
+          </div>
+          <div class="field-control-group">
+            <button type="button" class="danger-soft" onclick="forgetGeminiKey()">🗑️ مسح المفتاح المحفوظ</button>
+          </div>
         </div>
-        <div class="field-control-group">
-          <button type="button" class="danger-soft" onclick="forgetGeminiKey()">🗑️ مسح المفتاح المحفوظ</button>
+
+        <div class="field-row">
+          <div class="field-row-label-group">
+            <span class="field-icon">🏫</span>
+            <span class="field-label-text">الصف والشعبة الخاصة بالجلسة</span>
+          </div>
+          <div class="field-control-group">
+            <select id="sessionSection" onchange="syncSectionSelection(this.value)">
+              <option value="الرابع - أ">الصف الرابع — شعبة أ</option>
+              <option value="الرابع - ب">الصف الرابع — شعبة ب</option>
+              <option value="الخامس - أ">الصف الخامس — شعبة أ</option>
+              <option value="الخامس - ب">الصف الخامس — شعبة ب</option>
+            </select>
+          </div>
         </div>
-      </div>
 
-      <div class="field-row">
-        <div class="field-row-label-group">
-          <span class="field-icon">🏫</span>
-          <span class="field-label-text">الصف والشعبة الخاصة بالجلسة</span>
+        <div class="field-row">
+          <div class="field-row-label-group">
+            <span class="field-icon">🛡️</span>
+            <span class="field-label-text">رمز الجلسة (PIN للطلاب)</span>
+          </div>
+          <div class="field-control-group">
+            <input type="text" id="sessionPin" value="101" />
+          </div>
         </div>
-        <div class="field-control-group">
-          <select id="sessionSection" onchange="syncSectionSelection(this.value)">
-            <option value="الرابع - أ">الصف الرابع — شعبة أ</option>
-            <option value="الرابع - ب">الصف الرابع — شعبة ب</option>
-            <option value="الخامس - أ">الصف الخامس — شعبة أ</option>
-            <option value="الخامس - ب">الصف الخامس — شعبة ب</option>
-          </select>
+
+        <div class="field-row">
+          <div class="field-row-label-group">
+            <span class="field-icon">❓</span>
+            <span class="field-label-text">عدد الأسئلة المطلوبة لكل طالب</span>
+          </div>
+          <div class="field-control-group">
+            <input type="number" id="qCount" value="5" min="1" max="20" />
+          </div>
         </div>
-      </div>
 
-      <div class="field-row">
-        <div class="field-row-label-group">
-          <span class="field-icon">🛡️</span>
-          <span class="field-label-text">رمز الجلسة (PIN للطلاب)</span>
+        <div class="field-row">
+          <div class="field-row-label-group">
+            <span class="field-icon">☁️</span>
+            <span class="field-label-text">رفع ملف المحاضرة (PDF أو Word .docx أو TXT)</span>
+          </div>
+          <div class="field-control-group">
+            <input type="file" id="lectureFile" accept=".pdf,.docx,.txt" onchange="handleLectureFileUpload(event)" />
+          </div>
         </div>
-        <div class="field-control-group">
-          <input type="text" id="sessionPin" value="101" />
+
+        <div class="info-callout">
+          <span class="info-badge-circle">i</span>
+          <span>يتم استخراج النص ومعالجة الحروف العربية في PDF تلقائياً وإضافته إلى مربع المحاضرة أدناه، ويمكنك الكتابة أو الإضافة أو التعديل يدوياً في أي وقت مع توليد الأسئلة حصراً من المحاضرة المرفقة.</span>
         </div>
-      </div>
 
-      <div class="field-row">
-        <div class="field-row-label-group">
-          <span class="field-icon">❓</span>
-          <span class="field-label-text">عدد الأسئلة المطلوبة لكل طالب</span>
+        <label>نص محاضرة الحاسوب (ملف مرفوع + نص إضافي مكتوب)</label>
+        <textarea id="lectureText" placeholder="ارفع ملف المحاضرة أو اكتب/الصق نص مادة الحاسوب هنا، ويمكنك إضافة أي نص أو ملاحظة إضافية..."></textarea>
+
+        <div class="row-actions">
+          <button type="button" class="primary-cta" id="generateBtn" onclick="createSessionFromLecture()">▶ ابدأ توليد الأسئلة وحفظ الجلسة</button>
+          <button type="button" class="secondary-soft" onclick="clearLectureText()">مسح نص المحاضرة</button>
         </div>
-        <div class="field-control-group">
-          <input type="number" id="qCount" value="5" min="1" max="20" />
+        <div id="teacherStatus"></div>
+      </section>
+
+      <section class="panel-card">
+        <div class="section-header-bar">
+          <h2 class="section-header-title">سجل الأسماء الدائم والحضور والتقييم حسب الشعبة والتاريخ</h2>
+          <span>📅</span>
         </div>
-      </div>
 
-      <div class="field-row">
-        <div class="field-row-label-group">
-          <span class="field-icon">☁️</span>
-          <span class="field-label-text">رفع ملف المحاضرة (PDF أو Word .docx أو TXT)</span>
+        <div class="field-row">
+          <div class="field-row-label-group">
+            <span class="field-icon">📆</span>
+            <span class="field-label-text">تاريخ اليوم للاطلاع أو التقييم المستقبلي</span>
+          </div>
+          <div class="field-control-group">
+            <input type="date" id="archiveDatePicker" onchange="onArchiveDateChange()" />
+          </div>
         </div>
-        <div class="field-control-group">
-          <input type="file" id="lectureFile" accept=".pdf,.docx,.txt" onchange="handleLectureFileUpload(event)" />
+
+        <div class="field-row">
+          <div class="field-row-label-group">
+            <span class="field-icon">🔢</span>
+            <span class="field-label-text">رمز الجلسة لمتابعة الطلاب (اتركه فارغاً لعرض كل طلاب اليوم)</span>
+          </div>
+          <div class="field-control-group" style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input type="text" id="watchPin" value="" placeholder="الكل (أو اكتب رمز الجلسة)" onchange="watchAttendance()" style="flex:1 1 130px;" />
+            <button type="button" class="secondary-soft" onclick="watchAttendance()" style="flex:0 0 auto; width:auto;">تحديث السجل</button>
+          </div>
         </div>
-      </div>
 
-      <div class="info-callout">
-        <span class="info-badge-circle">i</span>
-        <span>يتم استخراج النص ومعالجة الحروف العربية في PDF تلقائياً وإضافته إلى مربع المحاضرة أدناه، ويمكنك الكتابة أو الإضافة أو التعديل يدوياً في أي وقت مع توليد الأسئلة حصراً من المحاضرة المرفقة.</span>
-      </div>
-
-      <label>نص محاضرة الحاسوب (ملف مرفوع + نص إضافي مكتوب)</label>
-      <textarea id="lectureText" placeholder="ارفع ملف المحاضرة أو اكتب/الصق نص مادة الحاسوب هنا، ويمكنك إضافة أي نص أو ملاحظة إضافية..."></textarea>
-
-      <div class="row-actions">
-        <button type="button" class="primary-cta" id="generateBtn" onclick="createSessionFromLecture()">▶ ابدأ توليد الأسئلة وحفظ الجلسة</button>
-        <button type="button" class="secondary-soft" onclick="clearLectureText()">مسح نص المحاضرة</button>
-      </div>
-      <div id="teacherStatus"></div>
-    </section>
-
-    <section class="panel-card">
-      <div class="section-header-bar">
-        <h2 class="section-header-title">سجل الأسماء الدائم والحضور والتقييم حسب الشعبة والتاريخ</h2>
-        <span>📅</span>
-      </div>
-
-      <div class="field-row">
-        <div class="field-row-label-group">
-          <span class="field-icon">📆</span>
-          <span class="field-label-text">تاريخ اليوم للاطلاع أو التقييم المستقبلي</span>
+        <div class="info-callout">
+          <span class="info-badge-circle">📌</span>
+          <span id="selectedDayBanner">سجل اليوم الحالي قيد التحميل...</span>
         </div>
-        <div class="field-control-group">
-          <input type="date" id="archiveDatePicker" onchange="onArchiveDateChange()" />
+
+        <label>اختر الشعبة لعرض قائمتها الدائمة وسجلها المستقل (الرابع أ، الرابع ب، الخامس أ، الخامس ب)</label>
+        <div class="section-pills" id="sectionPills">
+          <button type="button" class="section-pill active" data-section="الرابع - أ" onclick="selectTeacherSection('الرابع - أ')">الصف الرابع — شعبة أ</button>
+          <button type="button" class="section-pill" data-section="الرابع - ب" onclick="selectTeacherSection('الرابع - ب')">الصف الرابع — شعبة ب</button>
+          <button type="button" class="section-pill" data-section="الخامس - أ" onclick="selectTeacherSection('الخامس - أ')">الصف الخامس — شعبة أ</button>
+          <button type="button" class="section-pill" data-section="الخامس - ب" onclick="selectTeacherSection('الخامس - ب')">الصف الخامس — شعبة ب</button>
         </div>
-      </div>
 
-      <div class="field-row">
-        <div class="field-row-label-group">
-          <span class="field-icon">🔢</span>
-          <span class="field-label-text">رمز الجلسة لمتابعة الطلاب (اتركه فارغاً لعرض كل طلاب اليوم)</span>
+        <div class="export-toolbar">
+          <button type="button" class="success-soft" onclick="exportSectionExcel()">📊 تصدير سجل الشعبة والنتائج إلى Excel (.csv)</button>
+          <button type="button" class="secondary-soft" onclick="printSectionReport()">🖨️ طباعة سجل الشعبة والنتائج مباشرة</button>
+          <button type="button" class="secondary-soft" onclick="recoverAndSyncAllStudents()">🔄 استرجاع ومزامنة كل الأسماء المسجلة</button>
+          <button type="button" class="danger-soft" onclick="deleteEntireSection()">🗑️ حذف الشعبة بالكامل</button>
         </div>
-        <div class="field-control-group" style="display:flex; gap:8px; flex-wrap:wrap;">
-          <input type="text" id="watchPin" value="" placeholder="الكل (أو اكتب رمز الجلسة)" onchange="watchAttendance()" style="flex:1 1 130px;" />
-          <button type="button" class="secondary-soft" onclick="watchAttendance()" style="flex:0 0 auto; width:auto;">تحديث السجل</button>
+
+        <div class="quick-add-box">
+          <label style="margin-top:0;">إضافة طالب إلى السجل الدائم للشعبة الحالية (يظهر في كل امتحان من أي جهاز)</label>
+          <div class="quick-add-grid">
+            <input type="text" id="manualStudentName" placeholder="الاسم الثلاثي للطالب" />
+            <input type="text" id="manualStudentCode" placeholder="الرمز الخاص (مثال: CS-402)" />
+            <button type="button" class="secondary-soft" onclick="addManualStudentToSection()" style="margin-top:0;">+ حفظ دائم في الشعبة</button>
+          </div>
+          <div id="manualAddStatus" class="hint"></div>
         </div>
-      </div>
 
-      <div class="info-callout">
-        <span class="info-badge-circle">📌</span>
-        <span id="selectedDayBanner">سجل اليوم الحالي قيد التحميل...</span>
-      </div>
+        <div class="stats-strip" id="sectionStatsStrip"></div>
 
-      <label>اختر الشعبة لعرض قائمتها الدائمة وسجلها المستقل (الرابع أ، الرابع ب، الخامس أ، الخامس ب)</label>
-      <div class="section-pills" id="sectionPills">
-        <button type="button" class="section-pill active" data-section="الرابع - أ" onclick="selectTeacherSection('الرابع - أ')">الصف الرابع — شعبة أ</button>
-        <button type="button" class="section-pill" data-section="الرابع - ب" onclick="selectTeacherSection('الرابع - ب')">الصف الرابع — شعبة ب</button>
-        <button type="button" class="section-pill" data-section="الخامس - أ" onclick="selectTeacherSection('الخامس - أ')">الصف الخامس — شعبة أ</button>
-        <button type="button" class="section-pill" data-section="الخامس - ب" onclick="selectTeacherSection('الخامس - ب')">الصف الخامس — شعبة ب</button>
-      </div>
-
-      <div class="export-toolbar">
-        <button type="button" class="success-soft" onclick="exportSectionExcel()">📊 تصدير سجل الشعبة والنتائج إلى Excel (.csv)</button>
-        <button type="button" class="secondary-soft" onclick="printSectionReport()">🖨️ طباعة سجل الشعبة والنتائج مباشرة</button>
-        <button type="button" class="secondary-soft" onclick="recoverAndSyncAllStudents()">🔄 استرجاع ومزامنة كل الأسماء المسجلة</button>
-      </div>
-
-      <div class="quick-add-box">
-        <label style="margin-top:0;">إضافة طالب إلى السجل الدائم للشعبة الحالية (يظهر في كل امتحان من أي جهاز)</label>
-        <div class="quick-add-grid">
-          <input type="text" id="manualStudentName" placeholder="الاسم الثلاثي للطالب" />
-          <input type="text" id="manualStudentCode" placeholder="الرمز الخاص (مثال: CS-402)" />
-          <button type="button" class="secondary-soft" onclick="addManualStudentToSection()" style="margin-top:0;">+ حفظ دائم في الشعبة</button>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>التسلسل</th>
+                <th>الرمز الخاص</th>
+                <th>اسم الطالب</th>
+                <th>الصف</th>
+                <th>الشعبة</th>
+                <th>الحضور</th>
+                <th>الدرجة</th>
+                <th>صح / خطأ</th>
+                <th>التقييم</th>
+                <th>التفاصيل وحذف فردي</th>
+              </tr>
+            </thead>
+            <tbody id="attendanceBody"></tbody>
+          </table>
         </div>
-        <div id="manualAddStatus" class="hint"></div>
-      </div>
 
-      <div class="stats-strip" id="sectionStatsStrip"></div>
+        <div id="studentDetailsBox" style="margin-top:14px;"></div>
 
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>التسلسل</th>
-              <th>الرمز الخاص</th>
-              <th>اسم الطالب</th>
-              <th>الصف</th>
-              <th>الشعبة</th>
-              <th>الحضور</th>
-              <th>الدرجة</th>
-              <th>صح / خطأ</th>
-              <th>التقييم</th>
-              <th>التفاصيل والإدارة</th>
-            </tr>
-          </thead>
-          <tbody id="attendanceBody"></tbody>
-        </table>
-      </div>
-
-      <div id="studentDetailsBox" style="margin-top:14px;"></div>
-
-      <div style="margin-top:18px; padding-top:14px; border-top:1.5px solid var(--border-soft);">
-        <h3>الأيام المحفوظة في الأرشيف اليومي لمادة الحاسوب (اضغط على أي يوم لمراجعته وتقييم الطلاب)</h3>
-        <div id="savedDaysList" class="archive-list"></div>
-      </div>
-    </section>
+        <div style="margin-top:18px; padding-top:14px; border-top:1.5px solid var(--border-soft);">
+          <h3>الأيام المحفوظة في الأرشيف اليومي لمادة الحاسوب (اضغط على أي يوم لمراجعته وتقييم الطلاب)</h3>
+          <div id="savedDaysList" class="archive-list"></div>
+        </div>
+      </section>
+    </div>
   </div>
 
   <div id="studentPanel" style="display:none;">
@@ -1171,6 +1194,8 @@
     measurementId: "G-MQGTL13MKP"
   };
 
+  const TEACHER_ACCESS_CODE = "A";
+  const TEACHER_UNLOCK_KEY = "cs_mutafaqeen_teacher_unlocked_v1";
   const GEMINI_STORAGE_KEY = "cs_mutafaqeen_gemini_key_v1";
   const STUDENT_STORAGE_KEY = "cs_mutafaqeen_student_profile_v1";
   const SECTIONS_LIST = ["الرابع - أ", "الرابع - ب", "الخامس - أ", "الخامس - ب"];
@@ -1178,6 +1203,7 @@
   const app = initializeApp(firebaseConfig);
   const db = getFirestore(app);
 
+  let isTeacherUnlocked = false;
   let currentLoadedQuestions = [];
   let currentLoadedPin = "";
   let currentAttendanceDocId = "";
@@ -1195,6 +1221,32 @@
     "الخامس - ب": []
   };
   let currentDisplayedRows = [];
+
+  function applyTeacherLockUI() {
+    document.getElementById("teacherLockGate").style.display = isTeacherUnlocked ? "none" : "block";
+    document.getElementById("teacherUnlockedContent").style.display = isTeacherUnlocked ? "block" : "none";
+  }
+
+  window.unlockTeacherPanel = function () {
+    const input = document.getElementById("teacherAccessCodeInput");
+    const errEl = document.getElementById("teacherLockError");
+    const entered = (input.value || "").trim();
+    if (entered === TEACHER_ACCESS_CODE) {
+      isTeacherUnlocked = true;
+      sessionStorage.setItem(TEACHER_UNLOCK_KEY, "1");
+      errEl.textContent = "";
+      input.value = "";
+      applyTeacherLockUI();
+    } else {
+      errEl.textContent = "رمز الدخول غير صحيح.";
+    }
+  };
+
+  window.lockTeacherPanel = function () {
+    isTeacherUnlocked = false;
+    sessionStorage.removeItem(TEACHER_UNLOCK_KEY);
+    applyTeacherLockUI();
+  };
 
   function getTodayDateKey() {
     const now = new Date();
@@ -1435,6 +1487,8 @@
   };
 
   function loadSavedSettingsOnStart() {
+    isTeacherUnlocked = sessionStorage.getItem(TEACHER_UNLOCK_KEY) === "1";
+    applyTeacherLockUI();
     initDateControls();
 
     const savedKey = localStorage.getItem(GEMINI_STORAGE_KEY);
@@ -1757,15 +1811,77 @@ ${lectureText}
     }
   };
 
-  window.deleteStudentFromRoster = async function (docId, studentName) {
-    if (!docId) return;
+  // حذف فردي كامل للطالب (من سجل الشعبة الدائم ومن سجلات الحضور والنتائج)
+  window.deleteStudentIndividual = async function (rowIndex) {
+    const rec = currentDisplayedRows[rowIndex];
+    if (!rec) return;
+    const statusEl = document.getElementById("manualAddStatus");
+
     try {
-      await deleteDoc(doc(db, "students", docId));
-      document.getElementById("manualAddStatus").innerHTML =
-        `<span class="hint">تمت إزالة الطالب (${escapeHtml(studentName)}) من قائمة الشعبة الدائمة.</span>`;
+      const possibleStudentIds = new Set([
+        rec.rosterDocId,
+        buildStudentDocId(rec.studentCode, rec.sectionFull, rec.studentName),
+        encodeURIComponent(`${rec.sectionFull}__${(rec.studentCode || "").trim()}`),
+        encodeURIComponent(`${rec.sectionFull}__${(rec.studentName || "").trim()}`)
+      ].filter(Boolean));
+
+      for (const sid of possibleStudentIds) {
+        await deleteDoc(doc(db, "students", sid)).catch(() => {});
+      }
+
+      const attSnap = await getDocs(collection(db, "attendance"));
+      for (const attDoc of attSnap.docs) {
+        const d = attDoc.data() || {};
+        const dSec = normalizeSectionName(d.sectionFull || d.section, d.grade || d.stage, d.branch || d.group);
+        const dCode = (d.studentCode || d.personalCode || "").trim();
+        const dName = (d.studentName || d.name || "").trim();
+        const codeMatches = rec.studentCode && rec.studentCode !== "-" && dCode === rec.studentCode.trim();
+        const nameMatches = rec.studentName && dName === rec.studentName.trim();
+        if (dSec === rec.sectionFull && (codeMatches || nameMatches)) {
+          await deleteDoc(doc(db, "attendance", attDoc.id)).catch(() => {});
+        }
+      }
+
+      document.getElementById("studentDetailsBox").innerHTML = "";
+      statusEl.innerHTML = `<span class="ok">✓ تم حذف الطالب (${escapeHtml(rec.studentName)}) بشكل فردي نهائي من الشعبة وسجلاتها.</span>`;
     } catch (err) {
-      document.getElementById("manualAddStatus").innerHTML =
-        `<span class="bad">تعذر الحذف: ${escapeHtml(err.message)}</span>`;
+      statusEl.innerHTML = `<span class="bad">تعذر الحذف الفردي: ${escapeHtml(err.message)}</span>`;
+    }
+  };
+
+  // حذف الشعبة بالكامل (كل طلابها وحضورها ونتائجها)
+  window.deleteEntireSection = async function () {
+    const statusEl = document.getElementById("manualAddStatus");
+    const targetSection = activeTeacherSection;
+    statusEl.innerHTML = `<span class="hint">جاري حذف جميع طلاب وسجلات شعبة (${escapeHtml(targetSection)})...</span>`;
+
+    try {
+      let deletedCount = 0;
+
+      const studentsSnap = await getDocs(collection(db, "students"));
+      for (const sDoc of studentsSnap.docs) {
+        const d = sDoc.data() || {};
+        const dSec = normalizeSectionName(d.sectionFull || d.section, d.grade || d.stage, d.branch || d.group);
+        if (dSec === targetSection) {
+          await deleteDoc(doc(db, "students", sDoc.id));
+          deletedCount++;
+        }
+      }
+
+      const attSnap = await getDocs(collection(db, "attendance"));
+      for (const aDoc of attSnap.docs) {
+        const d = aDoc.data() || {};
+        const dSec = normalizeSectionName(d.sectionFull || d.section, d.grade || d.stage, d.branch || d.group);
+        if (dSec === targetSection) {
+          await deleteDoc(doc(db, "attendance", aDoc.id));
+          deletedCount++;
+        }
+      }
+
+      document.getElementById("studentDetailsBox").innerHTML = "";
+      statusEl.innerHTML = `<span class="ok">✓ تم حذف شعبة (${escapeHtml(targetSection)}) وجميع سجلاتها (${deletedCount} سجل).</span>`;
+    } catch (err) {
+      statusEl.innerHTML = `<span class="bad">تعذر حذف الشعبة: ${escapeHtml(err.message)}</span>`;
     }
   };
 
@@ -1924,39 +2040,6 @@ ${lectureText}
       return rSec === activeTeacherSection;
     });
 
-    const historicalBySection = new Map();
-    allAttendanceEver.forEach((rec) => {
-      const cand = extractStudentCandidate(rec);
-      if (!cand || cand.sectionFull !== activeTeacherSection) return;
-      const key = (cand.personalCode || cand.name).trim();
-      if (!historicalBySection.has(key)) {
-        historicalBySection.set(key, {
-          id: buildStudentDocId(cand.personalCode, activeTeacherSection, cand.name),
-          ...cand
-        });
-      }
-    });
-
-    collectLocalSavedStudents().forEach((cand) => {
-      if (cand.sectionFull !== activeTeacherSection) return;
-      const key = (cand.personalCode || cand.name).trim();
-      if (!historicalBySection.has(key)) {
-        historicalBySection.set(key, {
-          id: buildStudentDocId(cand.personalCode, activeTeacherSection, cand.name),
-          ...cand
-        });
-      }
-    });
-
-    const combinedRoster = [...roster];
-    const existingKeys = new Set(roster.map((s) => (s.personalCode || s.name).trim()));
-    historicalBySection.forEach((histSt, key) => {
-      if (!existingKeys.has(key)) {
-        combinedRoster.push(histSt);
-        existingKeys.add(key);
-      }
-    });
-
     const attByCode = new Map();
     const attByName = new Map();
     daySectionAttendance.forEach((rec) => {
@@ -1968,7 +2051,7 @@ ${lectureText}
 
     const mergedMap = new Map();
 
-    combinedRoster.forEach((st) => {
+    roster.forEach((st) => {
       const match = (st.personalCode && attByCode.get(st.personalCode.trim())) || attByName.get(st.name.trim()) || null;
       const mapKey = (st.personalCode || st.name).trim();
       mergedMap.set(mapKey, {
@@ -2050,7 +2133,7 @@ ${lectureText}
       tbody.innerHTML = `
         <tr>
           <td colspan="10" style="text-align:center; color:#56739e; padding:18px; font-weight:700;">
-            لا يوجد طلاب محفوظون بعد في شعبة (${escapeHtml(activeTeacherSection)}). اضغط زر "استرجاع ومزامنة كل الأسماء المسجلة" أو أضف طالباً جديداً.
+            لا يوجد طلاب محفوظون حالياً في شعبة (${escapeHtml(activeTeacherSection)}). يمكنك إضافة طالب جديد أو استرجاع الأسماء المسجلة.
           </td>
         </tr>
       `;
@@ -2080,7 +2163,7 @@ ${lectureText}
             ${hasScore
               ? `<button type="button" class="small-btn" onclick="showStudentDetails(${idx})">عرض الإجابات</button>`
               : `<span class="hint" style="align-self:center;">${r.present ? "لم يؤدِّ الاختبار" : "بانتظار الحضور"}</span>`}
-            <button type="button" class="small-btn danger-soft" onclick="deleteStudentFromRoster('${escapeAttr(r.rosterDocId)}', '${escapeAttr(r.studentName)}')">حذف</button>
+            <button type="button" class="small-btn danger-soft" onclick="deleteStudentIndividual(${idx})">حذف فردي</button>
           </td>
         </tr>
       `;
