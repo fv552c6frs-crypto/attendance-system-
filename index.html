@@ -638,6 +638,16 @@
 
         <div class="field-row">
           <div class="field-row-label-group">
+            <span class="field-icon">🎯</span>
+            <span class="field-label-text">بداية الموضوع الفعلي (اختياري — لتجاهل الغلاف والبدء من هذا السطر)</span>
+          </div>
+          <div class="field-control-group">
+            <input type="text" id="sessionTopicStart" placeholder="مثال: مقدمة في أنظمة التشغيل" />
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field-row-label-group">
             <span class="field-icon">☁️</span>
             <span class="field-label-text">رفع ملف المحاضرة (PDF أو Word .docx أو TXT)</span>
           </div>
@@ -665,7 +675,7 @@
 
         <div class="info-callout">
           <span class="info-badge-circle">🤖</span>
-          <span>ارفع ملف المحاضرة أو اكتب عنوانها ونصها لتوليد الأسئلة والأجوبة وحفظها بشكل دائم في البنك؛ لن تُحذف أي محاضرة إلا إذا حذفتها أنت يدوياً.</span>
+          <span>يتم استبعاد محتويات الغلاف والترويسات الرسمية تلقائياً عند توليد الأسئلة؛ ويمكنك أيضاً تحديد بداية الموضوع الفعلي ليبدأ التوليد من المادة العلمية مباشرة.</span>
         </div>
 
         <div class="field-row">
@@ -675,6 +685,16 @@
           </div>
           <div class="field-control-group">
             <input type="text" id="bankLectureTitle" placeholder="مثال: الفصل الثاني — أنظمة التشغيل" />
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field-row-label-group">
+            <span class="field-icon">🎯</span>
+            <span class="field-label-text">بداية الموضوع الفعلي داخل الملف (اختياري)</span>
+          </div>
+          <div class="field-control-group">
+            <input type="text" id="bankTopicStart" placeholder="مثال: الفصل الأول أو تعريف الحاسوب" />
           </div>
         </div>
 
@@ -699,7 +719,7 @@
         </div>
 
         <label>نص المحاضرة المراد حفظها في البنك</label>
-        <textarea id="bankLectureText" placeholder="ارفع ملف المحاضرة أو اكتب/الصق نص المحاضرة هنا ليقوم الذكاء الاصطناعي بتوليد الأسئلة والأجوبة وحفظها دائماً..."></textarea>
+        <textarea id="bankLectureText" placeholder="ارفع ملف المحاضرة أو اكتب/الصق نص المحاضرة هنا ليتم توليد الأسئلة من المواضيع العلمية وحفظها دائماً..."></textarea>
 
         <div class="row-actions">
           <button type="button" class="primary-cta" id="saveBankBtn" onclick="generateAndSaveLectureBank()">✨ توليد الأسئلة وحفظ المحاضرة في البنك بشكل دائم</button>
@@ -930,6 +950,28 @@
   const GEMINI_MODEL_NAME = "gemini-3.8-flash";
   const SECTIONS_LIST = ["الرابع - أ", "الرابع - ب", "الخامس - أ", "الخامس - ب"];
 
+  const COVER_AND_META_PATTERNS = [
+    /جمهورية\s*العراق/i,
+    /وزارة\s*التربية/i,
+    /تربية\s*(الأنبار|الانبار|بغداد|البصرة|نينوى|كربلاء|النجف|بابل|ديالى|واسط|ذي\s*قار|المثنى|ميسان|القادسية|صلاح\s*الدين|كركوك|دهوك|أربيل|اربيل|السليمانية)/i,
+    /المديرية\s*العامة/i,
+    /ثانوية\s*المتفوقين/i,
+    /إعدادية\s*المتفوقين/i,
+    /مدرسة\s*متميزة/i,
+    /لجيل\s*واعد/i,
+    /قسم\s*مادة\s*الحاسوب/i,
+    /مادة\s*(الحاسوب|الحاسبات|الرياضيات|الفيزياء|الكيمياء|الأحياء|الاحياء|اللغة)/i,
+    /^(ال)?مادة\s*[:\-–—]/i,
+    /^(ال)?صف\s*[:\-–—]?\s*(الأول|الاول|الثاني|الثالث|الرابع|الخامس|السادس)/i,
+    /^(ال)?شعبة\s*[:\-–—]?\s*(أ|ا|ب|ج|د|1|2|١|٢)/i,
+    /^(إعداد|اعداد|تأليف|تاليف|إشراف|اشراف|تدقيق|مراجعة|تصميم|تنفيذ|إخراج)\s*(الأستاذ|الاستاذ|المدرس|المدرسة|الدكتور|د\.|أ\.)?/i,
+    /^(مدرس|مدرسة|أستاذ|استاذ)\s*(المادة)?\s*[:\-–—]?/i,
+    /العام\s*الدراسي/i,
+    /الفصل\s*الدراسي/i,
+    /الكورس\s*(الأول|الاول|الثاني)/i,
+    /^(الفهرس|المحتويات|قائمة\s*المحتويات|جدول\s*المحتويات|مقدمة\s*الكتاب|صفحة\s*\d+|ص\s*[\.:]?\s*\d+|\d+\s*من\s*\d+)$/i
+  ];
+
   const app = initializeApp(firebaseConfig);
   const db = getFirestore(app);
 
@@ -986,6 +1028,60 @@
     "يكون", "تكون", "ان", "أن", "إن", "لا", "لم", "لن", "او", "أو", "و", "ف", "ب", "ك", "ل",
     "كل", "بعض", "غير", "بين", "حول", "عند", "منذ", "حتى", "اي", "أي", "اية", "آية", "جدا", "جداً"
   ]);
+
+  function isCoverOrMetaLine(line) {
+    const trimmed = String(line || "").trim();
+    if (!trimmed) return true;
+    if (/^[\d\s\-–—./:()]+$/.test(trimmed)) return true;
+    return COVER_AND_META_PATTERNS.some((rx) => rx.test(trimmed));
+  }
+
+  function stripCoverAndBoilerplate(rawText, topicStartMarker = "") {
+    let text = String(rawText || "").trim();
+    if (!text) return "";
+
+    const cleanMarker = String(topicStartMarker || "").trim();
+    if (cleanMarker) {
+      const normMarker = normalizeArabicText(cleanMarker);
+      const lines = text.split(/\r?\n/);
+      const lineIdx = lines.findIndex((ln) => normalizeArabicText(ln).includes(normMarker));
+      if (lineIdx !== -1) {
+        text = lines.slice(lineIdx).join("\n");
+      } else {
+        const lowerFull = text.toLowerCase();
+        const pos = lowerFull.indexOf(cleanMarker.toLowerCase());
+        if (pos !== -1) {
+          text = text.slice(pos);
+        }
+      }
+    }
+
+    const lines = text.split(/\r?\n/);
+    const filteredLines = [];
+    let passedIntroBlock = false;
+
+    for (let i = 0; i < lines.length; i++) {
+      const ln = lines[i].trim();
+      if (!ln) continue;
+
+      const looksLikeCover = isCoverOrMetaLine(ln);
+      const isShortHeaderLike = !/[:：.،؛؟!]/.test(ln) && ln.split(/\s+/).length <= 4 && i < 12;
+
+      if (!passedIntroBlock && (looksLikeCover || isShortHeaderLike)) {
+        continue;
+      }
+
+      passedIntroBlock = true;
+      if (looksLikeCover && ln.split(/\s+/).length <= 6) {
+        continue;
+      }
+
+      filteredLines.push(ln);
+    }
+
+    const cleaned = filteredLines.join("\n").trim();
+    return cleaned || text;
+  }
 
   function getGeminiApiKey() {
     const inputVal = (document.getElementById("geminiApiKeyInput")?.value || "").trim();
@@ -1393,6 +1489,7 @@
   window.clearLectureText = function () {
     document.getElementById("lectureText").value = "";
     document.getElementById("lectureFile").value = "";
+    document.getElementById("sessionTopicStart").value = "";
     document.getElementById("teacherStatus").innerHTML = `
       <div class="info-callout"><span class="info-badge-circle">i</span><span>تم مسح نص المحاضرة وحقل الملف.</span></div>
     `;
@@ -1400,6 +1497,7 @@
 
   window.clearBankForm = function () {
     document.getElementById("bankLectureTitle").value = "";
+    document.getElementById("bankTopicStart").value = "";
     document.getElementById("bankLectureText").value = "";
     document.getElementById("bankLectureFile").value = "";
     document.getElementById("bankStatus").innerHTML = `
@@ -1494,7 +1592,7 @@
       const existing = textareaEl.value.trim();
       textareaEl.value = existing ? `${existing}\n\n${extractedText}` : extractedText;
 
-      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم استخراج نص الملف (${extractedText.length} حرف) وجاهز للتوليد.</span></div>`;
+      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم استخراج نص الملف (${extractedText.length} حرف)؛ وسيتم استبعاد الغلاف تلقائياً عند التوليد.</span></div>`;
     } catch (err) {
       statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">تعذر قراءة الملف: ${escapeHtml(err.message)}</span></div>`;
     }
@@ -1523,7 +1621,7 @@
       const existing = textareaEl.value.trim();
       textareaEl.value = existing ? `${existing}\n\n${extractedText}` : extractedText;
 
-      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم استخراج نص المحاضرة (${extractedText.length} حرف) للبنك.</span></div>`;
+      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم استخراج نص المحاضرة (${extractedText.length} حرف) للبنك مع تصفية الغلاف تلقائياً.</span></div>`;
     } catch (err) {
       statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">تعذر قراءة الملف: ${escapeHtml(err.message)}</span></div>`;
     }
@@ -1558,14 +1656,14 @@
     const units = lectureText
       .split(/[\n\r.،؛:!؟]+/)
       .map((s) => s.replace(/\s+/g, " ").trim())
-      .filter((s) => s.length >= 12);
+      .filter((s) => s.length >= 14 && !isCoverOrMetaLine(s));
 
     const pool = Array.from(new Set(units));
     if (!pool.length) {
       return [
         {
           type: "open",
-          question: `اشرح بأسلوبك الفكرة الرئيسية الواردة في محاضرة (${sectionFull}): "${lectureText.trim()}"`,
+          question: `اشرح بأسلوبك الفكرة الرئيسية الواردة في موضوع محاضرة (${sectionFull}): "${lectureText.trim()}"`,
           options: [],
           correctAnswer: lectureText.trim()
         }
@@ -1614,16 +1712,19 @@
     return questions;
   }
 
-  async function generateQuestionsSmart(lectureText, count, sectionFull, mode) {
+  async function generateQuestionsSmart(lectureText, count, sectionFull, mode, topicStartMarker = "") {
+    const scientificText = stripCoverAndBoilerplate(lectureText, topicStartMarker);
     const apiKey = getGeminiApiKey();
+
     if (apiKey) {
       const prompt = `
-اقرأ المحاضرة التالية وأنشئ (${count}) أسئلة تعليمية لطلاب (${sectionFull}) بصيغة JSON Array فقط:
+اقرأ المتن العلمي التالي فقط (وقد تم استبعاد الغلاف والترويسات الرسمية منه)، وأنشئ (${count}) أسئلة تعليمية لطلاب (${sectionFull}) من المواضيع العلمية فقط دون ذكر بيانات الغلاف أو أسماء المدارس أو الصفوف.
+أعد JSON Array فقط:
 [{"type":"open","question":"...","options":[],"correctAnswer":"..."}]
 نوع الأسئلة المطلوب: ${mode}.
-المحاضرة:
+المتن العلمي:
 """
-${lectureText.slice(0, 12000)}
+${scientificText.slice(0, 12000)}
 """
 `;
       const geminiList = await tryGeminiJson(prompt, apiKey);
@@ -1636,32 +1737,35 @@ ${lectureText.slice(0, 12000)}
         }));
       }
     }
-    return buildSmartQuestionsFromLecture(lectureText, count, sectionFull, mode);
+    return buildSmartQuestionsFromLecture(scientificText, count, sectionFull, mode);
   }
 
   window.generateAndSaveLectureBank = async function () {
     const statusEl = document.getElementById("bankStatus");
     const titleInput = document.getElementById("bankLectureTitle");
+    const topicStartInput = document.getElementById("bankTopicStart");
     const textInput = document.getElementById("bankLectureText");
     const countInput = document.getElementById("bankQCount");
     const sectionFull = document.getElementById("sessionSection")?.value || activeTeacherSection;
 
-    const lectureText = (textInput.value || "").trim();
+    const rawLectureText = (textInput.value || "").trim();
+    const topicStart = (topicStartInput.value || "").trim();
     const count = Math.min(25, Math.max(1, Number(countInput.value) || 6));
 
-    if (!lectureText) {
+    if (!rawLectureText) {
       statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">يرجى رفع ملف المحاضرة أو كتابة نص المحاضرة أولاً.</span></div>`;
       return;
     }
 
+    const cleanedText = stripCoverAndBoilerplate(rawLectureText, topicStart);
     const title = (titleInput.value || "").trim() ||
-      lectureText.split(/[\n\r.]+/).map((s) => s.trim()).find((s) => s.length >= 4)?.slice(0, 60) ||
+      cleanedText.split(/[\n\r.]+/).map((s) => s.trim()).find((s) => s.length >= 6 && !isCoverOrMetaLine(s))?.slice(0, 60) ||
       `محاضرة محفوظة (${getTodayDateKey()})`;
 
-    statusEl.innerHTML = `<div class="info-callout"><span class="info-badge-circle">⏳</span><span>جاري توليد (${count}) أسئلة وأجوبة وحفظ المحاضرة (${escapeHtml(title)}) بشكل دائم في البنك...</span></div>`;
+    statusEl.innerHTML = `<div class="info-callout"><span class="info-badge-circle">⏳</span><span>جاري استبعاد الغلاف وتوليد (${count}) أسئلة من المواضيع وحفظ المحاضرة (${escapeHtml(title)}) بشكل دائم...</span></div>`;
 
     try {
-      const questions = await generateQuestionsSmart(lectureText, count, sectionFull, "mixed");
+      const questions = await generateQuestionsSmart(cleanedText, count, sectionFull, "mixed", topicStart);
       const nowIso = new Date().toISOString();
       const dateKey = getTodayDateKey();
 
@@ -1669,13 +1773,13 @@ ${lectureText.slice(0, 12000)}
         title,
         sectionFull,
         dateKey,
-        lectureText,
+        lectureText: cleanedText,
         questions,
         permanent: true,
         createdAt: nowIso
       });
 
-      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم توليد (${questions.length}) أسئلة وحفظ المحاضرة (${escapeHtml(title)}) دائماً في البنك؛ لن تُحذف إلا يدوياً.</span></div>`;
+      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم استبعاد الغلاف وتوليد (${questions.length}) أسئلة وحفظ المحاضرة (${escapeHtml(title)}) دائماً في البنك.</span></div>`;
     } catch (err) {
       statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">تعذر حفظ المحاضرة في البنك: ${escapeHtml(err.message)}</span></div>`;
     }
@@ -1721,7 +1825,7 @@ ${lectureText.slice(0, 12000)}
             <div class="hint">
               عدد الأسئلة المحفوظة: <strong>${item.questions.length}</strong>
               ${item.dateKey ? ` • تاريخ الحفظ: <strong>${escapeHtml(item.dateKey)}</strong>` : ""}
-              • طول النص: <strong>${item.lectureText.length}</strong> حرف
+              • طول المتن العلمي: <strong>${item.lectureText.length}</strong> حرف
             </div>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -1766,7 +1870,7 @@ ${lectureText.slice(0, 12000)}
     document.getElementById("teacherStatus").innerHTML = `
       <div class="info-callout" style="background:var(--success-bg); border-color:#86efac;">
         <span class="ok">✓</span>
-        <span class="ok">تم نقل نص المحاضرة (${escapeHtml(item.title)}) إلى حقل الجلسة؛ اضغط على زر توليد وحفظ الجلسة لبدء اختبار الطلاب.</span>
+        <span class="ok">تم نقل متن المحاضرة (${escapeHtml(item.title)}) إلى حقل الجلسة؛ اضغط على زر توليد وحفظ الجلسة لبدء اختبار الطلاب.</span>
       </div>
     `;
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1827,17 +1931,19 @@ ${lectureText.slice(0, 12000)}
     const pin = document.getElementById("sessionPin").value.trim();
     const count = Number(document.getElementById("qCount").value) || 5;
     const mode = document.getElementById("questionMode").value;
-    const lectureText = document.getElementById("lectureText").value.trim();
+    const topicStart = document.getElementById("sessionTopicStart").value.trim();
+    const rawLectureText = document.getElementById("lectureText").value.trim();
 
-    if (!pin || !lectureText) {
+    if (!pin || !rawLectureText) {
       statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">يرجى إدخال رمز الجلسة ونص المحاضرة.</span></div>`;
       return;
     }
 
-    statusEl.innerHTML = `<div class="info-callout"><span class="info-badge-circle">⏳</span><span>جاري صياغة الأسئلة والأجوبة من المحاضرة وحفظ الجلسة...</span></div>`;
+    const lectureText = stripCoverAndBoilerplate(rawLectureText, topicStart);
+    statusEl.innerHTML = `<div class="info-callout"><span class="info-badge-circle">⏳</span><span>جاري استبعاد الغلاف وصياغة الأسئلة والأجوبة من المواضيع العلمية...</span></div>`;
 
     try {
-      const questions = await generateQuestionsSmart(lectureText, count, sectionFull, mode);
+      const questions = await generateQuestionsSmart(lectureText, count, sectionFull, mode, topicStart);
       const dateKey = getTodayDateKey();
       const dayInfo = formatArabicDayAndDate(dateKey);
       const sessionKey = `${dateKey}__${sectionFull}__${pin}`;
@@ -1860,7 +1966,7 @@ ${lectureText.slice(0, 12000)}
       updateSelectedDayBanner();
       window.watchAttendance();
 
-      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم توليد وحفظ (${questions.length}) أسئلة وأجوبة لشعبة (${escapeHtml(sectionFull)}) بنجاح.</span></div>`;
+      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم توليد وحفظ (${questions.length}) أسئلة وأجوبة من المتن العلمي لشعبة (${escapeHtml(sectionFull)}) بنجاح.</span></div>`;
     } catch (err) {
       statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">خطأ: ${escapeHtml(err.message)}</span></div>`;
     }
