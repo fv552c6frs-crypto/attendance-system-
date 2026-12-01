@@ -551,8 +551,18 @@
     <div id="teacherUnlockedContent" style="display:none;">
       <section class="panel-card">
         <div class="section-header-bar">
-          <h2 class="section-header-title">إعداد الجلسة وتوليد الأسئلة من المحاضرة</h2>
+          <h2 class="section-header-title">إعداد الجلسة وتوليد الأسئلة بالذكاء الاصطناعي من المحاضرة</h2>
           <button type="button" class="small-btn secondary-soft" onclick="lockTeacherPanel()">🔒 قفل اللوحة</button>
+        </div>
+
+        <div class="field-row">
+          <div class="field-row-label-group">
+            <span class="field-icon">🤖</span>
+            <span class="field-label-text">مفتاح Gemini API للذكاء الاصطناعي</span>
+          </div>
+          <div class="field-control-group">
+            <input type="password" id="geminiApiKeyInput" placeholder="أدخل مفتاح Gemini API (يُحفظ تلقائياً في المتصفح)" onchange="saveGeminiApiKey()" />
+          </div>
         </div>
 
         <div class="field-row">
@@ -598,23 +608,9 @@
           <div class="field-control-group">
             <select id="questionMode">
               <option value="mixed">مختلط (أسئلة فهم وتعبير + اختيارات + فراغات)</option>
-              <option value="open">أسئلة فهم وتعبير حر (تصحيح دلالي للمعنى والقصد)</option>
-              <option value="fill">فراغات فارغة للإجابة الكتابية</option>
+              <option value="open">أسئلة فهم وتعبير حر (تصحيح بالذكاء الاصطناعي حسب القصد)</option>
+              <option value="fill">فراغات إجابية</option>
               <option value="mcq">اختيارات من متعدد</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="field-row">
-          <div class="field-row-label-group">
-            <span class="field-icon">🎯</span>
-            <span class="field-label-text">مستوى قبول المعنى والتعبير المختلف</span>
-          </div>
-          <div class="field-control-group">
-            <select id="semanticThreshold">
-              <option value="0.32">مرن (يقبل المحاولة الجادة والتعبير القريب من المعنى)</option>
-              <option value="0.45" selected>متوازن (يقبل المعنى والمرادفات بنفس القصد)</option>
-              <option value="0.62">دقيق (يتطلب تطابقاً أوضح مع الفكرة والمصطلحات)</option>
             </select>
           </div>
         </div>
@@ -633,7 +629,7 @@
         <textarea id="lectureText" placeholder="ارفع ملف المحاضرة أو اكتب/الصق نص مادة الحاسوب هنا..."></textarea>
 
         <div class="row-actions">
-          <button type="button" class="primary-cta" id="generateBtn" onclick="createSessionFromLecture()">▶ ابدأ توليد الأسئلة وحفظ الجلسة اليومية</button>
+          <button type="button" class="primary-cta" id="generateBtn" onclick="createSessionFromLecture()">▶ توليد الأسئلة والأجوبة بالذكاء الاصطناعي وحفظ الجلسة</button>
           <button type="button" class="secondary-soft" onclick="clearLectureText()">مسح نص المحاضرة</button>
         </div>
         <div id="teacherStatus"></div>
@@ -848,6 +844,7 @@
   const TEACHER_ACCESS_CODE = "A";
   const TEACHER_UNLOCK_KEY = "cs_mutafaqeen_teacher_unlocked_v1";
   const STUDENT_STORAGE_KEY = "cs_mutafaqeen_student_profile_v1";
+  const GEMINI_KEY_STORAGE = "cs_mutafaqeen_gemini_api_key_v1";
   const SECTIONS_LIST = ["الرابع - أ", "الرابع - ب", "الخامس - أ", "الخامس - ب"];
 
   const app = initializeApp(firebaseConfig);
@@ -857,7 +854,7 @@
   let currentLoadedQuestions = [];
   let currentLoadedPin = "";
   let currentLoadedSessionDateKey = "";
-  let currentLoadedThreshold = 0.45;
+  let currentLoadedLectureContext = "";
   let currentAttendanceDocId = "";
   let currentStudentProfile = { name: "", grade: "الرابع", branch: "أ", sectionFull: "الرابع - أ", personalCode: "" };
   let activeTeacherSection = "الرابع - أ";
@@ -874,37 +871,20 @@
   };
   let currentDisplayedRows = [];
 
-  // قاموس مرادفات وعبارات متقاربة المعنى في سياق الحاسوب واللغة العربية
-  const ARABIC_SYNONYM_GROUPS = [
-    ["حاسوب", "كمبيوتر", "حاسب", "جهاز", "نظام", "الكتروني", "رقمي"],
-    ["برنامج", "برمجيات", "تطبيق", "سوفتوير", "software", "نظام"],
-    ["معدات", "عتاد", "هاردوير", "hardware", "مكونات", "مادية", "اجهزة"],
-    ["ذاكرة", "حفظ", "تخزين", "مخزن", "خزن", "memory", "storage", "ram", "rom"],
-    ["بيانات", "معلومات", "معطيات", "مدخلات", "مخرجات", "data", "information"],
-    ["معالجة", "يعالج", "تنفيذ", "ينفذ", "تحليل", "processing", "cpu", "معالج"],
-    ["شبكة", "شبكات", "انترنت", "اتصال", "تواصل", "ربط", "network", "internet"],
-    ["ملف", "ملفات", "مجلد", "مستند", "وثيقة", "file", "folder", "document"],
-    ["حماية", "امن", "امان", "تشفير", "خصوصية", "سلامة", "security", "protection"],
-    ["خطا", "خلل", "مشكلة", "عطل", "فيروس", "bug", "error", "virus"],
-    ["واجهة", "شاشة", "عرض", "مظهر", "تصميم", "interface", "display", "screen"],
-    ["ادخال", "يدخل", "كتابة", "لوحة", "مفاتيح", "فارة", "input", "keyboard", "mouse"],
-    ["اخراج", "يخرج", "طباعة", "طابعة", "سماعة", "output", "printer"],
-    ["سرعة", "كفاءة", "اداء", "دقة", "سهولة", "توفير", "ميزة", "فائدة", "اهمية"],
-    ["يسمح", "يتيح", "يمكن", "يساعد", "يوفر", "يؤدي", "يقوم", "يستخدم", "يستعمل"],
-    ["مختلف", "متعدد", "متنوع", "عدة", "اكثر", "مقارنة", "بديل", "عوضا", "بدلا"],
-    ["تحديث", "تطوير", "تحسين", "تعديل", "تغيير", "تخصيص", "update", "upgrade"],
-    ["نسخة", "اصدار", "نوع", "نمط", "صيغة", "version", "edition", "type"],
-    ["مستخدم", "مستفيد", "شخص", "فرد", "طالب", "مبرمج", "user"],
-    ["قواعد", "بيانات", "جدول", "جداول", "سجل", "سجلات", "حقل", "database", "sql"]
-  ];
+  function getGeminiApiKey() {
+    const inputVal = (document.getElementById("geminiApiKeyInput")?.value || "").trim();
+    if (inputVal) return inputVal;
+    return (localStorage.getItem(GEMINI_KEY_STORAGE) || "").trim();
+  }
 
-  const ARABIC_STOPWORDS = new Set([
-    "في", "من", "الى", "إلى", "على", "عن", "مع", "هو", "هي", "هم", "هن", "انا", "أنا", "نحن",
-    "هذا", "هذه", "ذلك", "تلك", "هؤلاء", "الذي", "التي", "الذين", "اللواتي", "اللاتي",
-    "ما", "ماذا", "كيف", "لماذا", "متى", "اين", "أين", "هل", "قد", "لقد", "سوف", "كان", "كانت",
-    "يكون", "تكون", "ان", "أن", "إن", "لا", "لم", "لن", "او", "أو", "و", "ف", "ب", "ك", "ل",
-    "كل", "بعض", "غير", "بين", "حول", "عند", "منذ", "حتى", "اي", "أي", "اية", "آية", "جدا", "جداً"
-  ]);
+  window.saveGeminiApiKey = function () {
+    const val = (document.getElementById("geminiApiKeyInput")?.value || "").trim();
+    if (val) {
+      localStorage.setItem(GEMINI_KEY_STORAGE, val);
+    } else {
+      localStorage.removeItem(GEMINI_KEY_STORAGE);
+    }
+  };
 
   function applyTeacherLockUI() {
     document.getElementById("teacherLockGate").style.display = isTeacherUnlocked ? "none" : "block";
@@ -955,111 +935,6 @@
     if (pct >= 60) return "جيد";
     if (pct >= 50) return "مقبول";
     return "يحتاج متابعة";
-  }
-
-  function normalizeArabicText(str) {
-    return String(str ?? "")
-      .replace(/[\u064B-\u065F\u0670]/g, "")
-      .replace(/[أإآ]/g, "ا")
-      .replace(/ى/g, "ي")
-      .replace(/ة/g, "ه")
-      .replace(/[^\u0600-\u06FFa-zA-Z0-9\s]/g, " ")
-      .replace(/\s+/g, " ")
-      .trim()
-      .toLowerCase();
-  }
-
-  function stemArabicWord(word) {
-    let w = normalizeArabicText(word);
-    if (!w) return "";
-    // إزالة السوابق الشائعة
-    w = w.replace(/^(وال|فال|بال|كال|لل|ال)/, "");
-    // إزالة اللواحق الشائعة للكلمات الطويلة
-    if (w.length > 4) {
-      w = w.replace(/(هما|كم|كن|نا|ها|هم|هن|ات|ان|ين|ون|ية|يه|ة|ه|ي)$/, "");
-    }
-    return w || word;
-  }
-
-  function expandConceptSet(text) {
-    const norm = normalizeArabicText(text);
-    const rawWords = norm.split(/\s+/).filter((w) => w.length >= 2 && !ARABIC_STOPWORDS.has(w));
-    const conceptSet = new Set();
-
-    for (const w of rawWords) {
-      const st = stemArabicWord(w);
-      if (st.length >= 2) conceptSet.add(st);
-      if (w.length >= 2) conceptSet.add(w);
-
-      // ربط الكلمة بمجموعة المرادفات الدلالية إن وُجدت
-      for (const group of ARABIC_SYNONYM_GROUPS) {
-        const matched = group.some((syn) => {
-          const synStem = stemArabicWord(syn);
-          return syn === w || syn === st || synStem === st || (st.length >= 3 && synStem.includes(st)) || (synStem.length >= 3 && st.includes(synStem));
-        });
-        if (matched) {
-          group.forEach((syn) => {
-            conceptSet.add(stemArabicWord(syn));
-            conceptSet.add(syn);
-          });
-        }
-      }
-    }
-
-    return conceptSet;
-  }
-
-  function evaluateSemanticAnswer(studentAnswer, item, threshold = 0.45) {
-    const cleanStudent = normalizeArabicText(studentAnswer);
-    if (!cleanStudent || cleanStudent.length < 2) {
-      return { isCorrect: false, similarity: 0, matchReason: "لم يتم كتابة إجابة كافية" };
-    }
-
-    const referenceText = [item.correctAnswer || "", item.sourceQuote || "", ...(item.acceptableKeywords || [])].join(" ");
-    const cleanExpected = normalizeArabicText(item.correctAnswer || "");
-    const cleanSource = normalizeArabicText(item.sourceQuote || "");
-
-    if (
-      (cleanExpected && (cleanStudent === cleanExpected || cleanExpected.includes(cleanStudent) || cleanStudent.includes(cleanExpected))) ||
-      (cleanSource && cleanStudent.length >= 4 && cleanSource.includes(cleanStudent))
-    ) {
-      return { isCorrect: true, similarity: 1, matchReason: "تطابق مباشر مع المعنى المقرر" };
-    }
-
-    const studentConcepts = expandConceptSet(cleanStudent);
-    const referenceConcepts = expandConceptSet(referenceText);
-
-    if (!referenceConcepts.size || !studentConcepts.size) {
-      return { isCorrect: false, similarity: 0, matchReason: "لم يتضح المعنى المطلوب" };
-    }
-
-    let overlap = 0;
-    for (const c of studentConcepts) {
-      if (referenceConcepts.has(c)) {
-        overlap++;
-        continue;
-      }
-      // مطابقة جزئية للجذور الطويلة
-      for (const rc of referenceConcepts) {
-        if (c.length >= 4 && rc.length >= 4 && (c.includes(rc) || rc.includes(c))) {
-          overlap += 0.8;
-          break;
-        }
-      }
-    }
-
-    const coverageOfReference = overlap / Math.min(referenceConcepts.size, 6);
-    const precisionOfStudent = overlap / studentConcepts.size;
-    const score = Math.min(1, coverageOfReference * 0.65 + precisionOfStudent * 0.35);
-
-    const isCorrect = score >= threshold;
-    return {
-      isCorrect,
-      similarity: Math.round(score * 100),
-      matchReason: isCorrect
-        ? `تطابق دلالي (${Math.round(score * 100)}%) — تم قبول الصياغة المختلفة بنفس القصد`
-        : `تشابه دلالي (${Math.round(score * 100)}%) — أقل من الحد المطلوب (${Math.round(threshold * 100)}%)`
-    };
   }
 
   function parseGradeAndBranch(sectionFull) {
@@ -1252,6 +1127,11 @@
     applyTeacherLockUI();
     initDateControls();
 
+    const savedApiKey = localStorage.getItem(GEMINI_KEY_STORAGE) || "";
+    if (savedApiKey) {
+      document.getElementById("geminiApiKeyInput").value = savedApiKey;
+    }
+
     const savedStudentRaw = localStorage.getItem(STUDENT_STORAGE_KEY);
     if (savedStudentRaw) {
       try {
@@ -1306,18 +1186,12 @@
 
   function fixArabicPdfText(input) {
     if (!input) return "";
-
     let text = input.replace(/[\u064B-\u065F\u0670]/g, "");
-
     for (let pass = 0; pass < 12; pass++) {
       const updated = text.replace(
         /(^|[\s([{"'،؛:.!؟])([\u0600-\u06FF])\s+([\u0600-\u06FF])(?=([\s)\]}"'،؛:.!؟]|$)|[\u0600-\u06FF])/g,
         (match, prefix, ch1, ch2, suffix) => {
-          if (
-            (ch1 === "و" || ch1 === "ف") &&
-            (!prefix || /\s/.test(prefix)) &&
-            (!suffix || /\s/.test(suffix))
-          ) {
+          if ((ch1 === "و" || ch1 === "ف") && (!prefix || /\s/.test(prefix)) && (!suffix || /\s/.test(suffix))) {
             return match;
           }
           return `${prefix}${ch1}${ch2}${suffix}`;
@@ -1326,16 +1200,9 @@
       if (updated === text) break;
       text = updated;
     }
-
     return text
       .split(/\r?\n+/)
-      .map((line) =>
-        line
-          .replace(/[ \t]+/g, " ")
-          .replace(/\s+([،؛:.!؟)\]])/g, "$1")
-          .replace(/([(\[])\s+/g, "$1")
-          .trim()
-      )
+      .map((line) => line.replace(/[ \t]+/g, " ").replace(/\s+([،؛:.!؟)\]])/g, "$1").replace(/([(\[])\s+/g, "$1").trim())
       .filter(Boolean)
       .join("\n\n")
       .replace(/\n{3,}/g, "\n\n")
@@ -1353,7 +1220,6 @@
     try {
       const ext = file.name.split(".").pop().toLowerCase();
       let extractedText = "";
-      let pageCount = 1;
 
       if (ext === "pdf") {
         if (window.pdfjsLib) {
@@ -1362,13 +1228,11 @@
         }
         const buffer = await file.arrayBuffer();
         const pdf = await window.pdfjsLib.getDocument({ data: buffer }).promise;
-        pageCount = pdf.numPages || 1;
         const pagesText = [];
 
         for (let p = 1; p <= pdf.numPages; p++) {
           const page = await pdf.getPage(p);
           const content = await page.getTextContent();
-
           const linesMap = new Map();
           for (const item of content.items) {
             const str = (item.str || "").trim();
@@ -1378,7 +1242,6 @@
             if (!linesMap.has(y)) linesMap.set(y, []);
             linesMap.get(y).push({ x, str });
           }
-
           const sortedYs = Array.from(linesMap.keys()).sort((a, b) => b - a);
           const pageLines = sortedYs.map((y) => {
             const lineItems = linesMap.get(y);
@@ -1386,10 +1249,8 @@
             lineItems.sort((a, b) => (hasArabic ? b.x - a.x : a.x - b.x));
             return lineItems.map((it) => it.str).join(" ");
           });
-
           pagesText.push(pageLines.join("\n"));
         }
-
         extractedText = fixArabicPdfText(pagesText.join("\n\n"));
       } else if (ext === "docx") {
         const buffer = await file.arrayBuffer();
@@ -1407,134 +1268,182 @@
       const existing = textareaEl.value.trim();
       textareaEl.value = existing ? `${existing}\n\n${extractedText}` : extractedText;
 
-      const avgCharsPerPage = Math.round(extractedText.length / pageCount);
-      if (ext === "pdf" && avgCharsPerPage < 40) {
-        statusEl.innerHTML = `<div class="info-callout" style="background:var(--warning-bg); border-color:#fcd34d;"><span class="warn">!</span><span class="warn">تم استخراج (${extractedText.length}) حرفاً فقط عبر (${pageCount}) صفحة؛ يبدو أن ملف الـ PDF مصوّر أو رموزه غير نصية، يُفضّل نسخ النص أو تحويله إلى Word (.docx) أو TXT.</span></div>`;
-      } else {
-        statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم استخراج ومعالجة نص الملف (${extractedText.length} حرف) وتجهيزه لتوليد الأسئلة والأجوبة تلقائياً.</span></div>`;
-      }
+      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم استخراج نص الملف (${extractedText.length} حرف) وجاهز للتوليد بالذكاء الاصطناعي.</span></div>`;
     } catch (err) {
       statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">تعذر قراءة الملف: ${escapeHtml(err.message)}</span></div>`;
     }
   };
 
-  function extractKeyConceptsFromUnit(unit) {
-    const words = normalizeArabicText(unit)
-      .split(/\s+/)
-      .filter((w) => w.length >= 3 && !ARABIC_STOPWORDS.has(w));
-    return Array.from(new Set(words)).slice(0, 6);
-  }
+  async function callGeminiJson(promptText, apiKey) {
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: promptText }] }],
+        generationConfig: {
+          temperature: 0.4,
+          responseMimeType: "application/json"
+        }
+      })
+    });
 
-  function buildSemanticOpenQuestionFromUnit(unit, sectionFull) {
-    const cleanUnit = unit.trim();
-    const concepts = extractKeyConceptsFromUnit(cleanUnit);
-    const topicHint = concepts.slice(0, 2).join(" و ");
-
-    const templates = [
-      topicHint
-        ? `اشرح بأسلوبك ما المقصود بـ (${topicHint}) حسب ما ورد في محاضرة (${sectionFull})؟`
-        : `اشرح بأسلوبك الفكرة الأساسية في العبارة التالية من محاضرة (${sectionFull}): "${cleanUnit}"`,
-      topicHint
-        ? `ما أهمية أو وظيفة (${topicHint}) كما وُضّح في المحاضرة؟ عبّر عن الفكرة بلغتك.`
-        : `لخّص المقصود من هذه الفكرة الواردة في المحاضرة بتعبيرك الخاص: "${cleanUnit}"`,
-      `وضّح كيف تفهم العبارة التالية من المحاضرة (${sectionFull}) مع ذكر قصدها الأساسي: "${cleanUnit}"`
-    ];
-
-    const question = templates[Math.floor(Math.random() * templates.length)];
-
-    return {
-      type: "open",
-      question,
-      options: [],
-      correctAnswer: cleanUnit,
-      acceptableKeywords: concepts,
-      sourceQuote: cleanUnit
-    };
-  }
-
-  function buildFillBlankFromUnit(unit) {
-    const words = unit.split(/\s+/).filter(Boolean);
-    if (words.length < 4) return null;
-
-    const candidates = words
-      .map((w, idx) => ({ w: w.replace(/^[^\u0600-\u06FFA-Za-z0-9]+|[^\u0600-\u06FFA-Za-z0-9]+$/g, ""), idx }))
-      .filter((item) => item.w.length >= 4 && !["الذي", "التي", "الذين", "هذا", "هذه", "ذلك", "تلك", "يكون", "تكون", "يمكن", "حيث", "بين"].includes(item.w));
-
-    const chosen = candidates.length
-      ? candidates[Math.floor(candidates.length / 2)]
-      : { w: words[words.length - 1], idx: words.length - 1 };
-
-    if (!chosen.w) return null;
-
-    const blankWords = [...words];
-    blankWords[chosen.idx] = "______";
-
-    return {
-      type: "fill",
-      question: `أكمل الفراغ (يُقبل المعنى أو المرادف المناسب): "${blankWords.join(" ")}"`,
-      options: [],
-      correctAnswer: chosen.w,
-      acceptableKeywords: [chosen.w, ...extractKeyConceptsFromUnit(unit)],
-      sourceQuote: unit
-    };
-  }
-
-  function buildMcqFromUnit(unit, distractorsPool, sectionFull) {
-    const words = unit.split(/\s+/).filter((w) => w.length >= 2);
-    const snippet = words.length > 9 ? words.slice(0, 9).join(" ") + "..." : unit;
-
-    const others = distractorsPool
-      .filter((d) => d !== unit)
-      .sort(() => Math.random() - 0.5)
-      .slice(0, 3);
-
-    while (others.length < 3) {
-      others.push(`عبارة غير واردة في جزء (${others.length + 1}) من محاضرة ${sectionFull}`);
+    if (!response.ok) {
+      const errBody = await response.text();
+      throw new Error(`فشل اتصال الذكاء الاصطناعي (${response.status}): ${errBody.slice(0, 180)}`);
     }
 
-    const options = [unit, ...others.slice(0, 3)].sort(() => Math.random() - 0.5);
-
-    return {
-      type: "mcq",
-      question: `أي من العبارات التالية وردت في محاضرة (${sectionFull}) حول: "${snippet}"؟`,
-      options,
-      correctAnswer: unit,
-      acceptableKeywords: extractKeyConceptsFromUnit(unit),
-      sourceQuote: unit
-    };
+    const data = await response.json();
+    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+    const cleaned = rawText.replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
+    return JSON.parse(cleaned);
   }
 
-  function generateQuestionsFromLecture(lectureText, count, sectionFull, mode) {
-    const rawUnits = lectureText
+  function fallbackLocalQuestions(lectureText, count, sectionFull, mode) {
+    const units = lectureText
       .split(/[\n\r.،؛:!؟]+/)
       .map((s) => s.replace(/\s+/g, " ").trim())
       .filter((s) => s.length >= 16);
+    const pool = Array.from(new Set(units));
+    if (!pool.length) return [];
 
-    const uniqueUnits = Array.from(new Set(rawUnits));
-    if (!uniqueUnits.length) return [];
-
-    const questions = [];
-
+    const list = [];
     for (let i = 0; i < count; i++) {
-      const unit = uniqueUnits[i % uniqueUnits.length];
-      let qType = mode;
-
-      if (mode === "mixed") {
-        const cycle = ["open", "mcq", "fill"];
-        qType = cycle[i % cycle.length];
-      }
-
-      if (qType === "open") {
-        questions.push(buildSemanticOpenQuestionFromUnit(unit, sectionFull));
-      } else if (qType === "fill") {
-        const fillQ = buildFillBlankFromUnit(unit);
-        questions.push(fillQ || buildSemanticOpenQuestionFromUnit(unit, sectionFull));
+      const unit = pool[i % pool.length];
+      const qType = mode === "mcq" ? "mcq" : "open";
+      if (qType === "mcq") {
+        const distractors = pool.filter((u) => u !== unit).slice(0, 3);
+        while (distractors.length < 3) distractors.push(`عبارة غير واردة (${distractors.length + 1})`);
+        list.push({
+          type: "mcq",
+          question: `أي عبارة تعبّر عن مضمون هذه الفقرة من محاضرة (${sectionFull}): "${unit.slice(0, 75)}..."؟`,
+          options: [unit, ...distractors].sort(() => Math.random() - 0.5),
+          correctAnswer: unit
+        });
       } else {
-        questions.push(buildMcqFromUnit(unit, uniqueUnits, sectionFull));
+        list.push({
+          type: "open",
+          question: `اشرح بأسلوبك المقصود والفكرة الأساسية من هذه العبارة في المحاضرة: "${unit}"`,
+          options: [],
+          correctAnswer: unit
+        });
       }
     }
+    return list;
+  }
 
-    return questions;
+  async function generateQuestionsWithAI(lectureText, count, sectionFull, mode) {
+    const apiKey = getGeminiApiKey();
+    if (!apiKey) {
+      return {
+        questions: fallbackLocalQuestions(lectureText, count, sectionFull, mode),
+        usedAI: false
+      };
+    }
+
+    const modeInstruction =
+      mode === "open"
+        ? "اجعل جميع الأسئلة من نوع 'open' (أسئلة فهم وشرح وتعبير حر بأسلوب الطالب)."
+        : mode === "fill"
+        ? "اجعل الأسئلة من نوع 'fill' (إكمال معنى أو مفهوم بأسلوب الطالب)."
+        : mode === "mcq"
+        ? "اجعل الأسئلة من نوع 'mcq' (اختيار من متعدد بـ 4 خيارات)."
+        : "نوّع الأسئلة بين 'open' (فهم وتعبير حر) و'mcq' (اختيار من متعدد) و'fill' (إكمال معنى).";
+
+    const prompt = `
+أنت مدرس خبير لمادة الحاسوب وتصميم اختبارات ذكية.
+اقرأ نص المحاضرة التالي بعناية وأنشئ بالضبط (${count}) أسئلة تعليمية ذكية ومتنوعة ومصاغة بأسلوب واضح ومباشر لطلاب (${sectionFull}).
+${modeInstruction}
+
+أعد النتيجة بصيغة JSON فقط كـ Array من الكائنات بالشكل التالي:
+[
+  {
+    "type": "open",
+    "question": "نص السؤال المصاغ بذكاء",
+    "options": [],
+    "correctAnswer": "الإجابة النموذجية الواضحة المستخلصة من المحاضرة"
+  }
+]
+ملاحظة: إذا كان type يساوي "mcq" فضع 4 خيارات في "options" واجعل "correctAnswer" مطابقاً لأحدها. إذا كان "open" أو "fill" فاجعل "options" مصفوفة فارغة [].
+
+نص المحاضرة:
+"""
+${lectureText.slice(0, 14000)}
+"""
+`;
+
+    const parsed = await callGeminiJson(prompt, apiKey);
+    if (!Array.isArray(parsed) || !parsed.length) {
+      throw new Error("لم يُرجع الذكاء الاصطناعي قائمة أسئلة صالحة.");
+    }
+
+    const normalized = parsed.slice(0, count).map((q, idx) => ({
+      type: ["open", "fill", "mcq"].includes(q.type) ? q.type : "open",
+      question: String(q.question || `سؤال ${idx + 1} من المحاضرة`).trim(),
+      options: Array.isArray(q.options) ? q.options.map((o) => String(o).trim()).filter(Boolean) : [],
+      correctAnswer: String(q.correctAnswer || "").trim()
+    }));
+
+    return { questions: normalized, usedAI: true };
+  }
+
+  async function gradeSingleAnswerWithAI(item, studentAnswer, lectureText) {
+    const cleanAnswer = String(studentAnswer ?? "").trim();
+    if (!cleanAnswer) {
+      return { isCorrect: false, aiFeedback: "لم يكتب الطالب إجابة." };
+    }
+
+    if (item.type === "mcq" && Array.isArray(item.options) && item.options.length > 0) {
+      const ok = cleanAnswer === item.correctAnswer;
+      return {
+        isCorrect: ok,
+        aiFeedback: ok ? "اختيار صحيح." : `الاختيار الصحيح هو: ${item.correctAnswer}`
+      };
+    }
+
+    const apiKey = getGeminiApiKey();
+    if (!apiKey) {
+      const ansWords = cleanAnswer.toLowerCase().split(/\s+/).filter((w) => w.length >= 3);
+      const expWords = String(item.correctAnswer || "").toLowerCase().split(/\s+/).filter((w) => w.length >= 3);
+      const hits = ansWords.filter((w) => expWords.some((ew) => ew.includes(w) || w.includes(ew))).length;
+      const ok = hits >= Math.max(1, Math.min(2, expWords.length));
+      return {
+        isCorrect: ok,
+        aiFeedback: ok
+          ? "تم قبول الإجابة لقرب معناها من المحاضرة (وضع احتياطي بدون مفتاح API)."
+          : "الإجابة بحاجة لتوضيح أقرب للمعنى المقرر في المحاضرة."
+      };
+    }
+
+    const prompt = `
+أنت مصحح ذكي عادل لمادة الحاسوب.
+قيّم إجابة الطالب بناءً على المعنى والقصد الصحيح في سياق المحاضرة، حتى لو صاغ الطالب كلامه بأسلوبه الخاص أو بكلمات مختلفة أو حاول التعبير عن الفكرة الصحيحة بنفس القصد.
+تسامح مع الأخطاء الإملائية البسيطة أو اختلاف الصياغة اللغوية إذا كان المعنى صحيحاً أو قريباً بوضوح من المطلوب.
+
+السؤال: ${item.question}
+الإجابة النموذجية: ${item.correctAnswer}
+إجابة الطالب: ${cleanAnswer}
+مرجع المحاضرة: ${String(lectureText || "").slice(0, 4000)}
+
+أعد النتيجة بصيغة JSON فقط بهذا الشكل:
+{
+  "isCorrect": true,
+  "aiFeedback": "سبب قصير وواضح باللغة العربية يبيّن لماذا اعتُبرت الإجابة صحيحة أو غير صحيحة"
+}
+`;
+
+    try {
+      const res = await callGeminiJson(prompt, apiKey);
+      return {
+        isCorrect: Boolean(res.isCorrect),
+        aiFeedback: String(res.aiFeedback || (res.isCorrect ? "إجابة صحيحة من حيث المعنى." : "إجابة غير مطابقة للمعنى.")).trim()
+      };
+    } catch (_) {
+      return {
+        isCorrect: false,
+        aiFeedback: "تعذر التحقق الذكي حالياً، يُرجى مراجعة مفتاح Gemini API."
+      };
+    }
   }
 
   window.createSessionFromLecture = async function () {
@@ -1543,7 +1452,6 @@
     const pin = document.getElementById("sessionPin").value.trim();
     const count = Number(document.getElementById("qCount").value) || 5;
     const mode = document.getElementById("questionMode").value;
-    const threshold = Number(document.getElementById("semanticThreshold").value) || 0.45;
     const lectureText = document.getElementById("lectureText").value.trim();
 
     if (!pin || !lectureText) {
@@ -1551,12 +1459,12 @@
       return;
     }
 
-    statusEl.innerHTML = `<div class="info-callout"><span class="info-badge-circle">⏳</span><span>جاري تحليل المحاضرة وتوليد الأسئلة والأجوبة النموذجية وحفظ الجلسة...</span></div>`;
+    statusEl.innerHTML = `<div class="info-callout"><span class="info-badge-circle">🤖</span><span>جاري تحليل المحاضرة وصياغة الأسئلة والأجوبة بالذكاء الاصطناعي...</span></div>`;
 
     try {
-      const questions = generateQuestionsFromLecture(lectureText, count, sectionFull, mode);
+      const { questions, usedAI } = await generateQuestionsWithAI(lectureText, count, sectionFull, mode);
       if (!questions.length) {
-        statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">النص قصير جداً ولا يحتوي على عبارات كافية لتوليد الأسئلة.</span></div>`;
+        statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">النص غير كافٍ لتوليد الأسئلة.</span></div>`;
         return;
       }
 
@@ -1570,7 +1478,7 @@
         dateKey,
         dayName: dayInfo.dayName,
         sessionKey,
-        semanticThreshold: threshold,
+        lectureText,
         createdAt: new Date().toISOString(),
         questions
       });
@@ -1582,7 +1490,11 @@
       updateSelectedDayBanner();
       window.watchAttendance();
 
-      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم توليد وحفظ (${questions.length}) أسئلة وأجوبة تلقائياً من المحاضرة لشعبة (${escapeHtml(sectionFull)}) مع تفعيل التصحيح الدلالي للمعنى.</span></div>`;
+      const modeNote = usedAI
+        ? "تم التوليد بالذكاء الاصطناعي (Gemini) وحفظ الجلسة."
+        : "تم التوليد بالنظام المحلي (أدخل مفتاح Gemini API لتوليد وتصحيح أذكى عبر الذكاء الاصطناعي).";
+
+      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم إنشاء (${questions.length}) أسئلة لشعبة (${escapeHtml(sectionFull)}) — ${escapeHtml(modeNote)}</span></div>`;
     } catch (err) {
       statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">خطأ: ${escapeHtml(err.message)}</span></div>`;
     }
@@ -1909,8 +1821,8 @@
           <div class="q-box" style="margin-top:8px;">
             <div><strong>س${i + 1}:</strong> ${escapeHtml(d.question)}</div>
             <div>إجابة الطالب: <span class="${d.isCorrect ? "ok" : "bad"}">${escapeHtml(d.studentAnswer || "لم يجب")}</span></div>
-            <div>الإجابة النموذجية من المحاضرة: <span class="ok">${escapeHtml(d.correctAnswer)}</span></div>
-            ${d.matchReason ? `<div class="hint">${escapeHtml(d.matchReason)}</div>` : ""}
+            <div>الإجابة النموذجية: <span class="ok">${escapeHtml(d.correctAnswer)}</span></div>
+            ${d.aiFeedback ? `<div class="hint">${escapeHtml(d.aiFeedback)}</div>` : ""}
           </div>
         `).join("")}
       </div>
@@ -2055,24 +1967,20 @@
       currentLoadedQuestions = [...(chosen.questions || [])].sort(() => Math.random() - 0.5);
       currentLoadedPin = pin;
       currentLoadedSessionDateKey = chosen.dateKey || todayKey;
-      currentLoadedThreshold = Number(chosen.semanticThreshold) || 0.45;
+      currentLoadedLectureContext = chosen.lectureText || "";
       currentStudentProfile = authCheck.profile;
       currentAttendanceDocId = buildAttendanceDocId(currentLoadedSessionDateKey, sectionFull, personalCode, name);
 
       quizArea.innerHTML = `
         <h3 style="margin-top:16px;">أسئلة الاختبار اليومي (${escapeHtml(currentLoadedSessionDateKey)}) — ${escapeHtml(authCheck.profile.sectionFull)}</h3>
-        <p class="hint">يتم قبول إجابتك إذا عبّرت عن المعنى أو الفكرة بصياغة مختلفة بنفس القصد.</p>
         ${currentLoadedQuestions.map((item, idx) => {
           const isOpenOrFill = item.type === "open" || item.type === "fill" || !Array.isArray(item.options) || item.options.length === 0;
           if (isOpenOrFill) {
-            const labelType = item.type === "open" ? "فهم وتعبير حر" : "فراغ";
-            const placeholderText = item.type === "open"
-              ? "اكتب شرحك أو تعبيرك عن المعنى بأسلوبك..."
-              : "اكتب إجابتك أو مرادفها المناسب هنا...";
+            const labelType = item.type === "open" ? "فهم وتعبير حر" : "إجابة كتابية";
             return `
               <div class="q-box">
                 <div><strong>س${idx + 1} (${labelType}):</strong> ${escapeHtml(item.question)}</div>
-                <textarea class="fill-answer-input" id="q_text_${idx}" style="min-height:85px;" placeholder="${escapeAttr(placeholderText)}"></textarea>
+                <textarea class="fill-answer-input" id="q_text_${idx}" style="min-height:85px;" placeholder="اكتب إجابتك أو عبّر عن المعنى بأسلوبك..."></textarea>
               </div>
             `;
           }
@@ -2088,7 +1996,7 @@
             </div>
           `;
         }).join("")}
-        <button type="button" class="primary-cta" onclick="submitStudentQuiz()">✓ إرسال إجابات الاختبار وحساب النتيجة</button>
+        <button type="button" class="primary-cta" id="submitQuizBtn" onclick="submitStudentQuiz()">✓ إرسال إجابات الاختبار وتصحيحها بالذكاء الاصطناعي</button>
       `;
     } catch (err) {
       quizArea.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">تعذر بدء الاختبار: ${escapeHtml(err.message)}</span></div>`;
@@ -2096,33 +2004,42 @@
   };
 
   window.submitStudentQuiz = async function () {
+    const submitBtn = document.getElementById("submitQuizBtn");
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = "⏳ جاري تصحيح الإجابات بالذكاء الاصطناعي...";
+    }
+
     const profile = currentStudentProfile.name ? currentStudentProfile : readStudentFormData();
     let correctCount = 0;
     let wrongCount = 0;
 
-    const details = currentLoadedQuestions.map((item, idx) => {
+    const details = [];
+    for (let idx = 0; idx < currentLoadedQuestions.length; idx++) {
+      const item = currentLoadedQuestions[idx];
       const isOpenOrFill = item.type === "open" || item.type === "fill" || !Array.isArray(item.options) || item.options.length === 0;
       let studentAnswer = "";
-      let isCorrect = false;
-      let matchReason = "";
 
       if (isOpenOrFill) {
         const textEl = document.getElementById(`q_text_${idx}`);
         studentAnswer = textEl ? textEl.value.trim() : "";
-        const evalRes = evaluateSemanticAnswer(studentAnswer, item, currentLoadedThreshold);
-        isCorrect = evalRes.isCorrect;
-        matchReason = evalRes.matchReason;
       } else {
         const checked = document.querySelector(`input[name="q_${idx}"]:checked`);
         studentAnswer = checked ? checked.value : "";
-        isCorrect = studentAnswer === item.correctAnswer;
-        matchReason = isCorrect ? "اختيار صحيح" : "اختيار غير مطابق";
       }
 
-      if (isCorrect) correctCount++;
+      const graded = await gradeSingleAnswerWithAI(item, studentAnswer, currentLoadedLectureContext);
+      if (graded.isCorrect) correctCount++;
       else wrongCount++;
-      return { question: item.question, studentAnswer, correctAnswer: item.correctAnswer, isCorrect, matchReason };
-    });
+
+      details.push({
+        question: item.question,
+        studentAnswer,
+        correctAnswer: item.correctAnswer,
+        isCorrect: graded.isCorrect,
+        aiFeedback: graded.aiFeedback
+      });
+    }
 
     const total = currentLoadedQuestions.length;
     const score = correctCount;
@@ -2175,4 +2092,3 @@
 </script>
 </body>
 </html>
-
