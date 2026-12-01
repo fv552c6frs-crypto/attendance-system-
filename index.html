@@ -1,4 +1,4 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -1162,26 +1162,38 @@
     `;
   };
 
+  // إصلاح جذري لنصوص PDF العربية المعكوسة أو المقطعة أو المكتوبة بترتيب بصري معكوس
   function fixArabicPdfText(input) {
     if (!input) return "";
 
-    function isMostlyArabicToken(tok) {
-      const letters = tok.replace(/[^\u0600-\u06FF]/g, "");
-      return letters.length >= 2;
+    const arabicLetterRegex = /[\u0600-\u06FF]/;
+    const arabicOnlyWordRegex = /^[\u0600-\u06FF\u064B-\u065F\u0670]+$/;
+
+    function stripDiacritics(s) {
+      return s.replace(/[\u064B-\u065F\u0670]/g, "");
     }
 
-    function reverseTokenChars(tok) {
-      return [...tok].reverse().join("");
+    function reverseStr(s) {
+      return [...s].reverse().join("");
     }
 
-    function joinSplitArabicChars(str) {
+    function mergeScatteredArabicLetters(str) {
+      // يدمج الأحرف العربية المنفصلة التي تفصلها مسافات قصيرة، مثل: "ا ل ح ا س و ب" -> "الحاسوب"
       let out = str;
-      for (let pass = 0; pass < 6; pass++) {
-        out = out.replace(/([\u0600-\u06FF])\s+([\u0600-\u06FF])(?=(?:\s|$|[^\u0600-\u06FF]|[\u0600-\u06FF]))/g, (match, a, b, offset, full) => {
-          const prevChar = full[offset - 1] || "";
-          const nextChar = full[offset + match.length] || "";
-          if ((a === "و" || a === "ف" || a === "ب" || a === "ل" || a === "ك") && prevChar === " " && (nextChar === " " || nextChar === "")) {
-            return match;
+      for (let i = 0; i < 10; i++) {
+        out = out.replace(/([\u0600-\u06FF])\s+([\u0600-\u06FF])(?=\s|$|[^\u0600-\u06FF]|[\u0600-\u06FF])/g, (m, a, b, idx, whole) => {
+          const before = idx > 0 ? whole[idx - 1] : " ";
+          const afterPos = idx + m.length;
+          const after = afterPos < whole.length ? whole[afterPos] : " ";
+          // الحفاظ على حروف العطف المستقلة مثل "و" إذا كانت محاطة بمسافات ولا تتبعها حروف مقطعة
+          const nextAfter = afterPos + 1 < whole.length ? whole[afterPos + 1] : " ";
+          if (
+            (a === "و" || a === "ف") &&
+            /\s/.test(before) &&
+            /\s/.test(after) &&
+            !/[\u0600-\u06FF]/.test(nextAfter)
+          ) {
+            return m;
           }
           return a + b;
         });
@@ -1189,44 +1201,77 @@
       return out;
     }
 
+    function fixArabicSegment(seg) {
+      const cleaned = stripDiacritics(seg).replace(/\s+/g, " ").trim();
+      if (!cleaned || !arabicLetterRegex.test(cleaned)) return cleaned;
+
+      // أولاً: دمج الحروف المقطعة
+      let merged = mergeScatteredArabicLetters(cleaned);
+
+      // ثانياً: عكس الكلمات العربية المعكوسة (مثل "سادلا" -> "السادس" أو "ةسردم" -> "مدرسة")
+      const tokens = merged.split(" ").filter(Boolean);
+      const fixedTokens = tokens.map((tok) => {
+        if (/^[A-Za-z0-9\-_.:/@#%&*()+=\[\]{}|\\<>?,;'"!]+$/.test(tok)) return tok;
+        const letters = tok.replace(/[^\u0600-\u06FF]/g, "");
+        if (letters.length < 2) return tok;
+
+        const rev = reverseStr(tok);
+        const revLetters = rev.replace(/[^\u0600-\u06FF]/g, "");
+
+        const normalStarts = ["ال", "بال", "كال", "وال", "فال", "لل", "ب", "و", "ف", "ل", "مت", "مس", "من", "مع", "است", "ان", "ات"];
+        const revStarts = ["ال", "بال", "كال", "وال", "فال", "لل", "ب", "و", "ف", "ل", "مت", "مس", "من", "مع", "است", "ان", "ات"];
+
+        const tokHasStart = normalStarts.some((p) => letters.startsWith(p));
+        const revHasStart = revStarts.some((p) => revLetters.startsWith(p));
+
+        if (!tokHasStart && revHasStart) return rev;
+        if (letters.endsWith("ة") && !revLetters.endsWith("ة") && letters.length >= 3) return rev;
+        if (letters.length >= 3 && !tokHasStart && letters.endsWith("ي") && !letters.endsWith("تي") && !letters.endsWith("ني")) {
+          return rev;
+        }
+        return tok;
+      });
+
+      merged = mergeScatteredArabicLetters(fixedTokens.join(" "));
+
+      // ثالثاً: فحص اتجاه السطر (إذا كانت الكلمات مقلوبة من اليسار لليمين)
+      const words = merged.split(" ").filter(Boolean);
+      if (words.length > 1) {
+        const reversedWords = [...words].reverse();
+        const commonLeadWords = [
+          "الدرس", "الفصل", "الوحدة", "المبحث", "السؤال", "سؤال", "جواب", "تعريف",
+          "وزارة", "التربية", "الجمهورية", "العراقية", "الصف", "الرابع", "الخامس", "السادس",
+          "في", "من", "إلى", "الى", "على", "عن", "مع", "هذا", "هذه", "التي", "الذي"
+        ];
+
+        const scoreNormal = words.reduce((acc, w) => acc + (commonLeadWords.some((k) => w === k || w.startsWith(k)) ? 1 : 0), 0);
+        const scoreReversed = reversedWords.reduce((acc, w) => acc + (commonLeadWords.some((k) => w === k || w.startsWith(k)) ? 1 : 0), 0);
+
+        if (scoreReversed > scoreNormal) {
+          merged = reversedWords.join(" ");
+        }
+      }
+
+      // رابعاً: تصحيح الأقواس المقلوبة بعد العكس البصري
+      merged = merged
+        .replace(/\(/g, "TEMP_LPAREN")
+        .replace(/\)/g, "(")
+        .replace(/TEMP_LPAREN/g, ")")
+        .replace(/\[/g, "TEMP_LBRACK")
+        .replace(/\]/g, "[")
+        .replace(/TEMP_LBRACK/g, "]");
+
+      return mergeScatteredArabicLetters(merged)
+        .replace(/\s+([،؛:.!؟)\]])/g, "$1")
+        .replace(/([(\[])\s+/g, "$1")
+        .replace(/\s{2,}/g, " ")
+        .trim();
+    }
+
     return input
       .split(/\n+/)
-      .map((line) => {
-        const cleanLine = line.replace(/\s+/g, " ").trim();
-        if (!cleanLine) return "";
-
-        const rawTokens = cleanLine.split(" ");
-        const arabicCount = rawTokens.filter(isMostlyArabicToken).length;
-        if (arabicCount === 0) return cleanLine;
-
-        const charFixedTokens = rawTokens.map((tok) => {
-          const noDiacritics = tok.replace(/[\u064B-\u065F\u0670]/g, "");
-          if (/^[A-Za-z0-9\-_.:/@#%&*()+=\[\]{}|\\<>?,;'"!]+$/.test(noDiacritics)) {
-            return noDiacritics;
-          }
-          if (isMostlyArabicToken(noDiacritics)) {
-            return reverseTokenChars(noDiacritics);
-          }
-          return noDiacritics;
-        });
-
-        let merged = joinSplitArabicChars(charFixedTokens.join(" "));
-
-        const words = merged.split(/\s+/).filter(Boolean);
-        const reversedWords = [...words].reverse();
-
-        const commonStarts = ["ال", "في", "من", "إلى", "الى", "على", "عن", "مع", "هذا", "هذه", "الدرس", "الفصل", "وزارة", "التربية", "الجمهورية", "العراقية"];
-        const normalHits = words.filter((w) => commonStarts.some((p) => w.startsWith(p))).length;
-        const reversedHits = reversedWords.filter((w) => commonStarts.some((p) => w.startsWith(p))).length;
-
-        const chosenWords = reversedHits > normalHits && words.length > 1 ? reversedWords : words;
-
-        return joinSplitArabicChars(chosenWords.join(" "))
-          .replace(/\s+([،؛:.!؟)\]])/g, "$1")
-          .replace(/([(\[])\s+/g, "$1")
-          .replace(/\s{2,}/g, " ")
-          .trim();
-      })
+      .map((line) => fixArabicSegment(line))
+      .filter(Boolean)
       .join("\n\n")
       .replace(/\n{3,}/g, "\n\n")
       .trim();
@@ -1255,7 +1300,16 @@
         for (let p = 1; p <= pdf.numPages; p++) {
           const page = await pdf.getPage(p);
           const content = await page.getTextContent();
-          const pageStr = content.items.map((item) => item.str).join(" ");
+          // ترتيب العناصر حسب الإحداثيات العمودية والأفقية لتفادي تبعثر سطور PDF
+          const items = [...content.items].sort((a, b) => {
+            const ay = a.transform ? a.transform[5] : 0;
+            const by = b.transform ? b.transform[5] : 0;
+            if (Math.abs(ay - by) > 4) return by - ay;
+            const ax = a.transform ? a.transform[4] : 0;
+            const bx = b.transform ? b.transform[4] : 0;
+            return bx - ax;
+          });
+          const pageStr = items.map((item) => item.str).join(" ");
           pagesText.push(pageStr);
         }
         extractedText = fixArabicPdfText(pagesText.join("\n\n"));
@@ -1985,3 +2039,4 @@
 </script>
 </body>
 </html>
+
