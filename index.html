@@ -145,8 +145,12 @@
     <div class="card">
       <h2>إعداد الجلسة وتوليد الأسئلة من المحاضرة</h2>
 
-      <label>مفتاح Gemini API</label>
-      <input type="password" id="geminiKey" placeholder="AIza..." />
+      <label>مفتاح Gemini API (يُحفظ تلقائياً في المتصفح)</label>
+      <input type="password" id="geminiKey" placeholder="AIza..." oninput="saveGeminiKeyAuto()" />
+      <div class="row-actions">
+        <button type="button" class="secondary" onclick="forgetGeminiKey()">مسح المفتاح المحفوظ</button>
+      </div>
+      <div id="geminiKeyStatus" class="hint"></div>
 
       <label>رمز الجلسة (PIN للطلاب)</label>
       <input type="text" id="sessionPin" value="101" />
@@ -178,6 +182,7 @@
         <table>
           <thead>
             <tr>
+              <th>رمز الطالب</th>
               <th>اسم الطالب</th>
               <th>الدرجة</th>
               <th>صحيح</th>
@@ -197,13 +202,22 @@
   <div id="studentPanel" style="display:none;">
     <div class="card">
       <h2>دخول الطالب والاختبار</h2>
+      <div id="savedStudentBanner"></div>
+
       <label>الاسم الثلاثي</label>
       <input type="text" id="studentName" placeholder="اكتب اسمك الكامل" />
 
-      <label>رمز الجلسة</label>
+      <label>الرمز الخاص بالطالب (يُحفظ لاستخدامه في كل تحضير)</label>
+      <input type="text" id="studentPersonalCode" placeholder="مثال: 202601 أو ST-15" />
+      <div class="hint">في المرة الأولى يتم حفظ اسمك ورمزك الخاص تلقائياً، وفي كل تحضير قادم ستجد بياناتك محفوظة وجاهزة.</div>
+
+      <label>رمز الجلسة اليومية</label>
       <input type="text" id="studentPin" placeholder="مثال: 101" />
 
-      <button onclick="loadStudentQuiz()">بدء الاختبار وتسجيل الحضور</button>
+      <div class="row-actions">
+        <button onclick="loadStudentQuiz()">بدء الاختبار وتسجيل الحضور</button>
+        <button type="button" class="secondary" onclick="clearSavedStudentProfile()">تغيير بيانات الطالب المحفوظة</button>
+      </div>
       <div id="studentQuizArea"></div>
       <div id="studentResultArea"></div>
     </div>
@@ -213,7 +227,7 @@
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
   import {
-    getFirestore, collection, addDoc, getDocs, query, where, onSnapshot
+    getFirestore, collection, addDoc, getDocs, doc, setDoc, getDoc, query, where, onSnapshot
   } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
   const firebaseConfig = {
@@ -226,13 +240,64 @@
     measurementId: "G-MQGTL13MKP"
   };
 
+  const GEMINI_STORAGE_KEY = "attendance_system_gemini_key_v1";
+  const STUDENT_STORAGE_KEY = "attendance_system_student_profile_v1";
+
   const app = initializeApp(firebaseConfig);
   const db = getFirestore(app);
 
   let currentLoadedQuestions = [];
   let currentLoadedPin = "";
+  let currentStudentProfile = { name: "", personalCode: "" };
   let unsubscribeAttendance = null;
   let latestRecords = [];
+
+  function loadSavedSettingsOnStart() {
+    const savedKey = localStorage.getItem(GEMINI_STORAGE_KEY);
+    if (savedKey) {
+      document.getElementById("geminiKey").value = savedKey;
+      document.getElementById("geminiKeyStatus").innerHTML = `<span class="ok">مفتاح Gemini محفوظ في هذا المتصفح وجاهز للاستخدام.</span>`;
+    }
+
+    const savedStudentRaw = localStorage.getItem(STUDENT_STORAGE_KEY);
+    if (savedStudentRaw) {
+      try {
+        const parsed = JSON.parse(savedStudentRaw);
+        if (parsed?.name && parsed?.personalCode) {
+          document.getElementById("studentName").value = parsed.name;
+          document.getElementById("studentPersonalCode").value = parsed.personalCode;
+          document.getElementById("savedStudentBanner").innerHTML =
+            `<p class="badge">مرحباً بعودتك: ${escapeHtml(parsed.name)} (الرمز الخاص: ${escapeHtml(parsed.personalCode)})</p>`;
+        }
+      } catch (_) {}
+    }
+  }
+
+  window.saveGeminiKeyAuto = function () {
+    const val = document.getElementById("geminiKey").value.trim();
+    const statusEl = document.getElementById("geminiKeyStatus");
+    if (val) {
+      localStorage.setItem(GEMINI_STORAGE_KEY, val);
+      statusEl.innerHTML = `<span class="ok">تم حفظ مفتاح Gemini تلقائياً في المتصفح.</span>`;
+    } else {
+      localStorage.removeItem(GEMINI_STORAGE_KEY);
+      statusEl.innerHTML = "";
+    }
+  };
+
+  window.forgetGeminiKey = function () {
+    localStorage.removeItem(GEMINI_STORAGE_KEY);
+    document.getElementById("geminiKey").value = "";
+    document.getElementById("geminiKeyStatus").innerHTML = `<span class="hint">تم مسح المفتاح المحفوظ من المتصفح.</span>`;
+  };
+
+  window.clearSavedStudentProfile = function () {
+    localStorage.removeItem(STUDENT_STORAGE_KEY);
+    document.getElementById("studentName").value = "";
+    document.getElementById("studentPersonalCode").value = "";
+    document.getElementById("savedStudentBanner").innerHTML =
+      `<p class="badge">يمكنك الآن إدخال اسم طالب ورمز خاص جديد ليتم حفظهما.</p>`;
+  };
 
   window.switchTab = function (tab) {
     document.getElementById("teacherPanel").style.display = tab === "teacher" ? "block" : "none";
@@ -246,6 +311,50 @@
     document.getElementById("lectureFile").value = "";
     document.getElementById("teacherStatus").innerHTML = `<p class="badge">تم مسح نص المحاضرة.</p>`;
   };
+
+  function fixArabicPdfText(input) {
+    if (!input) return "";
+
+    return input
+      .split(/\n+/)
+      .map((line) => {
+        return line
+          .trim()
+          .split(/\s+/)
+          .map((token) => {
+            if (/^[A-Za-z0-9\-_.:/@#%&*()+=\[\]{}|\\<>?,;'"!]+$/.test(token)) {
+              return token;
+            }
+            const cleanToken = token.replace(/[\u064B-\u065F\u0670]/g, "");
+            const arabicOnly = cleanToken.replace(/[^\u0600-\u06FF]/g, "");
+            if (arabicOnly.length >= 3) {
+              const reversed = [...arabicOnly].reverse().join("");
+              const commonPrefixes = ["ال", "بال", "كال", "وال", "فال", "لل"];
+              const commonSuffixes = ["ية", "ة", "ات", "ون", "ين", "ان", "ها", "هم", "كم"];
+
+              const startsLikeReversed = commonSuffixes.some((s) =>
+                arabicOnly.startsWith([...s].reverse().join(""))
+              );
+              const endsLikeReversed = commonPrefixes.some((p) =>
+                arabicOnly.endsWith([...p].reverse().join(""))
+              );
+
+              if (startsLikeReversed || endsLikeReversed) {
+                return reversed;
+              }
+            }
+            return cleanToken;
+          })
+          .join(" ")
+          .replace(/(?:^|\s)([\u0600-\u06FF])(?=\s+[\u0600-\u06FF](?:\s|$))/g, "$1")
+          .replace(/([\u0600-\u06FF])\s+([\u0600-\u06FF])(?=\s+[\u0600-\u06FF])/g, "$1$2")
+          .replace(/([\u0600-\u06FF])\s+([\u0600-\u06FF])(?=\s|$)/g, "$1$2");
+      })
+      .join("\n\n")
+      .replace(/[ \t]+/g, " ")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim();
+  }
 
   window.handleLectureFileUpload = async function (event) {
     const file = event.target.files?.[0];
@@ -273,16 +382,15 @@
           const pageStr = content.items.map((item) => item.str).join(" ");
           pagesText.push(pageStr);
         }
-        extractedText = pagesText.join("\n\n");
+        extractedText = fixArabicPdfText(pagesText.join("\n\n"));
       } else if (ext === "docx") {
         const buffer = await file.arrayBuffer();
         const result = await window.mammoth.extractRawText({ arrayBuffer: buffer });
-        extractedText = result.value || "";
+        extractedText = (result.value || "").replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim();
       } else {
-        extractedText = await file.text();
+        extractedText = (await file.text()).replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim();
       }
 
-      extractedText = extractedText.replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim();
       if (!extractedText) {
         statusEl.innerHTML = `<p class="bad">لم يتم العثور على نص مقروء داخل الملف (قد يكون ملف PDF مصوراً بدون نص).</p>`;
         return;
@@ -291,7 +399,7 @@
       const existing = textareaEl.value.trim();
       textareaEl.value = existing ? `${existing}\n\n${extractedText}` : extractedText;
 
-      statusEl.innerHTML = `<p class="ok">تم استخراج نص الملف (${extractedText.length} حرف) وإضافته إلى نص المحاضرة بنجاح. يمكنك إضافة نص آخر أو التوليد مباشرة.</p>`;
+      statusEl.innerHTML = `<p class="ok">تم استخراج ومعالجة نص الملف (${extractedText.length} حرف) وإضافته بنجاح.</p>`;
     } catch (err) {
       statusEl.innerHTML = `<p class="bad">تعذر قراءة الملف: ${escapeHtml(err.message)}</p>`;
     }
@@ -381,6 +489,7 @@ ${lectureText}
       return;
     }
 
+    localStorage.setItem(GEMINI_STORAGE_KEY, apiKey);
     statusEl.innerHTML = `<p class="badge">جاري توليد الأسئلة الواضحة حصراً من نص المحاضرة...</p>`;
 
     try {
@@ -414,11 +523,12 @@ ${lectureText}
     const q = query(collection(db, "attendance"), where("pin", "==", pin));
     unsubscribeAttendance = onSnapshot(q, (snapshot) => {
       latestRecords = [];
-      snapshot.forEach((doc) => latestRecords.push({ id: doc.id, ...doc.data() }));
+      snapshot.forEach((docSnap) => latestRecords.push({ id: docSnap.id, ...docSnap.data() }));
 
       const tbody = document.getElementById("attendanceBody");
       tbody.innerHTML = latestRecords.map((r, idx) => `
         <tr>
+          <td>${escapeHtml(r.studentCode || "-")}</td>
           <td>${escapeHtml(r.studentName)}</td>
           <td>${r.score} / ${r.total}</td>
           <td class="ok">${r.correctCount}</td>
@@ -434,7 +544,7 @@ ${lectureText}
     if (!rec) return;
     const box = document.getElementById("studentDetailsBox");
     box.innerHTML = `
-      <h3>تفاصيل إجابات: ${escapeHtml(rec.studentName)} (الدرجة: ${rec.score} / ${rec.total})</h3>
+      <h3>تفاصيل إجابات: ${escapeHtml(rec.studentName)} (${escapeHtml(rec.studentCode || "-")}) — الدرجة: ${rec.score} / ${rec.total}</h3>
       ${(rec.details || []).map((d, i) => `
         <div class="q-box">
           <div><strong>س${i + 1}:</strong> ${escapeHtml(d.question)}</div>
@@ -445,49 +555,103 @@ ${lectureText}
     `;
   };
 
+  async function registerOrVerifyStudentProfile(name, personalCode) {
+    const safeDocId = encodeURIComponent(personalCode.trim());
+    const studentRef = doc(db, "students", safeDocId);
+    const snap = await getDoc(studentRef);
+
+    if (snap.exists()) {
+      const existingData = snap.data();
+      const registeredName = (existingData.name || "").trim();
+      if (registeredName && registeredName !== name.trim()) {
+        return {
+          ok: false,
+          message: `هذا الرمز الخاص (${personalCode}) مسجل مسبقاً باسم آخر. تحقق من رمزك أو اسمك.`
+        };
+      }
+      await setDoc(studentRef, {
+        name: name.trim(),
+        personalCode: personalCode.trim(),
+        lastSeenAt: new Date().toISOString()
+      }, { merge: true });
+    } else {
+      await setDoc(studentRef, {
+        name: name.trim(),
+        personalCode: personalCode.trim(),
+        createdAt: new Date().toISOString(),
+        lastSeenAt: new Date().toISOString()
+      });
+    }
+
+    localStorage.setItem(STUDENT_STORAGE_KEY, JSON.stringify({
+      name: name.trim(),
+      personalCode: personalCode.trim()
+    }));
+
+    document.getElementById("savedStudentBanner").innerHTML =
+      `<p class="ok">تم حفظ بياناتك: ${escapeHtml(name.trim())} (الرمز الخاص: ${escapeHtml(personalCode.trim())}) — ستظهر تلقائياً في كل تحضير.</p>`;
+
+    return { ok: true };
+  }
+
   window.loadStudentQuiz = async function () {
     const name = document.getElementById("studentName").value.trim();
+    const personalCode = document.getElementById("studentPersonalCode").value.trim();
     const pin = document.getElementById("studentPin").value.trim();
     const quizArea = document.getElementById("studentQuizArea");
     const resultArea = document.getElementById("studentResultArea");
     resultArea.innerHTML = "";
 
-    if (!name || !pin) {
-      quizArea.innerHTML = `<p class="bad">أدخل الاسم الثلاثي ورمز الجلسة.</p>`;
+    if (!name || !personalCode || !pin) {
+      quizArea.innerHTML = `<p class="bad">أدخل الاسم الثلاثي والرمز الخاص بالطالب ورمز الجلسة.</p>`;
       return;
     }
 
-    const q = query(collection(db, "sessions"), where("pin", "==", pin));
-    const snap = await getDocs(q);
-    if (snap.empty) {
-      quizArea.innerHTML = `<p class="bad">لا توجد جلسة نشطة بهذا الرمز.</p>`;
-      return;
+    quizArea.innerHTML = `<p class="badge">جاري التحقق من بيانات الطالب وتحميل أسئلة الجلسة...</p>`;
+
+    try {
+      const authCheck = await registerOrVerifyStudentProfile(name, personalCode);
+      if (!authCheck.ok) {
+        quizArea.innerHTML = `<p class="bad">${escapeHtml(authCheck.message)}</p>`;
+        return;
+      }
+
+      const q = query(collection(db, "sessions"), where("pin", "==", pin));
+      const snap = await getDocs(q);
+      if (snap.empty) {
+        quizArea.innerHTML = `<p class="bad">لا توجد جلسة نشطة بهذا الرمز.</p>`;
+        return;
+      }
+
+      const sessionData = snap.docs[0].data();
+      const allQuestions = sessionData.questions || [];
+      currentLoadedQuestions = [...allQuestions].sort(() => Math.random() - 0.5);
+      currentLoadedPin = pin;
+      currentStudentProfile = { name, personalCode };
+
+      quizArea.innerHTML = `
+        <h3>الأسئلة</h3>
+        ${currentLoadedQuestions.map((item, idx) => `
+          <div class="q-box">
+            <div><strong>س${idx + 1}:</strong> ${escapeHtml(item.question)}</div>
+            ${(item.options || []).map((opt) => `
+              <label style="font-weight:normal;">
+                <input type="radio" name="q_${idx}" value="${escapeAttr(opt)}" style="width:auto; margin-left:6px;" />
+                ${escapeHtml(opt)}
+              </label>
+            `).join("")}
+          </div>
+        `).join("")}
+        <button onclick="submitStudentQuiz()">إرسال الإجابات وحساب النتيجة</button>
+      `;
+    } catch (err) {
+      quizArea.innerHTML = `<p class="bad">تعذر بدء الاختبار: ${escapeHtml(err.message)}</p>`;
     }
-
-    const sessionData = snap.docs[0].data();
-    const allQuestions = sessionData.questions || [];
-    currentLoadedQuestions = [...allQuestions].sort(() => Math.random() - 0.5);
-    currentLoadedPin = pin;
-
-    quizArea.innerHTML = `
-      <h3>الأسئلة</h3>
-      ${currentLoadedQuestions.map((item, idx) => `
-        <div class="q-box">
-          <div><strong>س${idx + 1}:</strong> ${escapeHtml(item.question)}</div>
-          ${(item.options || []).map((opt) => `
-            <label style="font-weight:normal;">
-              <input type="radio" name="q_${idx}" value="${escapeAttr(opt)}" style="width:auto; margin-left:6px;" />
-              ${escapeHtml(opt)}
-            </label>
-          `).join("")}
-        </div>
-      `).join("")}
-      <button onclick="submitStudentQuiz()">إرسال الإجابات وحساب النتيجة</button>
-    `;
   };
 
   window.submitStudentQuiz = async function () {
-    const name = document.getElementById("studentName").value.trim();
+    const name = currentStudentProfile.name || document.getElementById("studentName").value.trim();
+    const personalCode = currentStudentProfile.personalCode || document.getElementById("studentPersonalCode").value.trim();
     let correctCount = 0;
     let wrongCount = 0;
 
@@ -511,6 +675,7 @@ ${lectureText}
 
     await addDoc(collection(db, "attendance"), {
       pin: currentLoadedPin,
+      studentCode: personalCode,
       studentName: name,
       score,
       total,
@@ -524,6 +689,7 @@ ${lectureText}
     document.getElementById("studentResultArea").innerHTML = `
       <div class="card">
         <h3>تم تسجيل حضورك ونتيجتك</h3>
+        <p>الطالب: <strong>${escapeHtml(name)}</strong> (${escapeHtml(personalCode)})</p>
         <p>الدرجة: <strong>${score} / ${total}</strong></p>
         <p class="ok">الإجابات الصحيحة: ${correctCount}</p>
         <p class="bad">الإجابات الخاطئة: ${wrongCount}</p>
@@ -542,6 +708,9 @@ ${lectureText}
   function escapeAttr(str) {
     return escapeHtml(str).replace(/'/g, "&#39;");
   }
+
+  loadSavedSettingsOnStart();
 </script>
 </body>
 </html>
+
