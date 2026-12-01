@@ -1,4 +1,4 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -427,6 +427,27 @@
 
     .q-box { background: #ffffff; border: 1.5px solid var(--border-soft); border-radius: var(--radius-md); padding: 14px; margin-bottom: 10px; }
 
+    .bank-item-card {
+      background: #ffffff;
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .bank-item-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid #e2ecfa;
+    }
+
+    .bank-item-title { margin: 0; font-size: 15.5px; font-weight: 900; color: var(--royal-900); }
+
     .option-label {
       display: flex;
       align-items: center;
@@ -633,6 +654,67 @@
           <button type="button" class="secondary-soft" onclick="clearLectureText()">مسح نص المحاضرة</button>
         </div>
         <div id="teacherStatus"></div>
+      </section>
+
+      <!-- قسم بنك المحاضرات والأسئلة المحفوظة بالذكاء الاصطناعي -->
+      <section class="panel-card" id="lectureBankSection">
+        <div class="section-header-bar">
+          <h2 class="section-header-title">📚 بنك المحاضرات والأسئلة المحفوظة بالذكاء الاصطناعي (حفظ دائم حتى الحذف اليدوي)</h2>
+          <span class="chip chip-ok">حفظ دائم</span>
+        </div>
+
+        <div class="info-callout">
+          <span class="info-badge-circle">🤖</span>
+          <span>ارفع ملف المحاضرة أو اكتب عنوانها ونصها لتوليد الأسئلة والأجوبة وحفظها بشكل دائم في البنك؛ لن تُحذف أي محاضرة إلا إذا حذفتها أنت يدوياً.</span>
+        </div>
+
+        <div class="field-row">
+          <div class="field-row-label-group">
+            <span class="field-icon">🏷️</span>
+            <span class="field-label-text">عنوان المحاضرة (اختياري — يُولّد تلقائياً إذا تُرك فارغاً)</span>
+          </div>
+          <div class="field-control-group">
+            <input type="text" id="bankLectureTitle" placeholder="مثال: الفصل الثاني — أنظمة التشغيل" />
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field-row-label-group">
+            <span class="field-icon">📂</span>
+            <span class="field-label-text">رفع ملف المحاضرة للبنك (PDF أو Word .docx أو TXT)</span>
+          </div>
+          <div class="field-control-group">
+            <input type="file" id="bankLectureFile" accept=".pdf,.docx,.txt" onchange="handleBankLectureFileUpload(event)" />
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field-row-label-group">
+            <span class="field-icon">🔢</span>
+            <span class="field-label-text">عدد الأسئلة المولّدة في البنك</span>
+          </div>
+          <div class="field-control-group">
+            <input type="number" id="bankQCount" value="6" min="1" max="25" />
+          </div>
+        </div>
+
+        <label>نص المحاضرة المراد حفظها في البنك</label>
+        <textarea id="bankLectureText" placeholder="ارفع ملف المحاضرة أو اكتب/الصق نص المحاضرة هنا ليقوم الذكاء الاصطناعي بتوليد الأسئلة والأجوبة وحفظها دائماً..."></textarea>
+
+        <div class="row-actions">
+          <button type="button" class="primary-cta" id="saveBankBtn" onclick="generateAndSaveLectureBank()">✨ توليد الأسئلة وحفظ المحاضرة في البنك بشكل دائم</button>
+          <button type="button" class="secondary-soft" onclick="clearBankForm()">تفريغ حقول البنك</button>
+        </div>
+        <div id="bankStatus"></div>
+
+        <div style="margin-top:16px; padding-top:14px; border-top:1.5px solid var(--border-soft);">
+          <h3 style="margin-top:0;">المحاضرات والأسئلة المحفوظة في البنك (<span id="bankCountBadge">0</span>)</h3>
+          <div id="lectureBankList">
+            <div class="hint">جاري تحميل المحاضرات المحفوظة...</div>
+          </div>
+        </div>
+
+        <div id="bankQuestionsViewer" style="margin-top:12px;"></div>
       </section>
 
       <section class="panel-card">
@@ -862,8 +944,10 @@
   let selectedDateKey = getTodayDateKey();
   let unsubscribeAttendance = null;
   let unsubscribeStudents = null;
+  let unsubscribeLectureBank = null;
   let allAttendanceEver = [];
   let allAttendanceForDate = [];
+  let savedLectureBankItems = [];
   let registeredStudentsBySection = {
     "الرابع - أ": [],
     "الرابع - ب": [],
@@ -1282,6 +1366,7 @@
     }
 
     watchRegisteredStudents();
+    watchLectureBank();
     window.watchAttendance();
   }
 
@@ -1313,6 +1398,15 @@
     `;
   };
 
+  window.clearBankForm = function () {
+    document.getElementById("bankLectureTitle").value = "";
+    document.getElementById("bankLectureText").value = "";
+    document.getElementById("bankLectureFile").value = "";
+    document.getElementById("bankStatus").innerHTML = `
+      <div class="info-callout"><span class="info-badge-circle">i</span><span>تم تفريغ حقول إدخال المحاضرة للبنك.</span></div>
+    `;
+  };
+
   function fixArabicPdfText(input) {
     if (!input) return "";
     let text = input.replace(/[\u064B-\u065F\u0670]/g, "");
@@ -1338,6 +1432,50 @@
       .trim();
   }
 
+  async function extractTextFromUploadedFile(file) {
+    const ext = file.name.split(".").pop().toLowerCase();
+    if (ext === "pdf") {
+      if (window.pdfjsLib) {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+          "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+      }
+      const buffer = await file.arrayBuffer();
+      const pdf = await window.pdfjsLib.getDocument({ data: buffer }).promise;
+      const pagesText = [];
+
+      for (let p = 1; p <= pdf.numPages; p++) {
+        const page = await pdf.getPage(p);
+        const content = await page.getTextContent();
+        const linesMap = new Map();
+        for (const item of content.items) {
+          const str = (item.str || "").trim();
+          if (!str) continue;
+          const y = item.transform ? Math.round(item.transform[5] / 5) * 5 : 0;
+          const x = item.transform ? item.transform[4] : 0;
+          if (!linesMap.has(y)) linesMap.set(y, []);
+          linesMap.get(y).push({ x, str });
+        }
+        const sortedYs = Array.from(linesMap.keys()).sort((a, b) => b - a);
+        const pageLines = sortedYs.map((y) => {
+          const lineItems = linesMap.get(y);
+          const hasArabic = lineItems.some((it) => /[\u0600-\u06FF]/.test(it.str));
+          lineItems.sort((a, b) => (hasArabic ? b.x - a.x : a.x - b.x));
+          return lineItems.map((it) => it.str).join(" ");
+        });
+        pagesText.push(pageLines.join("\n"));
+      }
+      return fixArabicPdfText(pagesText.join("\n\n"));
+    }
+
+    if (ext === "docx") {
+      const buffer = await file.arrayBuffer();
+      const result = await window.mammoth.extractRawText({ arrayBuffer: buffer });
+      return fixArabicPdfText(result.value || "");
+    }
+
+    return fixArabicPdfText(await file.text());
+  }
+
   window.handleLectureFileUpload = async function (event) {
     const file = event.target.files?.[0];
     const statusEl = document.getElementById("teacherStatus");
@@ -1347,48 +1485,7 @@
     statusEl.innerHTML = `<div class="info-callout"><span class="info-badge-circle">⏳</span><span>جاري قراءة واستخراج نص الملف: <strong>${escapeHtml(file.name)}</strong>...</span></div>`;
 
     try {
-      const ext = file.name.split(".").pop().toLowerCase();
-      let extractedText = "";
-
-      if (ext === "pdf") {
-        if (window.pdfjsLib) {
-          window.pdfjsLib.GlobalWorkerOptions.workerSrc =
-            "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-        }
-        const buffer = await file.arrayBuffer();
-        const pdf = await window.pdfjsLib.getDocument({ data: buffer }).promise;
-        const pagesText = [];
-
-        for (let p = 1; p <= pdf.numPages; p++) {
-          const page = await pdf.getPage(p);
-          const content = await page.getTextContent();
-          const linesMap = new Map();
-          for (const item of content.items) {
-            const str = (item.str || "").trim();
-            if (!str) continue;
-            const y = item.transform ? Math.round(item.transform[5] / 5) * 5 : 0;
-            const x = item.transform ? item.transform[4] : 0;
-            if (!linesMap.has(y)) linesMap.set(y, []);
-            linesMap.get(y).push({ x, str });
-          }
-          const sortedYs = Array.from(linesMap.keys()).sort((a, b) => b - a);
-          const pageLines = sortedYs.map((y) => {
-            const lineItems = linesMap.get(y);
-            const hasArabic = lineItems.some((it) => /[\u0600-\u06FF]/.test(it.str));
-            lineItems.sort((a, b) => (hasArabic ? b.x - a.x : a.x - b.x));
-            return lineItems.map((it) => it.str).join(" ");
-          });
-          pagesText.push(pageLines.join("\n"));
-        }
-        extractedText = fixArabicPdfText(pagesText.join("\n\n"));
-      } else if (ext === "docx") {
-        const buffer = await file.arrayBuffer();
-        const result = await window.mammoth.extractRawText({ arrayBuffer: buffer });
-        extractedText = fixArabicPdfText(result.value || "");
-      } else {
-        extractedText = fixArabicPdfText(await file.text());
-      }
-
+      const extractedText = await extractTextFromUploadedFile(file);
       if (!extractedText) {
         statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">لم يتم العثور على نص مقروء داخل الملف.</span></div>`;
         return;
@@ -1398,6 +1495,35 @@
       textareaEl.value = existing ? `${existing}\n\n${extractedText}` : extractedText;
 
       statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم استخراج نص الملف (${extractedText.length} حرف) وجاهز للتوليد.</span></div>`;
+    } catch (err) {
+      statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">تعذر قراءة الملف: ${escapeHtml(err.message)}</span></div>`;
+    }
+  };
+
+  window.handleBankLectureFileUpload = async function (event) {
+    const file = event.target.files?.[0];
+    const statusEl = document.getElementById("bankStatus");
+    const textareaEl = document.getElementById("bankLectureText");
+    const titleEl = document.getElementById("bankLectureTitle");
+    if (!file) return;
+
+    statusEl.innerHTML = `<div class="info-callout"><span class="info-badge-circle">⏳</span><span>جاري قراءة محاضرة البنك من الملف: <strong>${escapeHtml(file.name)}</strong>...</span></div>`;
+
+    try {
+      const extractedText = await extractTextFromUploadedFile(file);
+      if (!extractedText) {
+        statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">لم يتم العثور على نص مقروء داخل الملف.</span></div>`;
+        return;
+      }
+
+      if (!titleEl.value.trim()) {
+        titleEl.value = file.name.replace(/\.[^.]+$/, "");
+      }
+
+      const existing = textareaEl.value.trim();
+      textareaEl.value = existing ? `${existing}\n\n${extractedText}` : extractedText;
+
+      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم استخراج نص المحاضرة (${extractedText.length} حرف) للبنك.</span></div>`;
     } catch (err) {
       statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">تعذر قراءة الملف: ${escapeHtml(err.message)}</span></div>`;
     }
@@ -1512,6 +1638,152 @@ ${lectureText.slice(0, 12000)}
     }
     return buildSmartQuestionsFromLecture(lectureText, count, sectionFull, mode);
   }
+
+  window.generateAndSaveLectureBank = async function () {
+    const statusEl = document.getElementById("bankStatus");
+    const titleInput = document.getElementById("bankLectureTitle");
+    const textInput = document.getElementById("bankLectureText");
+    const countInput = document.getElementById("bankQCount");
+    const sectionFull = document.getElementById("sessionSection")?.value || activeTeacherSection;
+
+    const lectureText = (textInput.value || "").trim();
+    const count = Math.min(25, Math.max(1, Number(countInput.value) || 6));
+
+    if (!lectureText) {
+      statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">يرجى رفع ملف المحاضرة أو كتابة نص المحاضرة أولاً.</span></div>`;
+      return;
+    }
+
+    const title = (titleInput.value || "").trim() ||
+      lectureText.split(/[\n\r.]+/).map((s) => s.trim()).find((s) => s.length >= 4)?.slice(0, 60) ||
+      `محاضرة محفوظة (${getTodayDateKey()})`;
+
+    statusEl.innerHTML = `<div class="info-callout"><span class="info-badge-circle">⏳</span><span>جاري توليد (${count}) أسئلة وأجوبة وحفظ المحاضرة (${escapeHtml(title)}) بشكل دائم في البنك...</span></div>`;
+
+    try {
+      const questions = await generateQuestionsSmart(lectureText, count, sectionFull, "mixed");
+      const nowIso = new Date().toISOString();
+      const dateKey = getTodayDateKey();
+
+      await addDoc(collection(db, "lecture_banks"), {
+        title,
+        sectionFull,
+        dateKey,
+        lectureText,
+        questions,
+        permanent: true,
+        createdAt: nowIso
+      });
+
+      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم توليد (${questions.length}) أسئلة وحفظ المحاضرة (${escapeHtml(title)}) دائماً في البنك؛ لن تُحذف إلا يدوياً.</span></div>`;
+    } catch (err) {
+      statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">تعذر حفظ المحاضرة في البنك: ${escapeHtml(err.message)}</span></div>`;
+    }
+  };
+
+  function watchLectureBank() {
+    if (unsubscribeLectureBank) unsubscribeLectureBank();
+    unsubscribeLectureBank = onSnapshot(collection(db, "lecture_banks"), (snapshot) => {
+      const items = [];
+      snapshot.forEach((docSnap) => {
+        const d = docSnap.data() || {};
+        items.push({
+          id: docSnap.id,
+          title: d.title || "محاضرة بدون عنوان",
+          sectionFull: d.sectionFull || "عام",
+          dateKey: d.dateKey || "",
+          lectureText: d.lectureText || "",
+          questions: Array.isArray(d.questions) ? d.questions : [],
+          createdAt: d.createdAt || ""
+        });
+      });
+      items.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+      savedLectureBankItems = items;
+      renderLectureBankList();
+    });
+  }
+
+  function renderLectureBankList() {
+    const badgeEl = document.getElementById("bankCountBadge");
+    const listEl = document.getElementById("lectureBankList");
+    if (badgeEl) badgeEl.textContent = String(savedLectureBankItems.length);
+
+    if (!savedLectureBankItems.length) {
+      listEl.innerHTML = `<div class="hint">لا توجد محاضرات محفوظة في البنك حالياً. ارفع محاضرة أو اكتب نصها واضغط على زر الحفظ الدائم.</div>`;
+      return;
+    }
+
+    listEl.innerHTML = savedLectureBankItems.map((item, idx) => `
+      <div class="bank-item-card">
+        <div class="bank-item-header">
+          <div>
+            <h4 class="bank-item-title">${idx + 1}. ${escapeHtml(item.title)}</h4>
+            <div class="hint">
+              عدد الأسئلة المحفوظة: <strong>${item.questions.length}</strong>
+              ${item.dateKey ? ` • تاريخ الحفظ: <strong>${escapeHtml(item.dateKey)}</strong>` : ""}
+              • طول النص: <strong>${item.lectureText.length}</strong> حرف
+            </div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="small-btn secondary-soft" onclick="viewBankLectureQuestions(${idx})">👁️ عرض الأسئلة والأجوبة</button>
+            <button type="button" class="small-btn success-soft" onclick="loadBankLectureIntoSession(${idx})">📥 نقل للجلسة</button>
+            <button type="button" class="small-btn danger-soft" onclick="deleteBankLectureManual(${idx})">🗑️ حذف المحاضرة</button>
+          </div>
+        </div>
+        <div class="hint" style="max-height:54px; overflow:hidden;">${escapeHtml(item.lectureText.slice(0, 220))}${item.lectureText.length > 220 ? "..." : ""}</div>
+      </div>
+    `).join("");
+  }
+
+  window.viewBankLectureQuestions = function (idx) {
+    const item = savedLectureBankItems[idx];
+    if (!item) return;
+    const viewer = document.getElementById("bankQuestionsViewer");
+    viewer.innerHTML = `
+      <div class="q-box" style="background:#f5f9ff;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <h3 style="margin:0;">الأسئلة والأجوبة المحفوظة: ${escapeHtml(item.title)}</h3>
+          <button type="button" class="small-btn secondary-soft" onclick="document.getElementById('bankQuestionsViewer').innerHTML=''">إغلاق</button>
+        </div>
+        ${(item.questions || []).map((q, qIdx) => `
+          <div class="q-box" style="margin-top:10px;">
+            <div><strong>س${qIdx + 1}:</strong> ${escapeHtml(q.question)}</div>
+            ${Array.isArray(q.options) && q.options.length ? `<div class="hint">الخيارات: ${q.options.map((o) => escapeHtml(o)).join(" — ")}</div>` : ""}
+            <div style="margin-top:4px;">الإجابة النموذجية: <span class="ok">${escapeHtml(q.correctAnswer)}</span></div>
+          </div>
+        `).join("")}
+      </div>
+    `;
+  };
+
+  window.loadBankLectureIntoSession = function (idx) {
+    const item = savedLectureBankItems[idx];
+    if (!item) return;
+    document.getElementById("lectureText").value = item.lectureText || "";
+    if (item.questions?.length) {
+      document.getElementById("qCount").value = String(item.questions.length);
+    }
+    document.getElementById("teacherStatus").innerHTML = `
+      <div class="info-callout" style="background:var(--success-bg); border-color:#86efac;">
+        <span class="ok">✓</span>
+        <span class="ok">تم نقل نص المحاضرة (${escapeHtml(item.title)}) إلى حقل الجلسة؛ اضغط على زر توليد وحفظ الجلسة لبدء اختبار الطلاب.</span>
+      </div>
+    `;
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  window.deleteBankLectureManual = async function (idx) {
+    const item = savedLectureBankItems[idx];
+    if (!item) return;
+    const statusEl = document.getElementById("bankStatus");
+    try {
+      await deleteDoc(doc(db, "lecture_banks", item.id));
+      document.getElementById("bankQuestionsViewer").innerHTML = "";
+      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم حذف المحاضرة (${escapeHtml(item.title)}) من البنك يدوياً.</span></div>`;
+    } catch (err) {
+      statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">تعذر حذف المحاضرة: ${escapeHtml(err.message)}</span></div>`;
+    }
+  };
 
   async function gradeSingleAnswerSmart(item, studentAnswer, lectureText) {
     const cleanAnswer = String(studentAnswer ?? "").trim();
