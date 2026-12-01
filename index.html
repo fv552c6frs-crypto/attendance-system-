@@ -3,190 +3,918 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>نظام التحضير والتقييم اليومي</title>
+  <title>ثانوية المتفوقين الثانية للبنين — منصة مادة الحاسوب</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
   <style>
-    body {
-      font-family: Tahoma, Arial, sans-serif;
-      background: #0f172a;
-      color: #f8fafc;
-      margin: 0;
-      padding: 14px;
+    :root {
+      --royal-950: #061838;
+      --royal-900: #0a285e;
+      --royal-800: #0f3d8a;
+      --royal-700: #1555b5;
+      --royal-600: #1b6fe0;
+      --royal-500: #2989ff;
+      --sky-300: #93c5fd;
+      --sky-100: #e0f2fe;
+      --gold-500: #f59e0b;
+      --gold-300: #fcd34d;
+      --surface-main: rgba(248, 251, 255, 0.96);
+      --surface-soft: #eef4fc;
+      --surface-row: #ffffff;
+      --border-soft: #bfd4f2;
+      --border-strong: #7ea8e3;
+      --ink-dark: #0b224a;
+      --ink-body: #1e3a66;
+      --ink-muted: #56739e;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --warning: #b45309;
+      --warning-bg: #fef3c7;
+      --radius-xl: 24px;
+      --radius-lg: 18px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-hero: 0 20px 45px -15px rgba(6, 24, 56, 0.55);
+      --shadow-card: 0 18px 42px -18px rgba(10, 40, 94, 0.28);
     }
-    .container {
-      max-width: 920px;
-      margin: auto;
-    }
-    .card {
-      background: #1e293b;
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 14px;
-      border: 1px solid #334155;
-    }
-    h1, h2, h3 {
-      margin-top: 0;
-      color: #38bdf8;
-    }
-    label {
-      display: block;
-      margin: 8px 0 4px;
-      font-weight: bold;
-    }
-    input, textarea, select, button {
-      width: 100%;
+
+    * {
       box-sizing: border-box;
-      padding: 10px;
-      border-radius: 8px;
-      border: 1px solid #475569;
-      background: #0f172a;
-      color: #f8fafc;
-      font-size: 14px;
     }
-    textarea {
-      min-height: 160px;
-      resize: vertical;
+
+    body {
+      font-family: "Cairo", Tahoma, Arial, sans-serif;
+      margin: 0;
+      padding: 16px 12px 48px;
+      min-height: 100vh;
+      color: var(--ink-dark);
+      line-height: 1.65;
+      background:
+        radial-gradient(circle at 8% 4%, rgba(56, 189, 248, 0.34), transparent 34%),
+        radial-gradient(circle at 92% 8%, rgba(37, 99, 235, 0.38), transparent 36%),
+        linear-gradient(180deg, #092558 0%, #154fa8 26%, #6ca6eb 58%, #dcebfa 85%, #eef6ff 100%);
     }
-    button {
-      background: #0284c7;
-      border: none;
-      font-weight: bold;
-      cursor: pointer;
-      margin-top: 10px;
+
+    .container {
+      max-width: 1060px;
+      margin: 0 auto;
     }
-    button:hover {
-      background: #0369a1;
+
+    .school-header {
+      background: linear-gradient(135deg, #071d45 0%, #0e387d 52%, #175bc4 100%);
+      border: 1.5px solid rgba(147, 197, 253, 0.45);
+      border-radius: var(--radius-xl);
+      padding: 16px 20px;
+      color: #ffffff;
+      box-shadow: var(--shadow-hero);
+      position: relative;
+      overflow: hidden;
     }
-    button.secondary {
-      background: #334155;
+
+    .school-header::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 85% 20%, rgba(251, 191, 36, 0.16), transparent 45%);
+      pointer-events: none;
     }
-    button.secondary:hover {
-      background: #475569;
+
+    .school-top-bar {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 12px;
+      position: relative;
+      z-index: 1;
     }
-    .row-actions {
+
+    .ministry-tag {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--sky-100);
+      line-height: 1.45;
+      border-right: 2px solid var(--gold-300);
+      padding-right: 10px;
+    }
+
+    .school-center {
+      text-align: center;
+    }
+
+    .school-name {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 900;
+      color: #ffffff;
+      letter-spacing: -0.2px;
+    }
+
+    .school-motto {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--gold-300);
+    }
+
+    .emblem-wrap {
       display: flex;
-      gap: 8px;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .emblem-badge {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #fef08a, #f59e0b 65%, #b45309);
+      padding: 3px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+      flex-shrink: 0;
+    }
+
+    .emblem-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #0c2e6b, #061838);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid #fef9c3;
+      color: #fef08a;
+      font-weight: 900;
+      font-size: 11px;
+      line-height: 1.1;
+      text-align: center;
+    }
+
+    .hero-banner {
+      margin-top: 12px;
+      background: linear-gradient(135deg, #082457 0%, #12499e 48%, #1d6fe3 100%);
+      border: 2px solid rgba(191, 219, 254, 0.65);
+      border-radius: var(--radius-xl);
+      padding: 18px 22px;
+      box-shadow: var(--shadow-hero);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-banner::after {
+      content: "";
+      position: absolute;
+      left: -40px;
+      bottom: -40px;
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background: rgba(147, 197, 253, 0.14);
+      pointer-events: none;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-title {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 3px 12px rgba(3, 15, 38, 0.6);
+    }
+
+    .hero-title span.gold {
+      background: linear-gradient(180deg, #fef08a 0%, #f59e0b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-subtitle {
+      margin: 4px 0 0;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--sky-100);
+    }
+
+    .hero-meta-box {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
+
+    .date-chip {
+      background: rgba(6, 24, 56, 0.65);
+      border: 1px solid rgba(191, 219, 254, 0.45);
+      color: #ffffff;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .dot-live {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4ade80;
+      box-shadow: 0 0 8px #4ade80;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin: 14px 0 12px;
+    }
+
+    .tab-btn {
+      margin: 0;
+      padding: 13px 16px;
+      border-radius: var(--radius-lg);
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      border: 1.5px solid var(--border-soft);
+      background: linear-gradient(180deg, #ffffff 0%, #e7f0fc 100%);
+      color: var(--royal-900);
+      box-shadow: 0 8px 18px -10px rgba(10, 40, 94, 0.35);
+      transition: transform 0.18s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--royal-600);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(180deg, #2482ff 0%, #0d4fb8 60%, #09357d 100%);
+      color: #ffffff;
+      border-color: #93c5fd;
+      box-shadow: 0 12px 24px -8px rgba(13, 79, 184, 0.65);
+    }
+
+    .panel-card {
+      background: var(--surface-main);
+      border: 2px solid rgba(255, 255, 255, 0.92);
+      border-radius: var(--radius-xl);
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .section-header-bar {
+      background: linear-gradient(135deg, #0b2d6b 0%, #1556b8 65%, #1d70eb 100%);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 12px 18px;
+      margin-bottom: 14px;
+      border: 1.5px solid rgba(191, 219, 254, 0.55);
+      box-shadow: 0 10px 22px -10px rgba(11, 45, 107, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
       flex-wrap: wrap;
     }
+
+    .section-header-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .field-row {
+      background: var(--surface-row);
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      box-shadow: 0 4px 12px -8px rgba(15, 61, 138, 0.25);
+    }
+
+    .field-row-label-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1 1 240px;
+    }
+
+    .field-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #1d70eb, #0c3982);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 800;
+      flex-shrink: 0;
+      box-shadow: 0 5px 12px -4px rgba(12, 57, 130, 0.5);
+    }
+
+    .field-icon.danger-icon {
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
+    }
+
+    .field-label-text {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--ink-dark);
+    }
+
+    .field-control-group {
+      flex: 1 1 290px;
+    }
+
+    label {
+      display: block;
+      margin: 8px 0 5px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--ink-dark);
+    }
+
+    input, textarea, select, button {
+      font-family: inherit;
+      font-size: 14px;
+      border-radius: var(--radius-sm);
+      transition: all 0.18s ease;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="number"],
+    input[type="date"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border-soft);
+      background: #f5f9ff;
+      color: var(--ink-dark);
+      font-weight: 600;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      background: #ffffff;
+      border-color: var(--royal-600);
+      box-shadow: 0 0 0 3px rgba(27, 111, 224, 0.18);
+    }
+
+    textarea {
+      min-height: 150px;
+      resize: vertical;
+    }
+
+    .info-callout {
+      background: linear-gradient(180deg, #e7f1fd 0%, #d8e8fc 100%);
+      border: 1.5px solid #9ec2f2;
+      border-radius: var(--radius-md);
+      padding: 11px 15px;
+      margin: 10px 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--ink-body);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .info-badge-circle {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--royal-700);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    button {
+      width: 100%;
+      padding: 11px 16px;
+      border: none;
+      font-weight: 800;
+      cursor: pointer;
+      color: #ffffff;
+      background: linear-gradient(180deg, #2584ff 0%, #1055bf 65%, #0a3882 100%);
+      box-shadow: 0 10px 20px -8px rgba(10, 56, 130, 0.55);
+      border: 1px solid rgba(191, 219, 254, 0.5);
+    }
+
+    button:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+
+    button.primary-cta {
+      padding: 13px 20px;
+      font-size: 16px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(180deg, #2d8cff 0%, #1157c4 58%, #09357d 100%);
+      box-shadow: 0 14px 26px -10px rgba(9, 53, 125, 0.72);
+    }
+
+    button.danger-soft {
+      background: linear-gradient(180deg, #fee2e2 0%, #fecaca 100%);
+      color: #b91c1c;
+      border: 1.5px solid #f87171;
+      box-shadow: 0 6px 14px -8px rgba(185, 28, 28, 0.35);
+      font-weight: 800;
+    }
+
+    button.danger-soft:hover {
+      background: linear-gradient(180deg, #fecaca 0%, #fca5a5 100%);
+    }
+
+    button.secondary-soft {
+      background: linear-gradient(180deg, #ffffff 0%, #e4effc 100%);
+      color: var(--royal-900);
+      border: 1.5px solid var(--border-strong);
+      box-shadow: 0 6px 14px -8px rgba(15, 61, 138, 0.25);
+    }
+
+    button.small-btn {
+      width: auto;
+      padding: 6px 11px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    .row-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
     .row-actions button {
       flex: 1;
-      min-width: 140px;
+      min-width: 150px;
     }
-    .tabs {
-      display: flex;
+
+    .section-pills {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
       gap: 8px;
-      margin-bottom: 12px;
+      margin: 10px 0 14px;
     }
-    .tabs button {
-      margin-top: 0;
-      background: #334155;
+
+    .section-pill {
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 800;
+      background: #ffffff;
+      color: var(--ink-body);
+      border: 1.5px solid var(--border-soft);
+      box-shadow: 0 5px 12px -8px rgba(15, 61, 138, 0.25);
     }
-    .tabs button.active {
-      background: #0284c7;
+
+    .section-pill.active {
+      background: linear-gradient(135deg, #1b6fe0, #0b3982);
+      color: #ffffff;
+      border-color: #93c5fd;
+      box-shadow: 0 10px 18px -8px rgba(11, 57, 130, 0.55);
     }
+
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      background: #ffffff;
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 11px 14px;
+      box-shadow: 0 6px 14px -10px rgba(15, 61, 138, 0.25);
+    }
+
+    .stat-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .stat-val {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--ink-dark);
+      margin-top: 2px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-soft);
+      background: #ffffff;
+      box-shadow: 0 8px 20px -12px rgba(10, 40, 94, 0.25);
+    }
+
     table {
       width: 100%;
       border-collapse: collapse;
-      margin-top: 10px;
       font-size: 13px;
+      min-width: 820px;
     }
+
     th, td {
-      border: 1px solid #334155;
-      padding: 8px;
+      padding: 10px 11px;
+      border-bottom: 1px solid #dce9fa;
       text-align: right;
+      vertical-align: middle;
     }
+
     th {
-      background: #0f172a;
-      color: #7dd3fc;
+      background: linear-gradient(180deg, #0f3d8a 0%, #092659 100%);
+      color: #ffffff;
+      font-weight: 800;
+      white-space: nowrap;
     }
-    .q-box {
-      background: #0f172a;
-      padding: 10px;
-      border-radius: 8px;
-      margin-bottom: 8px;
-      border: 1px solid #334155;
+
+    tr:nth-child(even) td {
+      background: #f7faff;
     }
-    .ok {
-      color: #4ade80;
-      font-weight: bold;
+
+    tr:hover td {
+      background: #eaf2fe;
     }
-    .bad {
-      color: #f87171;
-      font-weight: bold;
-    }
-    .badge {
+
+    .chip {
       display: inline-block;
-      padding: 5px 10px;
+      padding: 3px 10px;
       border-radius: 999px;
-      background: #0f172a;
-      border: 1px solid #38bdf8;
-      color: #7dd3fc;
-      margin-top: 8px;
+      font-size: 12px;
+      font-weight: 800;
     }
+
+    .chip-ok {
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1px solid #86efac;
+    }
+
+    .chip-bad {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid #fca5a5;
+    }
+
+    .chip-eval {
+      background: #dbeafe;
+      color: #1e40af;
+      border: 1px solid #93c5fd;
+    }
+
+    .q-box {
+      background: #ffffff;
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 10px;
+      box-shadow: 0 6px 16px -12px rgba(15, 61, 138, 0.25);
+    }
+
+    .option-label {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-top: 8px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: #f4f8ff;
+      border: 1px solid #cfe0f7;
+      font-weight: 700;
+      color: var(--ink-dark);
+      cursor: pointer;
+    }
+
+    .option-label:hover {
+      background: #e7f1fe;
+      border-color: var(--royal-600);
+    }
+
+    .option-label input[type="radio"] {
+      width: auto;
+      margin: 0;
+    }
+
+    .ok {
+      color: var(--success);
+      font-weight: 800;
+    }
+
+    .bad {
+      color: var(--danger);
+      font-weight: 800;
+    }
+
+    .warn {
+      color: var(--warning);
+      font-weight: 800;
+    }
+
     .hint {
       font-size: 12px;
-      color: #94a3b8;
+      color: var(--ink-muted);
       margin-top: 4px;
+      font-weight: 600;
+    }
+
+    .archive-list {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .archive-btn {
+      width: auto;
+      padding: 7px 13px;
+      font-size: 12.5px;
+      border-radius: 999px;
+      background: #ffffff;
+      color: var(--ink-dark);
+      border: 1.5px solid var(--border-soft);
+      box-shadow: 0 4px 10px -8px rgba(15, 61, 138, 0.25);
+    }
+
+    .archive-btn.active-day {
+      background: linear-gradient(135deg, #1b6fe0, #0a3478);
+      color: #ffffff;
+      border-color: #93c5fd;
+    }
+
+    .school-footer {
+      margin-top: 18px;
+      text-align: center;
+      padding: 14px 18px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(135deg, #071d45 0%, #0e387d 60%, #1555b5 100%);
+      color: #ffffff;
+      border: 1.5px solid rgba(191, 219, 254, 0.45);
+      box-shadow: var(--shadow-hero);
+      font-size: 13.5px;
+      font-weight: 800;
+    }
+
+    .school-footer span.gold {
+      color: var(--gold-300);
+    }
+
+    @media (max-width: 720px) {
+      .school-top-bar {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+      .ministry-tag {
+        border-right: none;
+        padding-right: 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        padding-bottom: 6px;
+      }
+      .emblem-wrap {
+        justify-content: center;
+      }
+      .hero-title {
+        font-size: 23px;
+      }
+      .hero-meta-box {
+        align-items: flex-start;
+      }
     }
   </style>
 </head>
 <body>
 <div class="container">
-  <h1>نظام التحضير والتقييم اليومي</h1>
-
-  <div class="tabs">
-    <button id="tabTeacherBtn" class="active" onclick="switchTab('teacher')">لوحة المدرس</button>
-    <button id="tabStudentBtn" onclick="switchTab('student')">واجهة الطالب</button>
-  </div>
-
-  <!-- لوحة المدرس -->
-  <div id="teacherPanel">
-    <div class="card">
-      <h2>إعداد الجلسة وتوليد الأسئلة من المحاضرة</h2>
-
-      <label>مفتاح Gemini API (يُحفظ تلقائياً في المتصفح)</label>
-      <input type="password" id="geminiKey" placeholder="AIza..." oninput="saveGeminiKeyAuto()" />
-      <div class="row-actions">
-        <button type="button" class="secondary" onclick="forgetGeminiKey()">مسح المفتاح المحفوظ</button>
+  <header class="school-header">
+    <div class="school-top-bar">
+      <div class="ministry-tag">
+        جمهورية العراق<br />
+        وزارة التربية — تربية الأنبار
       </div>
-      <div id="geminiKeyStatus" class="hint"></div>
+      <div class="school-center">
+        <h2 class="school-name">ثانوية المتفوقين الثانية للبنين</h2>
+        <p class="school-motto">مدرسة متميزة .. لجيل واعد — قسم مادة الحاسوب</p>
+      </div>
+      <div class="emblem-wrap">
+        <div class="emblem-badge" title="ثانوية المتفوقين الثانية للبنين">
+          <div class="emblem-inner">
+            <span>🎓</span>
+            <span>المتفوقين</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
 
-      <label>رمز الجلسة (PIN للطلاب)</label>
-      <input type="text" id="sessionPin" value="101" />
+  <section class="hero-banner">
+    <div class="hero-content">
+      <h1 class="hero-title">نظام <span class="gold">الامتحان والتحضير</span> اليومي</h1>
+      <p class="hero-subtitle">إدارة الامتحانات والتحضير اليومي لمادة الحاسوب — صفوف الرابع (أ، ب) والخامس (أ، ب) باحترافية</p>
+    </div>
+    <div class="hero-meta-box">
+      <div class="date-chip">
+        <span class="dot-live"></span>
+        <span id="liveDateDisplay">جاري تحديد اليوم والتاريخ...</span>
+      </div>
+    </div>
+  </section>
 
-      <label>عدد الأسئلة المطلوبة لكل طالب</label>
-      <input type="number" id="qCount" value="5" min="1" max="20" />
+  <nav class="tabs">
+    <button id="tabTeacherBtn" class="tab-btn active" onclick="switchTab('teacher')">
+      <span>🎓</span>
+      <span>لوحة المدرس</span>
+    </button>
+    <button id="tabStudentBtn" class="tab-btn" onclick="switchTab('student')">
+      <span>📋</span>
+      <span>واجهة الطالب</span>
+    </button>
+  </nav>
 
-      <label>رفع ملف المحاضرة (PDF أو Word .docx أو TXT)</label>
-      <input type="file" id="lectureFile" accept=".pdf,.docx,.txt" onchange="handleLectureFileUpload(event)" />
-      <div class="hint">يتم استخراج النص من الملف وإضافته تلقائياً إلى مربع المحاضرة أدناه، ويمكنك الكتابة أو التعديل أو الإضافة يدوياً في أي وقت.</div>
+  <div id="teacherPanel">
+    <section class="panel-card">
+      <div class="section-header-bar">
+        <h2 class="section-header-title">إعداد الجلسة وتوليد الأسئلة من المحاضرة</h2>
+        <span>⚙️</span>
+      </div>
 
-      <label>نص المحاضرة (ملف مرفوع + نص إضافي مكتوب)</label>
-      <textarea id="lectureText" placeholder="يمكنك رفع ملف PDF أو Word، أو كتابة/لصق نص المحاضرة هنا، أو إضافة ملاحظات/نصوص إضافية للمحاضرة..."></textarea>
+      <div class="field-row">
+        <div class="field-row-label-group">
+          <span class="field-icon">🔑</span>
+          <span class="field-label-text">مفتاح Gemini API (يُحفظ تلقائياً في المتصفح)</span>
+        </div>
+        <div class="field-control-group">
+          <input type="password" id="geminiKey" placeholder="AIza..." oninput="saveGeminiKeyAuto()" />
+          <div id="geminiKeyStatus" class="hint"></div>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field-row-label-group">
+          <span class="field-icon danger-icon">🗑️</span>
+          <span class="field-label-text">إدارة المفتاح المحفوظ في المتصفح</span>
+        </div>
+        <div class="field-control-group">
+          <button type="button" class="danger-soft" onclick="forgetGeminiKey()">🗑️ مسح المفتاح المحفوظ</button>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field-row-label-group">
+          <span class="field-icon">🏫</span>
+          <span class="field-label-text">الصف والشعبة الخاصة بالجلسة</span>
+        </div>
+        <div class="field-control-group">
+          <select id="sessionSection" onchange="syncSectionSelection(this.value)">
+            <option value="الرابع - أ">الصف الرابع — شعبة أ</option>
+            <option value="الرابع - ب">الصف الرابع — شعبة ب</option>
+            <option value="الخامس - أ">الصف الخامس — شعبة أ</option>
+            <option value="الخامس - ب">الصف الخامس — شعبة ب</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field-row-label-group">
+          <span class="field-icon">🛡️</span>
+          <span class="field-label-text">رمز الجلسة (PIN للطلاب)</span>
+        </div>
+        <div class="field-control-group">
+          <input type="text" id="sessionPin" value="101" />
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field-row-label-group">
+          <span class="field-icon">❓</span>
+          <span class="field-label-text">عدد الأسئلة المطلوبة لكل طالب</span>
+        </div>
+        <div class="field-control-group">
+          <input type="number" id="qCount" value="5" min="1" max="20" />
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field-row-label-group">
+          <span class="field-icon">☁️</span>
+          <span class="field-label-text">رفع ملف المحاضرة (PDF أو Word .docx أو TXT)</span>
+        </div>
+        <div class="field-control-group">
+          <input type="file" id="lectureFile" accept=".pdf,.docx,.txt" onchange="handleLectureFileUpload(event)" />
+        </div>
+      </div>
+
+      <div class="info-callout">
+        <span class="info-badge-circle">i</span>
+        <span>يتم استخراج النص ومعالجة الحروف العربية في PDF تلقائياً وإضافته إلى مربع المحاضرة أدناه، ويمكنك الكتابة أو الإضافة أو التعديل يدوياً في أي وقت مع توليد الأسئلة حصراً من المحاضرة المرفقة.</span>
+      </div>
+
+      <label>نص محاضرة الحاسوب (ملف مرفوع + نص إضافي مكتوب)</label>
+      <textarea id="lectureText" placeholder="ارفع ملف المحاضرة أو اكتب/الصق نص مادة الحاسوب هنا، ويمكنك إضافة أي نص أو ملاحظة إضافية..."></textarea>
 
       <div class="row-actions">
-        <button id="generateBtn" onclick="createSessionFromLecture()">توليد الأسئلة وحفظ الجلسة</button>
-        <button type="button" class="secondary" onclick="clearLectureText()">مسح نص المحاضرة</button>
+        <button type="button" class="primary-cta" id="generateBtn" onclick="createSessionFromLecture()">▶ ابدأ توليد الأسئلة وحفظ الجلسة</button>
+        <button type="button" class="secondary-soft" onclick="clearLectureText()">مسح نص المحاضرة</button>
       </div>
       <div id="teacherStatus"></div>
-    </div>
+    </section>
 
-    <div class="card">
-      <h2>سجل الحضور والنتائج الفورية</h2>
-      <label>رمز الجلسة لمتابعة الطلاب</label>
-      <input type="text" id="watchPin" value="101" onchange="watchAttendance()" />
-      <button onclick="watchAttendance()">تحديث المتابعة الفورية</button>
+    <section class="panel-card">
+      <div class="section-header-bar">
+        <h2 class="section-header-title">سجل الحضور والتقييم والأرشيف اليومي حسب التاريخ</h2>
+        <span>📅</span>
+      </div>
 
-      <div style="overflow-x:auto;">
+      <div class="field-row">
+        <div class="field-row-label-group">
+          <span class="field-icon">📆</span>
+          <span class="field-label-text">تاريخ اليوم للاطلاع أو التقييم المستقبلي</span>
+        </div>
+        <div class="field-control-group">
+          <input type="date" id="archiveDatePicker" onchange="onArchiveDateChange()" />
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field-row-label-group">
+          <span class="field-icon">🔢</span>
+          <span class="field-label-text">رمز الجلسة لمتابعة الطلاب</span>
+        </div>
+        <div class="field-control-group" style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input type="text" id="watchPin" value="101" onchange="watchAttendance()" style="flex:1 1 130px;" />
+          <button type="button" class="secondary-soft" onclick="watchAttendance()" style="flex:0 0 auto; width:auto;">تحديث السجل</button>
+        </div>
+      </div>
+
+      <div class="info-callout">
+        <span class="info-badge-circle">📌</span>
+        <span id="selectedDayBanner">سجل اليوم الحالي قيد التحميل...</span>
+      </div>
+
+      <label>اختر الشعبة لعرض جدولها المستقل على حدة (الرابع أ، الرابع ب، الخامس أ، الخامس ب)</label>
+      <div class="section-pills" id="sectionPills">
+        <button type="button" class="section-pill active" data-section="الرابع - أ" onclick="selectTeacherSection('الرابع - أ')">الصف الرابع — شعبة أ</button>
+        <button type="button" class="section-pill" data-section="الرابع - ب" onclick="selectTeacherSection('الرابع - ب')">الصف الرابع — شعبة ب</button>
+        <button type="button" class="section-pill" data-section="الخامس - أ" onclick="selectTeacherSection('الخامس - أ')">الصف الخامس — شعبة أ</button>
+        <button type="button" class="section-pill" data-section="الخامس - ب" onclick="selectTeacherSection('الخامس - ب')">الصف الخامس — شعبة ب</button>
+      </div>
+
+      <div class="stats-strip" id="sectionStatsStrip"></div>
+
+      <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>رمز الطالب</th>
+              <th>التسلسل</th>
+              <th>الرمز الخاص</th>
               <th>اسم الطالب</th>
+              <th>الصف</th>
+              <th>الشعبة</th>
+              <th>الحضور</th>
               <th>الدرجة</th>
-              <th>صحيح</th>
-              <th>خطأ</th>
+              <th>صح / خطأ</th>
+              <th>التقييم</th>
               <th>التفاصيل</th>
             </tr>
           </thead>
@@ -194,34 +922,89 @@
         </table>
       </div>
 
-      <div id="studentDetailsBox" style="margin-top:12px;"></div>
-    </div>
+      <div id="studentDetailsBox" style="margin-top:14px;"></div>
+
+      <div style="margin-top:18px; padding-top:14px; border-top:1.5px solid var(--border-soft);">
+        <h3>الأيام المحفوظة في الأرشيف اليومي لمادة الحاسوب (اضغط على أي يوم لمراجعته وتقييم الطلاب)</h3>
+        <div id="savedDaysList" class="archive-list"></div>
+      </div>
+    </section>
   </div>
 
-  <!-- واجهة الطالب -->
   <div id="studentPanel" style="display:none;">
-    <div class="card">
-      <h2>دخول الطالب والاختبار</h2>
+    <section class="panel-card">
+      <div class="section-header-bar">
+        <h2 class="section-header-title">تسجيل الطالب والاختبار — مادة الحاسوب</h2>
+        <span>🧑‍🎓</span>
+      </div>
+
       <div id="savedStudentBanner"></div>
 
-      <label>الاسم الثلاثي</label>
-      <input type="text" id="studentName" placeholder="اكتب اسمك الكامل" />
+      <div class="field-row">
+        <div class="field-row-label-group">
+          <span class="field-icon">👤</span>
+          <span class="field-label-text">الاسم الثلاثي للطالب</span>
+        </div>
+        <div class="field-control-group">
+          <input type="text" id="studentName" placeholder="اكتب اسمك الكامل" />
+        </div>
+      </div>
 
-      <label>الرمز الخاص بالطالب (يُحفظ لاستخدامه في كل تحضير)</label>
-      <input type="text" id="studentPersonalCode" placeholder="مثال: 202601 أو ST-15" />
-      <div class="hint">في المرة الأولى يتم حفظ اسمك ورمزك الخاص تلقائياً، وفي كل تحضير قادم ستجد بياناتك محفوظة وجاهزة.</div>
+      <div class="field-row">
+        <div class="field-row-label-group">
+          <span class="field-icon">🏫</span>
+          <span class="field-label-text">الصف والشعبة الخاصة بالطالب</span>
+        </div>
+        <div class="field-control-group" style="display:flex; gap:8px; flex-wrap:wrap;">
+          <select id="studentGrade" onchange="updateStudentSectionOptions()" style="flex:1 1 130px;">
+            <option value="الرابع">الصف الرابع</option>
+            <option value="الخامس">الصف الخامس</option>
+          </select>
+          <select id="studentBranch" style="flex:1 1 130px;">
+            <option value="أ">شعبة أ</option>
+            <option value="ب">شعبة ب</option>
+          </select>
+        </div>
+      </div>
 
-      <label>رمز الجلسة اليومية</label>
-      <input type="text" id="studentPin" placeholder="مثال: 101" />
+      <div class="field-row">
+        <div class="field-row-label-group">
+          <span class="field-icon">🆔</span>
+          <span class="field-label-text">الرمز الخاص بالطالب (يُحفظ في كل تحضير)</span>
+        </div>
+        <div class="field-control-group">
+          <input type="text" id="studentPersonalCode" placeholder="مثال: CS-401" />
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field-row-label-group">
+          <span class="field-icon">🔐</span>
+          <span class="field-label-text">رمز الجلسة اليومية</span>
+        </div>
+        <div class="field-control-group">
+          <input type="text" id="studentPin" placeholder="مثال: 101" />
+        </div>
+      </div>
+
+      <div class="info-callout">
+        <span class="info-badge-circle">i</span>
+        <span>يتم حفظ اسمك وصفك وشعبتك ورمزك الخاص تلقائياً في شعبتك لتظهر جاهزة في كل تحضير قادم، وتُولد الأسئلة حصراً من محاضرة الحاسوب المرفقة.</span>
+      </div>
 
       <div class="row-actions">
-        <button onclick="loadStudentQuiz()">بدء الاختبار وتسجيل الحضور</button>
-        <button type="button" class="secondary" onclick="clearSavedStudentProfile()">تغيير بيانات الطالب المحفوظة</button>
+        <button type="button" class="primary-cta" onclick="loadStudentQuiz()">▶ بدء الاختبار وتسجيل الحضور</button>
+        <button type="button" class="secondary-soft" onclick="clearSavedStudentProfile()">تغيير بيانات الطالب المحفوظة</button>
       </div>
+
       <div id="studentQuizArea"></div>
       <div id="studentResultArea"></div>
-    </div>
+    </section>
   </div>
+
+  <footer class="school-footer">
+    معاً .. نحو تعليم أفضل — <span class="gold">ثانوية المتفوقين الثانية للبنين</span> • مادة الحاسوب
+  </footer>
 </div>
 
 <script type="module">
@@ -240,23 +1023,117 @@
     measurementId: "G-MQGTL13MKP"
   };
 
-  const GEMINI_STORAGE_KEY = "attendance_system_gemini_key_v1";
-  const STUDENT_STORAGE_KEY = "attendance_system_student_profile_v1";
+  const GEMINI_STORAGE_KEY = "cs_mutafaqeen_gemini_key_v1";
+  const STUDENT_STORAGE_KEY = "cs_mutafaqeen_student_profile_v1";
+  const SECTIONS_LIST = ["الرابع - أ", "الرابع - ب", "الخامس - أ", "الخامس - ب"];
 
   const app = initializeApp(firebaseConfig);
   const db = getFirestore(app);
 
   let currentLoadedQuestions = [];
   let currentLoadedPin = "";
-  let currentStudentProfile = { name: "", personalCode: "" };
+  let currentStudentProfile = { name: "", grade: "الرابع", branch: "أ", sectionFull: "الرابع - أ", personalCode: "" };
+  let activeTeacherSection = "الرابع - أ";
+  let selectedDateKey = getTodayDateKey();
   let unsubscribeAttendance = null;
-  let latestRecords = [];
+  let unsubscribeStudents = null;
+  let allAttendanceForDate = [];
+  let registeredStudentsBySection = {
+    "الرابع - أ": [],
+    "الرابع - ب": [],
+    "الخامس - أ": [],
+    "الخامس - ب": []
+  };
+  let currentDisplayedRows = [];
+
+  function getTodayDateKey() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, "0");
+    const d = String(now.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  }
+
+  function formatArabicDayAndDate(dateKey) {
+    const [y, m, d] = dateKey.split("-").map(Number);
+    const dt = new Date(y, (m || 1) - 1, d || 1);
+    const dayName = dt.toLocaleDateString("ar-IQ", { weekday: "long" });
+    const formattedDate = dt.toLocaleDateString("ar-IQ", { year: "numeric", month: "long", day: "numeric" });
+    return { dayName, formattedDate };
+  }
+
+  function computeEvaluationLabel(score, total) {
+    if (!total || total <= 0) return "غير مقيّم";
+    const pct = (score / total) * 100;
+    if (pct >= 90) return "ممتاز";
+    if (pct >= 75) return "جيد جداً";
+    if (pct >= 60) return "جيد";
+    if (pct >= 50) return "مقبول";
+    return "يحتاج متابعة";
+  }
+
+  function parseGradeAndBranch(sectionFull) {
+    if (sectionFull === "الرابع - ب") return { grade: "الرابع", branch: "ب", sectionFull: "الرابع - ب" };
+    if (sectionFull === "الخامس - أ") return { grade: "الخامس", branch: "أ", sectionFull: "الخامس - أ" };
+    if (sectionFull === "الخامس - ب") return { grade: "الخامس", branch: "ب", sectionFull: "الخامس - ب" };
+    return { grade: "الرابع", branch: "أ", sectionFull: "الرابع - أ" };
+  }
+
+  window.syncSectionSelection = function (sectionFull) {
+    activeTeacherSection = sectionFull;
+    highlightSectionPill(sectionFull);
+    renderSectionTableAndStats();
+  };
+
+  window.selectTeacherSection = function (sectionFull) {
+    activeTeacherSection = sectionFull;
+    document.getElementById("sessionSection").value = sectionFull;
+    highlightSectionPill(sectionFull);
+    renderSectionTableAndStats();
+  };
+
+  function highlightSectionPill(sectionFull) {
+    document.querySelectorAll(".section-pill").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.section === sectionFull);
+    });
+  }
+
+  window.updateStudentSectionOptions = function () {
+    const grade = document.getElementById("studentGrade").value;
+    const branchSelect = document.getElementById("studentBranch");
+    if (!branchSelect.value) branchSelect.value = "أ";
+    return `${grade} - ${branchSelect.value}`;
+  };
+
+  function initDateControls() {
+    const todayKey = getTodayDateKey();
+    const info = formatArabicDayAndDate(todayKey);
+    document.getElementById("liveDateDisplay").textContent = `${info.dayName} • ${info.formattedDate} (${todayKey})`;
+    document.getElementById("archiveDatePicker").value = selectedDateKey;
+    updateSelectedDayBanner();
+  }
+
+  function updateSelectedDayBanner() {
+    const info = formatArabicDayAndDate(selectedDateKey);
+    document.getElementById("selectedDayBanner").textContent =
+      `سجل اليوم المختار: ${info.dayName} — ${info.formattedDate} (${selectedDateKey}) • الشعبة: ${activeTeacherSection}`;
+  }
+
+  window.onArchiveDateChange = function () {
+    const val = document.getElementById("archiveDatePicker").value;
+    if (!val) return;
+    selectedDateKey = val;
+    updateSelectedDayBanner();
+    window.watchAttendance();
+  };
 
   function loadSavedSettingsOnStart() {
+    initDateControls();
+
     const savedKey = localStorage.getItem(GEMINI_STORAGE_KEY);
     if (savedKey) {
       document.getElementById("geminiKey").value = savedKey;
-      document.getElementById("geminiKeyStatus").innerHTML = `<span class="ok">مفتاح Gemini محفوظ في هذا المتصفح وجاهز للاستخدام.</span>`;
+      document.getElementById("geminiKeyStatus").innerHTML = `<span class="ok">✓ مفتاح Gemini محفوظ تلقائياً في هذا المتصفح.</span>`;
     }
 
     const savedStudentRaw = localStorage.getItem(STUDENT_STORAGE_KEY);
@@ -265,12 +1142,21 @@
         const parsed = JSON.parse(savedStudentRaw);
         if (parsed?.name && parsed?.personalCode) {
           document.getElementById("studentName").value = parsed.name;
+          document.getElementById("studentGrade").value = parsed.grade || "الرابع";
+          document.getElementById("studentBranch").value = parsed.branch || "أ";
           document.getElementById("studentPersonalCode").value = parsed.personalCode;
-          document.getElementById("savedStudentBanner").innerHTML =
-            `<p class="badge">مرحباً بعودتك: ${escapeHtml(parsed.name)} (الرمز الخاص: ${escapeHtml(parsed.personalCode)})</p>`;
+          document.getElementById("savedStudentBanner").innerHTML = `
+            <div class="info-callout" style="margin-top:0;">
+              <span class="info-badge-circle">✓</span>
+              <span>مرحباً بعودتك: <strong>${escapeHtml(parsed.name)}</strong> — الشعبة: <strong>${escapeHtml(parsed.sectionFull || "الرابع - أ")}</strong> — الرمز الخاص: <strong>${escapeHtml(parsed.personalCode)}</strong></span>
+            </div>
+          `;
         }
       } catch (_) {}
     }
+
+    watchRegisteredStudents();
+    window.watchAttendance();
   }
 
   window.saveGeminiKeyAuto = function () {
@@ -278,7 +1164,7 @@
     const statusEl = document.getElementById("geminiKeyStatus");
     if (val) {
       localStorage.setItem(GEMINI_STORAGE_KEY, val);
-      statusEl.innerHTML = `<span class="ok">تم حفظ مفتاح Gemini تلقائياً في المتصفح.</span>`;
+      statusEl.innerHTML = `<span class="ok">✓ تم حفظ مفتاح Gemini تلقائياً في المتصفح.</span>`;
     } else {
       localStorage.removeItem(GEMINI_STORAGE_KEY);
       statusEl.innerHTML = "";
@@ -295,8 +1181,12 @@
     localStorage.removeItem(STUDENT_STORAGE_KEY);
     document.getElementById("studentName").value = "";
     document.getElementById("studentPersonalCode").value = "";
-    document.getElementById("savedStudentBanner").innerHTML =
-      `<p class="badge">يمكنك الآن إدخال اسم طالب ورمز خاص جديد ليتم حفظهما.</p>`;
+    document.getElementById("savedStudentBanner").innerHTML = `
+      <div class="info-callout" style="margin-top:0;">
+        <span class="info-badge-circle">i</span>
+        <span>يمكنك الآن إدخال اسم طالب جديد وصفه وشعبته ورمزه الخاص ليتم حفظهم تلقائياً.</span>
+      </div>
+    `;
   };
 
   window.switchTab = function (tab) {
@@ -309,12 +1199,13 @@
   window.clearLectureText = function () {
     document.getElementById("lectureText").value = "";
     document.getElementById("lectureFile").value = "";
-    document.getElementById("teacherStatus").innerHTML = `<p class="badge">تم مسح نص المحاضرة.</p>`;
+    document.getElementById("teacherStatus").innerHTML = `
+      <div class="info-callout"><span class="info-badge-circle">i</span><span>تم مسح نص المحاضرة وحقل الملف.</span></div>
+    `;
   };
 
   function fixArabicPdfText(input) {
     if (!input) return "";
-
     return input
       .split(/\n+/)
       .map((line) => {
@@ -331,14 +1222,12 @@
               const reversed = [...arabicOnly].reverse().join("");
               const commonPrefixes = ["ال", "بال", "كال", "وال", "فال", "لل"];
               const commonSuffixes = ["ية", "ة", "ات", "ون", "ين", "ان", "ها", "هم", "كم"];
-
               const startsLikeReversed = commonSuffixes.some((s) =>
                 arabicOnly.startsWith([...s].reverse().join(""))
               );
               const endsLikeReversed = commonPrefixes.some((p) =>
                 arabicOnly.endsWith([...p].reverse().join(""))
               );
-
               if (startsLikeReversed || endsLikeReversed) {
                 return reversed;
               }
@@ -362,7 +1251,7 @@
     const textareaEl = document.getElementById("lectureText");
     if (!file) return;
 
-    statusEl.innerHTML = `<p class="badge">جاري قراءة واستخراج نص الملف: ${escapeHtml(file.name)}...</p>`;
+    statusEl.innerHTML = `<div class="info-callout"><span class="info-badge-circle">⏳</span><span>جاري قراءة واستخراج نص الملف: <strong>${escapeHtml(file.name)}</strong>...</span></div>`;
 
     try {
       const ext = file.name.split(".").pop().toLowerCase();
@@ -392,27 +1281,27 @@
       }
 
       if (!extractedText) {
-        statusEl.innerHTML = `<p class="bad">لم يتم العثور على نص مقروء داخل الملف (قد يكون ملف PDF مصوراً بدون نص).</p>`;
+        statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">لم يتم العثور على نص مقروء داخل الملف (قد يكون ملف PDF مصوراً بدون نص).</span></div>`;
         return;
       }
 
       const existing = textareaEl.value.trim();
       textareaEl.value = existing ? `${existing}\n\n${extractedText}` : extractedText;
 
-      statusEl.innerHTML = `<p class="ok">تم استخراج ومعالجة نص الملف (${extractedText.length} حرف) وإضافته بنجاح.</p>`;
+      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم استخراج ومعالجة نص الملف (${extractedText.length} حرف) وإضافته إلى المحاضرة بنجاح.</span></div>`;
     } catch (err) {
-      statusEl.innerHTML = `<p class="bad">تعذر قراءة الملف: ${escapeHtml(err.message)}</p>`;
+      statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">تعذر قراءة الملف: ${escapeHtml(err.message)}</span></div>`;
     }
   };
 
-  async function generateStrictLectureQuestions(apiKey, lectureText, count) {
+  async function generateStrictLectureQuestions(apiKey, lectureText, count, sectionFull) {
     const prompt = `
-أنت مولّد أسئلة اختبار صارم ومقيّد تماماً بنص المحاضرة أدناه.
+أنت مولّد أسئلة اختبار صارم لمادة الحاسوب للصف (${sectionFull}) ومقيّد تماماً بنص المحاضرة أدناه.
 
 القواعد الإلزامية (يُمنع مخالفتها بأي شكل):
 1. استخرج الأسئلة والخيارات والإجابات الصحيحة حصراً ومن داخل "نص المحاضرة" فقط.
 2. يُمنع منعاً باتاً إضافة أي معلومة من خارج النص أو الاعتماد على معلومات عامة أو استنتاجات خارجية.
-3. اجعل صياغة كل سؤال وخياراته واضحة ومفهومة ومباشرة للطالب، مع الحفاظ على الكلمات والمصطلحات والعبارات الواردة في النص كما هي قدر الإمكان دون تغيير معناها أو إدخال ألفاظ أجنبية أو خارجية غير موجودة في النص.
+3. اجعل صياغة كل سؤال وخياراته واضحة ومفهومة ومباشرة للطالب، مع الحفاظ على الكلمات والمصطلحات والعبارات الواردة في النص كما هي قدر الإمكان دون تغيير معناها.
 4. لكل سؤال، يجب أن تكون الإجابة الصحيحة مدعومة مباشرة بـ "اقتباس حرفي" من نص المحاضرة في حقل sourceQuote.
 5. إذا كان عدد الأسئلة الممكن استخراجها بدقة من النص أقل من المطلوب (${count}) دون الخروج عن النص، أنشئ فقط الأسئلة الموثوقة من النص ولا تختلق أسئلة خارجية.
 
@@ -480,82 +1369,281 @@ ${lectureText}
   window.createSessionFromLecture = async function () {
     const statusEl = document.getElementById("teacherStatus");
     const apiKey = document.getElementById("geminiKey").value.trim();
+    const sectionFull = document.getElementById("sessionSection").value;
     const pin = document.getElementById("sessionPin").value.trim();
     const count = Number(document.getElementById("qCount").value) || 5;
     const lectureText = document.getElementById("lectureText").value.trim();
 
     if (!apiKey || !pin || !lectureText) {
-      statusEl.innerHTML = `<p class="bad">يرجى إدخال مفتاح Gemini ورمز الجلسة ونص المحاضرة (أو رفع ملف المحاضرة).</p>`;
+      statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">يرجى إدخال مفتاح Gemini ورمز الجلسة ونص المحاضرة (أو رفع ملف المحاضرة).</span></div>`;
       return;
     }
 
     localStorage.setItem(GEMINI_STORAGE_KEY, apiKey);
-    statusEl.innerHTML = `<p class="badge">جاري توليد الأسئلة الواضحة حصراً من نص المحاضرة...</p>`;
+    statusEl.innerHTML = `<div class="info-callout"><span class="info-badge-circle">⏳</span><span>جاري توليد الأسئلة الواضحة حصراً من محاضرة مادة الحاسوب...</span></div>`;
 
     try {
-      const questions = await generateStrictLectureQuestions(apiKey, lectureText, count);
+      const questions = await generateStrictLectureQuestions(apiKey, lectureText, count, sectionFull);
       if (!questions.length) {
-        statusEl.innerHTML = `<p class="bad">لم يتم العثور على أسئلة مطابقة حرفياً لنص المحاضرة.</p>`;
+        statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">لم يتم العثور على أسئلة مطابقة حرفياً لنص المحاضرة.</span></div>`;
         return;
       }
 
+      const dateKey = getTodayDateKey();
+      const dayInfo = formatArabicDayAndDate(dateKey);
+
       await addDoc(collection(db, "sessions"), {
         pin,
+        sectionFull,
+        dateKey,
+        dayName: dayInfo.dayName,
         createdAt: new Date().toISOString(),
         questions
       });
 
+      selectedDateKey = dateKey;
+      activeTeacherSection = sectionFull;
+      document.getElementById("archiveDatePicker").value = dateKey;
       document.getElementById("watchPin").value = pin;
+      highlightSectionPill(sectionFull);
+      updateSelectedDayBanner();
       window.watchAttendance();
 
-      statusEl.innerHTML = `<p class="ok">تم حفظ الجلسة (${pin}) وعدد الأسئلة المعتمدة: ${questions.length}</p>`;
+      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم حفظ الجلسة (${pin}) للشعبة (${escapeHtml(sectionFull)}) بتاريخ (${dateKey}) وعدد الأسئلة المعتمدة: ${questions.length}</span></div>`;
     } catch (err) {
-      statusEl.innerHTML = `<p class="bad">خطأ: ${escapeHtml(err.message)}</p>`;
+      statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">خطأ: ${escapeHtml(err.message)}</span></div>`;
     }
   };
 
+  function watchRegisteredStudents() {
+    if (unsubscribeStudents) unsubscribeStudents();
+    unsubscribeStudents = onSnapshot(collection(db, "students"), (snapshot) => {
+      const grouped = {
+        "الرابع - أ": [],
+        "الرابع - ب": [],
+        "الخامس - أ": [],
+        "الخامس - ب": []
+      };
+      snapshot.forEach((docSnap) => {
+        const d = docSnap.data();
+        const sec = SECTIONS_LIST.includes(d.sectionFull) ? d.sectionFull : "الرابع - أ";
+        grouped[sec].push({
+          id: docSnap.id,
+          name: d.name || "",
+          personalCode: d.personalCode || "",
+          grade: d.grade || parseGradeAndBranch(sec).grade,
+          branch: d.branch || parseGradeAndBranch(sec).branch,
+          sectionFull: sec,
+          createdAt: d.createdAt || ""
+        });
+      });
+
+      SECTIONS_LIST.forEach((sec) => {
+        grouped[sec].sort((a, b) => (a.createdAt || "").localeCompare(b.createdAt || ""));
+      });
+
+      registeredStudentsBySection = grouped;
+      renderSectionTableAndStats();
+    });
+  }
+
   window.watchAttendance = function () {
     const pin = document.getElementById("watchPin").value.trim();
-    if (!pin) return;
-
     if (unsubscribeAttendance) unsubscribeAttendance();
 
-    const q = query(collection(db, "attendance"), where("pin", "==", pin));
-    unsubscribeAttendance = onSnapshot(q, (snapshot) => {
-      latestRecords = [];
-      snapshot.forEach((docSnap) => latestRecords.push({ id: docSnap.id, ...docSnap.data() }));
+    const q = pin
+      ? query(collection(db, "attendance"), where("pin", "==", pin))
+      : collection(db, "attendance");
 
-      const tbody = document.getElementById("attendanceBody");
-      tbody.innerHTML = latestRecords.map((r, idx) => `
-        <tr>
-          <td>${escapeHtml(r.studentCode || "-")}</td>
-          <td>${escapeHtml(r.studentName)}</td>
-          <td>${r.score} / ${r.total}</td>
-          <td class="ok">${r.correctCount}</td>
-          <td class="bad">${r.wrongCount}</td>
-          <td><button onclick="showStudentDetails(${idx})">عرض الأسئلة والأجوبة</button></td>
-        </tr>
-      `).join("");
+    unsubscribeAttendance = onSnapshot(q, (snapshot) => {
+      const records = [];
+      const daysSet = new Set([getTodayDateKey(), selectedDateKey]);
+
+      snapshot.forEach((docSnap) => {
+        const data = docSnap.data();
+        const recDate = data.dateKey || (data.submittedAt ? data.submittedAt.slice(0, 10) : getTodayDateKey());
+        if (recDate) daysSet.add(recDate);
+        if (recDate === selectedDateKey) {
+          records.push({ id: docSnap.id, ...data, dateKey: recDate });
+        }
+      });
+
+      allAttendanceForDate = records;
+      renderSavedDaysButtons(Array.from(daysSet).sort().reverse());
+      renderSectionTableAndStats();
     });
   };
 
+  function renderSavedDaysButtons(daysList) {
+    const container = document.getElementById("savedDaysList");
+    container.innerHTML = daysList.map((dKey) => {
+      const info = formatArabicDayAndDate(dKey);
+      const isSelected = dKey === selectedDateKey;
+      return `
+        <button type="button" class="archive-btn ${isSelected ? "active-day" : ""}" onclick="selectArchiveDate('${dKey}')">
+          📅 ${escapeHtml(info.dayName)} • ${dKey}
+        </button>
+      `;
+    }).join("");
+  }
+
+  window.selectArchiveDate = function (dKey) {
+    selectedDateKey = dKey;
+    document.getElementById("archiveDatePicker").value = dKey;
+    updateSelectedDayBanner();
+    window.watchAttendance();
+  };
+
+  function renderSectionTableAndStats() {
+    updateSelectedDayBanner();
+    const secInfo = parseGradeAndBranch(activeTeacherSection);
+    const roster = registeredStudentsBySection[activeTeacherSection] || [];
+    const daySectionAttendance = allAttendanceForDate.filter((r) => {
+      const rSec = r.sectionFull || `${r.grade || "الرابع"} - ${r.branch || "أ"}`;
+      return rSec === activeTeacherSection;
+    });
+
+    const attByCode = new Map();
+    const attByName = new Map();
+    daySectionAttendance.forEach((rec) => {
+      if (rec.studentCode) attByCode.set(rec.studentCode.trim(), rec);
+      if (rec.studentName) attByName.set(rec.studentName.trim(), rec);
+    });
+
+    const mergedMap = new Map();
+
+    roster.forEach((st) => {
+      const match = (st.personalCode && attByCode.get(st.personalCode.trim())) || attByName.get(st.name.trim()) || null;
+      mergedMap.set(st.personalCode || st.name, {
+        studentCode: st.personalCode || (match?.studentCode || "-"),
+        studentName: st.name,
+        grade: st.grade || secInfo.grade,
+        branch: st.branch || secInfo.branch,
+        sectionFull: activeTeacherSection,
+        present: Boolean(match),
+        score: match ? match.score : null,
+        total: match ? match.total : null,
+        correctCount: match ? match.correctCount : 0,
+        wrongCount: match ? match.wrongCount : 0,
+        evaluation: match ? (match.evaluation || computeEvaluationLabel(match.score, match.total)) : "لم يحضر",
+        details: match ? (match.details || []) : []
+      });
+    });
+
+    daySectionAttendance.forEach((rec) => {
+      const key = rec.studentCode || rec.studentName;
+      if (!mergedMap.has(key)) {
+        mergedMap.set(key, {
+          studentCode: rec.studentCode || "-",
+          studentName: rec.studentName,
+          grade: rec.grade || secInfo.grade,
+          branch: rec.branch || secInfo.branch,
+          sectionFull: activeTeacherSection,
+          present: true,
+          score: rec.score,
+          total: rec.total,
+          correctCount: rec.correctCount ?? 0,
+          wrongCount: rec.wrongCount ?? 0,
+          evaluation: rec.evaluation || computeEvaluationLabel(rec.score, rec.total),
+          details: rec.details || []
+        });
+      }
+    });
+
+    currentDisplayedRows = Array.from(mergedMap.values());
+
+    const totalStudents = currentDisplayedRows.length;
+    const presentCount = currentDisplayedRows.filter((r) => r.present).length;
+    const absentCount = totalStudents - presentCount;
+    const scoredRows = currentDisplayedRows.filter((r) => r.present && typeof r.score === "number" && r.total > 0);
+    const avgPercent = scoredRows.length
+      ? Math.round(scoredRows.reduce((acc, r) => acc + (r.score / r.total) * 100, 0) / scoredRows.length)
+      : 0;
+
+    document.getElementById("sectionStatsStrip").innerHTML = `
+      <div class="stat-box">
+        <div class="stat-label">الشعبة المعروضة</div>
+        <div class="stat-val" style="font-size:16px; color:#0f3d8a;">${escapeHtml(activeTeacherSection)}</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">عدد طلاب الشعبة</div>
+        <div class="stat-val">${totalStudents}</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">الحاضرون</div>
+        <div class="stat-val ok">${presentCount}</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">الغائبون</div>
+        <div class="stat-val bad">${absentCount}</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">نسبة التقييم</div>
+        <div class="stat-val warn">${avgPercent}%</div>
+      </div>
+    `;
+
+    const tbody = document.getElementById("attendanceBody");
+    if (!currentDisplayedRows.length) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="10" style="text-align:center; color:#56739e; padding:18px; font-weight:700;">
+            لا يوجد طلاب مسجلون أو مشاركون في شعبة (${escapeHtml(activeTeacherSection)}) بتاريخ ${escapeHtml(selectedDateKey)}.
+          </td>
+        </tr>
+      `;
+      return;
+    }
+
+    tbody.innerHTML = currentDisplayedRows.map((r, idx) => {
+      const scoreText = r.present && typeof r.score === "number" ? `${r.score} / ${r.total}` : "—";
+      const صحخطأText = r.present ? `<span class="ok">${r.correctCount}</span> / <span class="bad">${r.wrongCount}</span>` : "—";
+      const statusBadge = r.present
+        ? `<span class="chip chip-ok">حاضر</span>`
+        : `<span class="chip chip-bad">غائب</span>`;
+
+      return `
+        <tr>
+          <td><strong>${idx + 1}</strong></td>
+          <td>${escapeHtml(r.studentCode)}</td>
+          <td><strong>${escapeHtml(r.studentName)}</strong></td>
+          <td>${escapeHtml(r.grade)}</td>
+          <td>${escapeHtml(r.branch)}</td>
+          <td>${statusBadge}</td>
+          <td><strong>${scoreText}</strong></td>
+          <td>${صحخطأText}</td>
+          <td><span class="chip chip-eval">${escapeHtml(r.evaluation)}</span></td>
+          <td>
+            ${r.present
+              ? `<button type="button" class="small-btn" onclick="showStudentDetails(${idx})">عرض الإجابات</button>`
+              : `<span class="hint">—</span>`}
+          </td>
+        </tr>
+      `;
+    }).join("");
+  }
+
   window.showStudentDetails = function (index) {
-    const rec = latestRecords[index];
+    const rec = currentDisplayedRows[index];
     if (!rec) return;
     const box = document.getElementById("studentDetailsBox");
     box.innerHTML = `
-      <h3>تفاصيل إجابات: ${escapeHtml(rec.studentName)} (${escapeHtml(rec.studentCode || "-")}) — الدرجة: ${rec.score} / ${rec.total}</h3>
-      ${(rec.details || []).map((d, i) => `
-        <div class="q-box">
-          <div><strong>س${i + 1}:</strong> ${escapeHtml(d.question)}</div>
-          <div>إجابة الطالب: <span class="${d.isCorrect ? "ok" : "bad"}">${escapeHtml(d.studentAnswer || "لم يجب")}</span></div>
-          <div>الإجابة الصحيحة: <span class="ok">${escapeHtml(d.correctAnswer)}</span></div>
-        </div>
-      `).join("")}
+      <div class="q-box" style="background:#f5f9ff;">
+        <h3>تفاصيل تقييم الطالب: ${escapeHtml(rec.studentName)} (${escapeHtml(rec.sectionFull)} • الرمز: ${escapeHtml(rec.studentCode)})</h3>
+        <p class="hint">التاريخ: ${escapeHtml(selectedDateKey)} • الدرجة: <strong>${rec.score} / ${rec.total}</strong> • التقييم: <strong class="ok">${escapeHtml(rec.evaluation)}</strong></p>
+        ${(rec.details || []).length ? (rec.details || []).map((d, i) => `
+          <div class="q-box" style="margin-top:8px;">
+            <div><strong>س${i + 1}:</strong> ${escapeHtml(d.question)}</div>
+            <div>إجابة الطالب: <span class="${d.isCorrect ? "ok" : "bad"}">${escapeHtml(d.studentAnswer || "لم يجب")}</span></div>
+            <div>الإجابة الصحيحة: <span class="ok">${escapeHtml(d.correctAnswer)}</span></div>
+          </div>
+        `).join("") : `<p class="hint">لا توجد تفاصيل أسئلة مسجلة لهذا السجل.</p>`}
+      </div>
     `;
   };
 
-  async function registerOrVerifyStudentProfile(name, personalCode) {
+  async function registerOrVerifyStudentProfile(name, grade, branch, personalCode) {
+    const sectionFull = `${grade} - ${branch}`;
     const safeDocId = encodeURIComponent(personalCode.trim());
     const studentRef = doc(db, "students", safeDocId);
     const snap = await getDoc(studentRef);
@@ -566,36 +1654,53 @@ ${lectureText}
       if (registeredName && registeredName !== name.trim()) {
         return {
           ok: false,
-          message: `هذا الرمز الخاص (${personalCode}) مسجل مسبقاً باسم آخر. تحقق من رمزك أو اسمك.`
+          message: `هذا الرمز الخاص (${personalCode}) مسجل مسبقاً باسم طالب آخر. يرجى التحقق من رمزك الخاص.`
         };
       }
       await setDoc(studentRef, {
         name: name.trim(),
+        grade,
+        branch,
+        sectionFull,
         personalCode: personalCode.trim(),
         lastSeenAt: new Date().toISOString()
       }, { merge: true });
     } else {
       await setDoc(studentRef, {
         name: name.trim(),
+        grade,
+        branch,
+        sectionFull,
         personalCode: personalCode.trim(),
         createdAt: new Date().toISOString(),
         lastSeenAt: new Date().toISOString()
       });
     }
 
-    localStorage.setItem(STUDENT_STORAGE_KEY, JSON.stringify({
+    const profileObj = {
       name: name.trim(),
+      grade,
+      branch,
+      sectionFull,
       personalCode: personalCode.trim()
-    }));
+    };
 
-    document.getElementById("savedStudentBanner").innerHTML =
-      `<p class="ok">تم حفظ بياناتك: ${escapeHtml(name.trim())} (الرمز الخاص: ${escapeHtml(personalCode.trim())}) — ستظهر تلقائياً في كل تحضير.</p>`;
+    localStorage.setItem(STUDENT_STORAGE_KEY, JSON.stringify(profileObj));
 
-    return { ok: true };
+    document.getElementById("savedStudentBanner").innerHTML = `
+      <div class="info-callout" style="margin-top:0; background:var(--success-bg); border-color:#86efac;">
+        <span class="ok">✓</span>
+        <span class="ok">تم حفظ بياناتك في شعبة (${escapeHtml(sectionFull)}): ${escapeHtml(name.trim())} (${escapeHtml(personalCode.trim())}) — ستظهر تلقائياً في كل تحضير.</span>
+      </div>
+    `;
+
+    return { ok: true, profile: profileObj };
   }
 
   window.loadStudentQuiz = async function () {
     const name = document.getElementById("studentName").value.trim();
+    const grade = document.getElementById("studentGrade").value;
+    const branch = document.getElementById("studentBranch").value;
     const personalCode = document.getElementById("studentPersonalCode").value.trim();
     const pin = document.getElementById("studentPin").value.trim();
     const quizArea = document.getElementById("studentQuizArea");
@@ -603,23 +1708,23 @@ ${lectureText}
     resultArea.innerHTML = "";
 
     if (!name || !personalCode || !pin) {
-      quizArea.innerHTML = `<p class="bad">أدخل الاسم الثلاثي والرمز الخاص بالطالب ورمز الجلسة.</p>`;
+      quizArea.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">يرجى إدخال الاسم الثلاثي والرمز الخاص بالطالب ورمز الجلسة.</span></div>`;
       return;
     }
 
-    quizArea.innerHTML = `<p class="badge">جاري التحقق من بيانات الطالب وتحميل أسئلة الجلسة...</p>`;
+    quizArea.innerHTML = `<div class="info-callout"><span class="info-badge-circle">⏳</span><span>جاري حفظ بياناتك في الشعبة وتحميل أسئلة المحاضرة...</span></div>`;
 
     try {
-      const authCheck = await registerOrVerifyStudentProfile(name, personalCode);
+      const authCheck = await registerOrVerifyStudentProfile(name, grade, branch, personalCode);
       if (!authCheck.ok) {
-        quizArea.innerHTML = `<p class="bad">${escapeHtml(authCheck.message)}</p>`;
+        quizArea.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">${escapeHtml(authCheck.message)}</span></div>`;
         return;
       }
 
       const q = query(collection(db, "sessions"), where("pin", "==", pin));
       const snap = await getDocs(q);
       if (snap.empty) {
-        quizArea.innerHTML = `<p class="bad">لا توجد جلسة نشطة بهذا الرمز.</p>`;
+        quizArea.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">لا توجد جلسة نشطة بهذا الرمز حالياً.</span></div>`;
         return;
       }
 
@@ -627,31 +1732,39 @@ ${lectureText}
       const allQuestions = sessionData.questions || [];
       currentLoadedQuestions = [...allQuestions].sort(() => Math.random() - 0.5);
       currentLoadedPin = pin;
-      currentStudentProfile = { name, personalCode };
+      currentStudentProfile = authCheck.profile;
 
       quizArea.innerHTML = `
-        <h3>الأسئلة</h3>
+        <h3 style="margin-top:16px;">أسئلة الاختبار اليومي — ${escapeHtml(authCheck.profile.sectionFull)}</h3>
         ${currentLoadedQuestions.map((item, idx) => `
           <div class="q-box">
             <div><strong>س${idx + 1}:</strong> ${escapeHtml(item.question)}</div>
             ${(item.options || []).map((opt) => `
-              <label style="font-weight:normal;">
-                <input type="radio" name="q_${idx}" value="${escapeAttr(opt)}" style="width:auto; margin-left:6px;" />
-                ${escapeHtml(opt)}
+              <label class="option-label">
+                <input type="radio" name="q_${idx}" value="${escapeAttr(opt)}" />
+                <span>${escapeHtml(opt)}</span>
               </label>
             `).join("")}
           </div>
         `).join("")}
-        <button onclick="submitStudentQuiz()">إرسال الإجابات وحساب النتيجة</button>
+        <button type="button" class="primary-cta" onclick="submitStudentQuiz()">✓ إرسال الإجابات وحساب النتيجة والتقييم</button>
       `;
     } catch (err) {
-      quizArea.innerHTML = `<p class="bad">تعذر بدء الاختبار: ${escapeHtml(err.message)}</p>`;
+      quizArea.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">تعذر بدء الاختبار: ${escapeHtml(err.message)}</span></div>`;
     }
   };
 
   window.submitStudentQuiz = async function () {
-    const name = currentStudentProfile.name || document.getElementById("studentName").value.trim();
-    const personalCode = currentStudentProfile.personalCode || document.getElementById("studentPersonalCode").value.trim();
+    const profile = currentStudentProfile.name
+      ? currentStudentProfile
+      : {
+          name: document.getElementById("studentName").value.trim(),
+          grade: document.getElementById("studentGrade").value,
+          branch: document.getElementById("studentBranch").value,
+          sectionFull: `${document.getElementById("studentGrade").value} - ${document.getElementById("studentBranch").value}`,
+          personalCode: document.getElementById("studentPersonalCode").value.trim()
+        };
+
     let correctCount = 0;
     let wrongCount = 0;
 
@@ -672,25 +1785,36 @@ ${lectureText}
 
     const total = currentLoadedQuestions.length;
     const score = correctCount;
+    const evaluation = computeEvaluationLabel(score, total);
+    const dateKey = getTodayDateKey();
+    const dayInfo = formatArabicDayAndDate(dateKey);
 
     await addDoc(collection(db, "attendance"), {
       pin: currentLoadedPin,
-      studentCode: personalCode,
-      studentName: name,
+      dateKey,
+      dayName: dayInfo.dayName,
+      studentCode: profile.personalCode,
+      studentName: profile.name,
+      grade: profile.grade,
+      branch: profile.branch,
+      sectionFull: profile.sectionFull,
+      present: true,
       score,
       total,
       correctCount,
       wrongCount,
+      evaluation,
       details,
       submittedAt: new Date().toISOString()
     });
 
     document.getElementById("studentQuizArea").innerHTML = "";
     document.getElementById("studentResultArea").innerHTML = `
-      <div class="card">
-        <h3>تم تسجيل حضورك ونتيجتك</h3>
-        <p>الطالب: <strong>${escapeHtml(name)}</strong> (${escapeHtml(personalCode)})</p>
-        <p>الدرجة: <strong>${score} / ${total}</strong></p>
+      <div class="q-box" style="margin-top:14px; background:#f5f9ff;">
+        <h3>تم تسجيل حضورك وتقييمك بنجاح</h3>
+        <p>الطالب: <strong>${escapeHtml(profile.name)}</strong> • الشعبة: <strong>${escapeHtml(profile.sectionFull)}</strong> • الرمز: <strong>${escapeHtml(profile.personalCode)}</strong></p>
+        <p>اليوم والتاريخ: <strong>${escapeHtml(dayInfo.dayName)} — ${dateKey}</strong></p>
+        <p>الدرجة: <strong>${score} / ${total}</strong> • التقييم: <span class="ok">${escapeHtml(evaluation)}</span></p>
         <p class="ok">الإجابات الصحيحة: ${correctCount}</p>
         <p class="bad">الإجابات الخاطئة: ${wrongCount}</p>
       </div>
