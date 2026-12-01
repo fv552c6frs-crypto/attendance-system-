@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -43,9 +43,7 @@
       --shadow-card: 0 18px 42px -18px rgba(10, 40, 94, 0.28);
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       font-family: "Cairo", Tahoma, Arial, sans-serif;
@@ -60,10 +58,7 @@
         linear-gradient(180deg, #092558 0%, #154fa8 26%, #6ca6eb 58%, #dcebfa 85%, #eef6ff 100%);
     }
 
-    .container {
-      max-width: 1060px;
-      margin: 0 auto;
-    }
+    .container { max-width: 1060px; margin: 0 auto; }
 
     .school-header {
       background: linear-gradient(135deg, #071d45 0%, #0e387d 52%, #175bc4 100%);
@@ -74,14 +69,6 @@
       box-shadow: var(--shadow-hero);
       position: relative;
       overflow: hidden;
-    }
-
-    .school-header::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(circle at 85% 20%, rgba(251, 191, 36, 0.16), transparent 45%);
-      pointer-events: none;
     }
 
     .school-top-bar {
@@ -102,31 +89,11 @@
       padding-right: 10px;
     }
 
-    .school-center {
-      text-align: center;
-    }
+    .school-center { text-align: center; }
+    .school-name { margin: 0; font-size: 18px; font-weight: 900; color: #ffffff; }
+    .school-motto { margin: 2px 0 0; font-size: 12.5px; font-weight: 700; color: var(--gold-300); }
 
-    .school-name {
-      margin: 0;
-      font-size: 18px;
-      font-weight: 900;
-      color: #ffffff;
-      letter-spacing: -0.2px;
-    }
-
-    .school-motto {
-      margin: 2px 0 0;
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--gold-300);
-    }
-
-    .emblem-wrap {
-      display: flex;
-      justify-content: flex-end;
-      align-items: center;
-      gap: 10px;
-    }
+    .emblem-wrap { display: flex; justify-content: flex-end; align-items: center; gap: 10px; }
 
     .emblem-badge {
       width: 56px;
@@ -167,56 +134,15 @@
       justify-content: space-between;
       gap: 16px;
       flex-wrap: wrap;
-      position: relative;
-      overflow: hidden;
     }
 
-    .hero-banner::after {
-      content: "";
-      position: absolute;
-      left: -40px;
-      bottom: -40px;
-      width: 180px;
-      height: 180px;
-      border-radius: 50%;
-      background: rgba(147, 197, 253, 0.14);
-      pointer-events: none;
-    }
-
-    .hero-content {
-      position: relative;
-      z-index: 1;
-    }
-
-    .hero-title {
-      margin: 0;
-      font-size: 28px;
-      font-weight: 900;
-      color: #ffffff;
-      text-shadow: 0 3px 12px rgba(3, 15, 38, 0.6);
-    }
-
+    .hero-title { margin: 0; font-size: 28px; font-weight: 900; color: #ffffff; }
     .hero-title span.gold {
       background: linear-gradient(180deg, #fef08a 0%, #f59e0b 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
-
-    .hero-subtitle {
-      margin: 4px 0 0;
-      font-size: 13.5px;
-      font-weight: 700;
-      color: var(--sky-100);
-    }
-
-    .hero-meta-box {
-      position: relative;
-      z-index: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 6px;
-    }
+    .hero-subtitle { margin: 4px 0 0; font-size: 13.5px; font-weight: 700; color: var(--sky-100); }
 
     .date-chip {
       background: rgba(6, 24, 56, 0.65);
@@ -231,20 +157,9 @@
       gap: 7px;
     }
 
-    .dot-live {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #4ade80;
-      box-shadow: 0 0 8px #4ade80;
-    }
+    .dot-live { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 8px #4ade80; }
 
-    .tabs {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin: 14px 0 12px;
-    }
+    .tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 14px 0 12px; }
 
     .tab-btn {
       margin: 0;
@@ -261,20 +176,12 @@
       border: 1.5px solid var(--border-soft);
       background: linear-gradient(180deg, #ffffff 0%, #e7f0fc 100%);
       color: var(--royal-900);
-      box-shadow: 0 8px 18px -10px rgba(10, 40, 94, 0.35);
-      transition: transform 0.18s ease, box-shadow 0.2s ease, background 0.2s ease;
-    }
-
-    .tab-btn:hover {
-      transform: translateY(-1px);
-      border-color: var(--royal-600);
     }
 
     .tab-btn.active {
       background: linear-gradient(180deg, #2482ff 0%, #0d4fb8 60%, #09357d 100%);
       color: #ffffff;
       border-color: #93c5fd;
-      box-shadow: 0 12px 24px -8px rgba(13, 79, 184, 0.65);
     }
 
     .panel-card {
@@ -292,7 +199,6 @@
       border-radius: var(--radius-lg);
       padding: 15px;
       margin-top: 14px;
-      box-shadow: 0 8px 18px -14px rgba(10, 40, 94, 0.3);
     }
 
     .sub-stage-header {
@@ -305,12 +211,7 @@
       border-bottom: 1.5px solid #e2ecfa;
     }
 
-    .sub-stage-title {
-      margin: 0;
-      font-size: 16px;
-      font-weight: 900;
-      color: var(--royal-900);
-    }
+    .sub-stage-title { margin: 0; font-size: 16px; font-weight: 900; color: var(--royal-900); }
 
     .section-header-bar {
       background: linear-gradient(135deg, #0b2d6b 0%, #1556b8 65%, #1d70eb 100%);
@@ -319,7 +220,6 @@
       padding: 12px 18px;
       margin-bottom: 14px;
       border: 1.5px solid rgba(191, 219, 254, 0.55);
-      box-shadow: 0 10px 22px -10px rgba(11, 45, 107, 0.55);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -327,12 +227,7 @@
       flex-wrap: wrap;
     }
 
-    .section-header-title {
-      margin: 0;
-      font-size: 18px;
-      font-weight: 800;
-      color: #ffffff;
-    }
+    .section-header-title { margin: 0; font-size: 18px; font-weight: 800; color: #ffffff; }
 
     .field-row {
       background: var(--surface-row);
@@ -345,15 +240,9 @@
       justify-content: space-between;
       gap: 14px;
       flex-wrap: wrap;
-      box-shadow: 0 4px 12px -8px rgba(15, 61, 138, 0.25);
     }
 
-    .field-row-label-group {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex: 1 1 240px;
-    }
+    .field-row-label-group { display: flex; align-items: center; gap: 10px; flex: 1 1 240px; }
 
     .field-icon {
       width: 34px;
@@ -367,30 +256,12 @@
       font-size: 16px;
       font-weight: 800;
       flex-shrink: 0;
-      box-shadow: 0 5px 12px -4px rgba(12, 57, 130, 0.5);
     }
 
-    .field-icon.danger-icon {
-      background: linear-gradient(135deg, #ef4444, #b91c1c);
-    }
+    .field-label-text { font-size: 14px; font-weight: 800; color: var(--ink-dark); }
+    .field-control-group { flex: 1 1 290px; }
 
-    .field-label-text {
-      font-size: 14px;
-      font-weight: 800;
-      color: var(--ink-dark);
-    }
-
-    .field-control-group {
-      flex: 1 1 290px;
-    }
-
-    label {
-      display: block;
-      margin: 8px 0 5px;
-      font-size: 13.5px;
-      font-weight: 800;
-      color: var(--ink-dark);
-    }
+    label { display: block; margin: 8px 0 5px; font-size: 13.5px; font-weight: 800; color: var(--ink-dark); }
 
     input, textarea, select, button {
       font-family: inherit;
@@ -420,10 +291,7 @@
       box-shadow: 0 0 0 3px rgba(27, 111, 224, 0.18);
     }
 
-    textarea {
-      min-height: 150px;
-      resize: vertical;
-    }
+    textarea { min-height: 150px; resize: vertical; }
 
     .info-callout {
       background: linear-gradient(180deg, #e7f1fd 0%, #d8e8fc 100%);
@@ -461,88 +329,45 @@
       cursor: pointer;
       color: #ffffff;
       background: linear-gradient(180deg, #2584ff 0%, #1055bf 65%, #0a3882 100%);
-      box-shadow: 0 10px 20px -8px rgba(10, 56, 130, 0.55);
       border: 1px solid rgba(191, 219, 254, 0.5);
     }
 
-    button:hover {
-      filter: brightness(1.06);
-      transform: translateY(-1px);
-    }
+    button:hover { filter: brightness(1.06); transform: translateY(-1px); }
 
     button.primary-cta {
       padding: 13px 20px;
       font-size: 16px;
       border-radius: var(--radius-lg);
       background: linear-gradient(180deg, #2d8cff 0%, #1157c4 58%, #09357d 100%);
-      box-shadow: 0 14px 26px -10px rgba(9, 53, 125, 0.72);
     }
 
     button.danger-soft {
       background: linear-gradient(180deg, #fee2e2 0%, #fecaca 100%);
       color: #b91c1c;
       border: 1.5px solid #f87171;
-      box-shadow: 0 6px 14px -8px rgba(185, 28, 28, 0.35);
-      font-weight: 800;
-    }
-
-    button.danger-soft:hover {
-      background: linear-gradient(180deg, #fecaca 0%, #fca5a5 100%);
     }
 
     button.secondary-soft {
       background: linear-gradient(180deg, #ffffff 0%, #e4effc 100%);
       color: var(--royal-900);
       border: 1.5px solid var(--border-strong);
-      box-shadow: 0 6px 14px -8px rgba(15, 61, 138, 0.25);
     }
 
     button.success-soft {
       background: linear-gradient(180deg, #dcfce7 0%, #bbf7d0 100%);
       color: #14532d;
       border: 1.5px solid #4ade80;
-      box-shadow: 0 6px 14px -8px rgba(21, 128, 61, 0.35);
-      font-weight: 800;
     }
 
-    button.small-btn {
-      width: auto;
-      padding: 6px 10px;
-      font-size: 12px;
-      border-radius: 8px;
-    }
+    button.small-btn { width: auto; padding: 6px 10px; font-size: 12px; border-radius: 8px; }
 
-    .row-actions {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-top: 8px;
-    }
+    .row-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+    .row-actions button { flex: 1; min-width: 150px; }
 
-    .row-actions button {
-      flex: 1;
-      min-width: 150px;
-    }
+    .export-toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+    .export-toolbar button { flex: 1 1 190px; padding: 10px 14px; border-radius: var(--radius-md); }
 
-    .export-toolbar {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
-    }
-
-    .export-toolbar button {
-      flex: 1 1 190px;
-      padding: 10px 14px;
-      border-radius: var(--radius-md);
-    }
-
-    .section-pills {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-      gap: 8px;
-      margin: 10px 0 14px;
-    }
+    .section-pills { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 8px; margin: 10px 0 14px; }
 
     .section-pill {
       padding: 9px 14px;
@@ -552,43 +377,25 @@
       background: #ffffff;
       color: var(--ink-body);
       border: 1.5px solid var(--border-soft);
-      box-shadow: 0 5px 12px -8px rgba(15, 61, 138, 0.25);
     }
 
     .section-pill.active {
       background: linear-gradient(135deg, #1b6fe0, #0b3982);
       color: #ffffff;
       border-color: #93c5fd;
-      box-shadow: 0 10px 18px -8px rgba(11, 57, 130, 0.55);
     }
 
-    .stats-strip {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 10px;
-      margin-bottom: 14px;
-    }
+    .stats-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
 
     .stat-box {
       background: #ffffff;
       border: 1.5px solid var(--border-soft);
       border-radius: var(--radius-md);
       padding: 11px 14px;
-      box-shadow: 0 6px 14px -10px rgba(15, 61, 138, 0.25);
     }
 
-    .stat-label {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--ink-muted);
-    }
-
-    .stat-val {
-      font-size: 20px;
-      font-weight: 900;
-      color: var(--ink-dark);
-      margin-top: 2px;
-    }
+    .stat-label { font-size: 12px; font-weight: 700; color: var(--ink-muted); }
+    .stat-val { font-size: 20px; font-weight: 900; color: var(--ink-dark); margin-top: 2px; }
 
     .quick-add-box {
       background: #f5f9ff;
@@ -598,84 +405,27 @@
       margin-bottom: 14px;
     }
 
-    .quick-add-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 8px;
-      align-items: end;
-    }
+    .quick-add-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; align-items: end; }
 
     .table-wrap {
       overflow-x: auto;
       border-radius: var(--radius-md);
       border: 1.5px solid var(--border-soft);
       background: #ffffff;
-      box-shadow: 0 8px 20px -12px rgba(10, 40, 94, 0.25);
     }
 
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-      min-width: 840px;
-    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 840px; }
+    th, td { padding: 10px 11px; border-bottom: 1px solid #dce9fa; text-align: right; vertical-align: middle; }
+    th { background: linear-gradient(180deg, #0f3d8a 0%, #092659 100%); color: #ffffff; font-weight: 800; white-space: nowrap; }
+    tr:nth-child(even) td { background: #f7faff; }
+    tr:hover td { background: #eaf2fe; }
 
-    th, td {
-      padding: 10px 11px;
-      border-bottom: 1px solid #dce9fa;
-      text-align: right;
-      vertical-align: middle;
-    }
+    .chip { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; }
+    .chip-ok { background: var(--success-bg); color: var(--success); border: 1px solid #86efac; }
+    .chip-bad { background: var(--danger-bg); color: var(--danger); border: 1px solid #fca5a5; }
+    .chip-eval { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
 
-    th {
-      background: linear-gradient(180deg, #0f3d8a 0%, #092659 100%);
-      color: #ffffff;
-      font-weight: 800;
-      white-space: nowrap;
-    }
-
-    tr:nth-child(even) td {
-      background: #f7faff;
-    }
-
-    tr:hover td {
-      background: #eaf2fe;
-    }
-
-    .chip {
-      display: inline-block;
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 800;
-    }
-
-    .chip-ok {
-      background: var(--success-bg);
-      color: var(--success);
-      border: 1px solid #86efac;
-    }
-
-    .chip-bad {
-      background: var(--danger-bg);
-      color: var(--danger);
-      border: 1px solid #fca5a5;
-    }
-
-    .chip-eval {
-      background: #dbeafe;
-      color: #1e40af;
-      border: 1px solid #93c5fd;
-    }
-
-    .q-box {
-      background: #ffffff;
-      border: 1.5px solid var(--border-soft);
-      border-radius: var(--radius-md);
-      padding: 14px;
-      margin-bottom: 10px;
-      box-shadow: 0 6px 16px -12px rgba(15, 61, 138, 0.25);
-    }
+    .q-box { background: #ffffff; border: 1.5px solid var(--border-soft); border-radius: var(--radius-md); padding: 14px; margin-bottom: 10px; }
 
     .option-label {
       display: flex;
@@ -691,45 +441,14 @@
       cursor: pointer;
     }
 
-    .option-label:hover {
-      background: #e7f1fe;
-      border-color: var(--royal-600);
-    }
+    .option-label input[type="radio"] { width: auto; margin: 0; }
 
-    .option-label input[type="radio"] {
-      width: auto;
-      margin: 0;
-    }
+    .ok { color: var(--success); font-weight: 800; }
+    .bad { color: var(--danger); font-weight: 800; }
+    .warn { color: var(--warning); font-weight: 800; }
+    .hint { font-size: 12px; color: var(--ink-muted); margin-top: 4px; font-weight: 600; }
 
-    .ok {
-      color: var(--success);
-      font-weight: 800;
-    }
-
-    .bad {
-      color: var(--danger);
-      font-weight: 800;
-    }
-
-    .warn {
-      color: var(--warning);
-      font-weight: 800;
-    }
-
-    .hint {
-      font-size: 12px;
-      color: var(--ink-muted);
-      margin-top: 4px;
-      font-weight: 600;
-    }
-
-    .archive-list {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-top: 8px;
-    }
-
+    .archive-list { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
     .archive-btn {
       width: auto;
       padding: 7px 13px;
@@ -738,14 +457,8 @@
       background: #ffffff;
       color: var(--ink-dark);
       border: 1.5px solid var(--border-soft);
-      box-shadow: 0 4px 10px -8px rgba(15, 61, 138, 0.25);
     }
-
-    .archive-btn.active-day {
-      background: linear-gradient(135deg, #1b6fe0, #0a3478);
-      color: #ffffff;
-      border-color: #93c5fd;
-    }
+    .archive-btn.active-day { background: linear-gradient(135deg, #1b6fe0, #0a3478); color: #ffffff; border-color: #93c5fd; }
 
     .teacher-lock-box {
       max-width: 480px;
@@ -754,7 +467,6 @@
       border: 1.5px solid var(--border-strong);
       border-radius: var(--radius-lg);
       padding: 20px;
-      box-shadow: 0 12px 24px -14px rgba(10, 40, 94, 0.35);
       text-align: center;
     }
 
@@ -766,80 +478,17 @@
       background: linear-gradient(135deg, #071d45 0%, #0e387d 60%, #1555b5 100%);
       color: #ffffff;
       border: 1.5px solid rgba(191, 219, 254, 0.45);
-      box-shadow: var(--shadow-hero);
       font-size: 13.5px;
       font-weight: 800;
     }
 
-    .school-footer span.gold {
-      color: var(--gold-300);
-    }
-
-    @media print {
-      body {
-        background: #ffffff !important;
-        padding: 0 !important;
-        color: #000000 !important;
-      }
-      .tabs,
-      .quick-add-box,
-      .export-toolbar,
-      .section-pills,
-      #studentDetailsBox,
-      #teacherPanel > div > section:first-child,
-      #teacherLockGate,
-      .school-footer {
-        display: none !important;
-      }
-      .panel-card,
-      .school-header,
-      .hero-banner,
-      .table-wrap {
-        box-shadow: none !important;
-        border: 1px solid #cbd5e1 !important;
-        background: #ffffff !important;
-      }
-      .school-header,
-      .hero-banner,
-      .section-header-bar {
-        color: #0b224a !important;
-      }
-      .school-name,
-      .hero-title,
-      .section-header-title {
-        color: #0b224a !important;
-        text-shadow: none !important;
-      }
-      th {
-        background: #e2e8f0 !important;
-        color: #000000 !important;
-      }
-      th:last-child,
-      td:last-child {
-        display: none !important;
-      }
-    }
+    .school-footer span.gold { color: var(--gold-300); }
 
     @media (max-width: 720px) {
-      .school-top-bar {
-        grid-template-columns: 1fr;
-        text-align: center;
-      }
-      .ministry-tag {
-        border-right: none;
-        padding-right: 0;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.2);
-        padding-bottom: 6px;
-      }
-      .emblem-wrap {
-        justify-content: center;
-      }
-      .hero-title {
-        font-size: 23px;
-      }
-      .hero-meta-box {
-        align-items: flex-start;
-      }
+      .school-top-bar { grid-template-columns: 1fr; text-align: center; }
+      .ministry-tag { border-right: none; padding-right: 0; border-bottom: 1px solid rgba(255, 255, 255, 0.2); padding-bottom: 6px; }
+      .emblem-wrap { justify-content: center; }
+      .hero-title { font-size: 23px; }
     }
   </style>
 </head>
@@ -856,7 +505,7 @@
         <p class="school-motto">مدرسة متميزة .. لجيل واعد — قسم مادة الحاسوب</p>
       </div>
       <div class="emblem-wrap">
-        <div class="emblem-badge" title="ثانوية المتفوقين الثانية للبنين">
+        <div class="emblem-badge">
           <div class="emblem-inner">
             <span>🎓</span>
             <span>المتفوقين</span>
@@ -867,15 +516,13 @@
   </header>
 
   <section class="hero-banner">
-    <div class="hero-content">
+    <div>
       <h1 class="hero-title">نظام <span class="gold">الامتحان والتحضير</span> اليومي</h1>
-      <p class="hero-subtitle">إدارة الامتحانات والتحضير اليومي لمادة الحاسوب — صفوف الرابع (أ، ب) والخامس (أ، ب) باحترافية</p>
+      <p class="hero-subtitle">إدارة الامتحانات والتحضير اليومي لمادة الحاسوب — صفوف الرابع (أ، ب) والخامس (أ، ب)</p>
     </div>
-    <div class="hero-meta-box">
-      <div class="date-chip">
-        <span class="dot-live"></span>
-        <span id="liveDateDisplay">جاري تحديد اليوم والتاريخ...</span>
-      </div>
+    <div class="date-chip">
+      <span class="dot-live"></span>
+      <span id="liveDateDisplay">جاري تحديد اليوم والتاريخ...</span>
     </div>
   </section>
 
@@ -904,27 +551,6 @@
         <div class="section-header-bar">
           <h2 class="section-header-title">إعداد الجلسة وتوليد الأسئلة من المحاضرة</h2>
           <button type="button" class="small-btn secondary-soft" onclick="lockTeacherPanel()">🔒 قفل اللوحة</button>
-        </div>
-
-        <div class="field-row">
-          <div class="field-row-label-group">
-            <span class="field-icon">🔑</span>
-            <span class="field-label-text">مفتاح Gemini API (يُحفظ تلقائياً في المتصفح)</span>
-          </div>
-          <div class="field-control-group">
-            <input type="password" id="geminiKey" placeholder="AIza..." oninput="saveGeminiKeyAuto()" />
-            <div id="geminiKeyStatus" class="hint"></div>
-          </div>
-        </div>
-
-        <div class="field-row">
-          <div class="field-row-label-group">
-            <span class="field-icon danger-icon">🗑️</span>
-            <span class="field-label-text">إدارة المفتاح المحفوظ في المتصفح</span>
-          </div>
-          <div class="field-control-group">
-            <button type="button" class="danger-soft" onclick="forgetGeminiKey()">🗑️ مسح المفتاح المحفوظ</button>
-          </div>
         </div>
 
         <div class="field-row">
@@ -972,13 +598,8 @@
           </div>
         </div>
 
-        <div class="info-callout">
-          <span class="info-badge-circle">i</span>
-          <span>كل امتحان يومي يُربط تلقائياً بتاريخ اليوم والشعبة لضمان عدم تداخله مع امتحان يوم سابق حتى لو تكرر الرمز، مع توليد الأسئلة حصراً من نص المحاضرة المرفقة.</span>
-        </div>
-
         <label>نص محاضرة الحاسوب (ملف مرفوع + نص إضافي مكتوب)</label>
-        <textarea id="lectureText" placeholder="ارفع ملف المحاضرة أو اكتب/الصق نص مادة الحاسوب هنا، ويمكنك إضافة أي نص أو ملاحظة إضافية..."></textarea>
+        <textarea id="lectureText" placeholder="ارفع ملف المحاضرة أو اكتب/الصق نص مادة الحاسوب هنا..."></textarea>
 
         <div class="row-actions">
           <button type="button" class="primary-cta" id="generateBtn" onclick="createSessionFromLecture()">▶ ابدأ توليد الأسئلة وحفظ الجلسة اليومية</button>
@@ -1019,7 +640,6 @@
           <span id="selectedDayBanner">سجل اليوم الحالي قيد التحميل...</span>
         </div>
 
-        <label>اختر الشعبة لعرض قائمتها الدائمة وسجلها اليومي المستقل (الرابع أ، الرابع ب، الخامس أ، الخامس ب)</label>
         <div class="section-pills" id="sectionPills">
           <button type="button" class="section-pill active" data-section="الرابع - أ" onclick="selectTeacherSection('الرابع - أ')">الصف الرابع — شعبة أ</button>
           <button type="button" class="section-pill" data-section="الرابع - ب" onclick="selectTeacherSection('الرابع - ب')">الصف الرابع — شعبة ب</button>
@@ -1028,14 +648,14 @@
         </div>
 
         <div class="export-toolbar">
-          <button type="button" class="success-soft" onclick="exportSectionExcel()">📊 تصدير سجل الشعبة والنتائج إلى Excel (.csv)</button>
-          <button type="button" class="secondary-soft" onclick="printSectionReport()">🖨️ طباعة سجل الشعبة والنتائج مباشرة</button>
-          <button type="button" class="secondary-soft" onclick="recoverAndSyncAllStudents()">🔄 استرجاع ومزامنة كل الأسماء المسجلة</button>
+          <button type="button" class="success-soft" onclick="exportSectionExcel()">📊 تصدير سجل الشعبة إلى Excel (.csv)</button>
+          <button type="button" class="secondary-soft" onclick="printSectionReport()">🖨️ طباعة سجل الشعبة</button>
+          <button type="button" class="secondary-soft" onclick="recoverAndSyncAllStudents()">🔄 استرجاع ومزامنة الأسماء</button>
           <button type="button" class="danger-soft" onclick="deleteEntireSection()">🗑️ حذف الشعبة بالكامل</button>
         </div>
 
         <div class="quick-add-box">
-          <label style="margin-top:0;">إضافة طالب إلى السجل الدائم للشعبة الحالية (يظهر في كل امتحان يومي من أي جهاز)</label>
+          <label style="margin-top:0;">إضافة طالب إلى السجل الدائم للشعبة الحالية</label>
           <div class="quick-add-grid">
             <input type="text" id="manualStudentName" placeholder="الاسم الثلاثي للطالب" />
             <input type="text" id="manualStudentCode" placeholder="الرمز الخاص (مثال: CS-402)" />
@@ -1069,7 +689,7 @@
         <div id="studentDetailsBox" style="margin-top:14px;"></div>
 
         <div style="margin-top:18px; padding-top:14px; border-top:1.5px solid var(--border-soft);">
-          <h3>الأيام المحفوظة في الأرشيف اليومي لمادة الحاسوب (اضغط على أي يوم لمراجعته وتقييم الطلاب)</h3>
+          <h3>الأيام المحفوظة في الأرشيف اليومي</h3>
           <div id="savedDaysList" class="archive-list"></div>
         </div>
       </section>
@@ -1087,7 +707,7 @@
 
       <div class="sub-stage-card">
         <div class="sub-stage-header">
-          <h3 class="sub-stage-title">أولاً: تسجيل بيانات الطالب الدائمة (مستقل)</h3>
+          <h3 class="sub-stage-title">أولاً: تسجيل بيانات الطالب الدائمة</h3>
           <span class="chip chip-eval">الخطوة 1</span>
         </div>
 
@@ -1121,7 +741,7 @@
         <div class="field-row">
           <div class="field-row-label-group">
             <span class="field-icon">🆔</span>
-            <span class="field-label-text">الرمز الخاص بالطالب (يُحفظ دائماً في شعبتك)</span>
+            <span class="field-label-text">الرمز الخاص بالطالب</span>
           </div>
           <div class="field-control-group">
             <input type="text" id="studentPersonalCode" placeholder="مثال: CS-401" />
@@ -1137,7 +757,7 @@
 
       <div class="sub-stage-card">
         <div class="sub-stage-header">
-          <h3 class="sub-stage-title">ثانياً: تسجيل الحضور اليومي (مستقل عن الاختبار)</h3>
+          <h3 class="sub-stage-title">ثانياً: تسجيل الحضور اليومي</h3>
           <span class="chip chip-ok">الخطوة 2</span>
         </div>
 
@@ -1159,7 +779,7 @@
 
       <div class="sub-stage-card">
         <div class="sub-stage-header">
-          <h3 class="sub-stage-title">ثالثاً: بدء الاختبار اليومي وإرسال الإجابات (مستقل)</h3>
+          <h3 class="sub-stage-title">ثالثاً: بدء الاختبار اليومي وإرسال الإجابات</h3>
           <span class="chip chip-eval">الخطوة 3</span>
         </div>
 
@@ -1184,6 +804,10 @@
     getFirestore, collection, addDoc, getDocs, doc, setDoc, getDoc, deleteDoc, query, where, onSnapshot
   } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
+  // ضع مفتاح Gemini AI هنا ليُستخدم تلقائياً في الخلفية دون إظهاره في الواجهة:
+  const DEFAULT_GEMINI_KEY = "";
+  const GEMINI_MODEL_ID = "gemini-4-hydrogen";
+
   const firebaseConfig = {
     apiKey: "AIzaSyBva-PVCIShNhrMNR_vYEjKqRaJgO9dnXc",
     authDomain: "attendancesystem-b8e6b.firebaseapp.com",
@@ -1196,7 +820,6 @@
 
   const TEACHER_ACCESS_CODE = "A";
   const TEACHER_UNLOCK_KEY = "cs_mutafaqeen_teacher_unlocked_v1";
-  const GEMINI_STORAGE_KEY = "cs_mutafaqeen_gemini_key_v1";
   const STUDENT_STORAGE_KEY = "cs_mutafaqeen_student_profile_v1";
   const SECTIONS_LIST = ["الرابع - أ", "الرابع - ب", "الخامس - أ", "الخامس - ب"];
 
@@ -1223,6 +846,10 @@
   };
   let currentDisplayedRows = [];
 
+  function sanitizeApiKey(raw) {
+    return String(raw ?? "").replace(/\s+/g, "").trim();
+  }
+
   function applyTeacherLockUI() {
     document.getElementById("teacherLockGate").style.display = isTeacherUnlocked ? "none" : "block";
     document.getElementById("teacherUnlockedContent").style.display = isTeacherUnlocked ? "block" : "none";
@@ -1231,8 +858,7 @@
   window.unlockTeacherPanel = function () {
     const input = document.getElementById("teacherAccessCodeInput");
     const errEl = document.getElementById("teacherLockError");
-    const entered = (input.value || "").trim();
-    if (entered === TEACHER_ACCESS_CODE) {
+    if ((input.value || "").trim() === TEACHER_ACCESS_CODE) {
       isTeacherUnlocked = true;
       sessionStorage.setItem(TEACHER_UNLOCK_KEY, "1");
       errEl.textContent = "";
@@ -1310,25 +936,12 @@
   function extractStudentCandidate(rawObj, fallbackSection = "") {
     if (!rawObj || typeof rawObj !== "object") return null;
     const name = (
-      rawObj.name ||
-      rawObj.studentName ||
-      rawObj.fullName ||
-      rawObj.student_name ||
-      rawObj.الاسم ||
-      rawObj.اسم_الطالب ||
-      ""
+      rawObj.name || rawObj.studentName || rawObj.fullName || rawObj.student_name || rawObj.الاسم || rawObj.اسم_الطالب || ""
     ).toString().trim();
-
     if (!name) return null;
 
     const personalCode = (
-      rawObj.personalCode ||
-      rawObj.studentCode ||
-      rawObj.code ||
-      rawObj.student_code ||
-      rawObj.الرمز ||
-      rawObj.الرمز_الخاص ||
-      ""
+      rawObj.personalCode || rawObj.studentCode || rawObj.code || rawObj.student_code || rawObj.الرمز || rawObj.الرمز_الخاص || ""
     ).toString().trim();
 
     const sectionFull = normalizeSectionName(
@@ -1385,9 +998,7 @@
       const addCandidate = (c) => {
         if (!c || !c.name) return;
         const key = `${c.sectionFull}__${(c.personalCode || c.name).trim()}`;
-        if (!candidates.has(key)) {
-          candidates.set(key, c);
-        }
+        if (!candidates.has(key)) candidates.set(key, c);
       };
 
       collectLocalSavedStudents().forEach(addCandidate);
@@ -1402,18 +1013,6 @@
       attSnap.forEach((d) => {
         const c = extractStudentCandidate(d.data());
         if (c) addCandidate(c);
-      });
-
-      const sessionsSnap = await getDocs(collection(db, "sessions"));
-      sessionsSnap.forEach((sDoc) => {
-        const sData = sDoc.data() || {};
-        const sec = normalizeSectionName(sData.sectionFull, sData.grade, sData.branch);
-        if (Array.isArray(sData.students)) {
-          sData.students.forEach((st) => {
-            const c = extractStudentCandidate(st, sec);
-            if (c) addCandidate(c);
-          });
-        }
       });
 
       let syncedCount = 0;
@@ -1492,12 +1091,6 @@
     applyTeacherLockUI();
     initDateControls();
 
-    const savedKey = localStorage.getItem(GEMINI_STORAGE_KEY);
-    if (savedKey) {
-      document.getElementById("geminiKey").value = savedKey;
-      document.getElementById("geminiKeyStatus").innerHTML = `<span class="ok">✓ مفتاح Gemini محفوظ تلقائياً في هذا المتصفح.</span>`;
-    }
-
     const savedStudentRaw = localStorage.getItem(STUDENT_STORAGE_KEY);
     if (savedStudentRaw) {
       try {
@@ -1522,24 +1115,6 @@
     window.watchAttendance();
   }
 
-  window.saveGeminiKeyAuto = function () {
-    const val = document.getElementById("geminiKey").value.trim();
-    const statusEl = document.getElementById("geminiKeyStatus");
-    if (val) {
-      localStorage.setItem(GEMINI_STORAGE_KEY, val);
-      statusEl.innerHTML = `<span class="ok">✓ تم حفظ مفتاح Gemini تلقائياً في المتصفح.</span>`;
-    } else {
-      localStorage.removeItem(GEMINI_STORAGE_KEY);
-      statusEl.innerHTML = "";
-    }
-  };
-
-  window.forgetGeminiKey = function () {
-    localStorage.removeItem(GEMINI_STORAGE_KEY);
-    document.getElementById("geminiKey").value = "";
-    document.getElementById("geminiKeyStatus").innerHTML = `<span class="hint">تم مسح المفتاح المحفوظ من المتصفح.</span>`;
-  };
-
   window.clearSavedStudentProfile = function () {
     localStorage.removeItem(STUDENT_STORAGE_KEY);
     currentStudentProfile = { name: "", grade: "الرابع", branch: "أ", sectionFull: "الرابع - أ", personalCode: "" };
@@ -1548,7 +1123,7 @@
     document.getElementById("savedStudentBanner").innerHTML = `
       <div class="info-callout" style="margin-top:0;">
         <span class="info-badge-circle">i</span>
-        <span>يمكنك الآن إدخال اسم طالب جديد وصفه وشعبته ورمزه الخاص ليتم حفظهم تلقائياً في الشعبة.</span>
+        <span>يمكنك الآن إدخال اسم طالب جديد وصفه وشعبته ورمزه الخاص.</span>
       </div>
     `;
   };
@@ -1573,32 +1148,29 @@
     return input
       .split(/\n+/)
       .map((line) => {
-        return line
+        const cleanedLine = line
           .trim()
           .split(/\s+/)
           .map((token) => {
             if (/^[A-Za-z0-9\-_.:/@#%&*()+=\[\]{}|\\<>?,;'"!]+$/.test(token)) {
               return token;
             }
-            const cleanToken = token.replace(/[\u064B-\u065F\u0670]/g, "");
-            const arabicOnly = cleanToken.replace(/[^\u0600-\u06FF]/g, "");
-            if (arabicOnly.length >= 3) {
+            const noMarks = token.replace(/[\u064B-\u065F\u0670]/g, "");
+            const arabicOnly = noMarks.replace(/[^\u0600-\u06FF]/g, "");
+            if (arabicOnly.length >= 2) {
               const reversed = [...arabicOnly].reverse().join("");
-              const commonPrefixes = ["ال", "بال", "كال", "وال", "فال", "لل"];
-              const commonSuffixes = ["ية", "ة", "ات", "ون", "ين", "ان", "ها", "هم", "كم"];
-              const startsLikeReversed = commonSuffixes.some((s) =>
-                arabicOnly.startsWith([...s].reverse().join(""))
-              );
-              const endsLikeReversed = commonPrefixes.some((p) =>
-                arabicOnly.endsWith([...p].reverse().join(""))
-              );
-              if (startsLikeReversed || endsLikeReversed) {
-                return reversed;
-              }
+              const commonPrefixes = ["ال", "بال", "كال", "وال", "فال", "لل", "ب", "و", "ف", "ل"];
+              const commonSuffixes = ["ية", "ة", "ات", "ون", "ين", "ان", "ها", "هم", "كم", "نا", "ي", "ه"];
+              const looksReversed =
+                commonSuffixes.some((s) => arabicOnly.startsWith([...s].reverse().join(""))) ||
+                commonPrefixes.some((p) => arabicOnly.endsWith([...p].reverse().join("")));
+              if (looksReversed) return reversed;
             }
-            return cleanToken;
+            return noMarks;
           })
-          .join(" ")
+          .join(" ");
+
+        return cleanedLine
           .replace(/(?:^|\s)([\u0600-\u06FF])(?=\s+[\u0600-\u06FF](?:\s|$))/g, "$1")
           .replace(/([\u0600-\u06FF])\s+([\u0600-\u06FF])(?=\s+[\u0600-\u06FF])/g, "$1$2")
           .replace(/([\u0600-\u06FF])\s+([\u0600-\u06FF])(?=\s|$)/g, "$1$2");
@@ -1639,20 +1211,20 @@
       } else if (ext === "docx") {
         const buffer = await file.arrayBuffer();
         const result = await window.mammoth.extractRawText({ arrayBuffer: buffer });
-        extractedText = (result.value || "").replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim();
+        extractedText = fixArabicPdfText(result.value || "");
       } else {
-        extractedText = (await file.text()).replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim();
+        extractedText = fixArabicPdfText(await file.text());
       }
 
       if (!extractedText) {
-        statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">لم يتم العثور على نص مقروء داخل الملف (قد يكون ملف PDF مصوراً بدون نص).</span></div>`;
+        statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">لم يتم العثور على نص مقروء داخل الملف.</span></div>`;
         return;
       }
 
       const existing = textareaEl.value.trim();
       textareaEl.value = existing ? `${existing}\n\n${extractedText}` : extractedText;
 
-      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم استخراج ومعالجة نص الملف (${extractedText.length} حرف) وإضافته إلى المحاضرة بنجاح.</span></div>`;
+      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم استخراج ومعالجة نص الملف (${extractedText.length} حرف) وإضافته إلى المحاضرة.</span></div>`;
     } catch (err) {
       statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">تعذر قراءة الملف: ${escapeHtml(err.message)}</span></div>`;
     }
@@ -1662,12 +1234,11 @@
     const prompt = `
 أنت مولّد أسئلة اختبار صارم لمادة الحاسوب للصف (${sectionFull}) ومقيّد تماماً بنص المحاضرة أدناه.
 
-القواعد الإلزامية (يُمنع مخالفتها بأي شكل):
-1. استخرج الأسئلة والخيارات والإجابات الصحيحة حصراً ومن داخل "نص المحاضرة" فقط.
-2. يُمنع منعاً باتاً إضافة أي معلومة من خارج النص أو الاعتماد على معلومات عامة أو استنتاجات خارجية.
-3. اجعل صياغة كل سؤال وخياراته واضحة ومفهومة ومباشرة للطالب، مع الحفاظ على الكلمات والمصطلحات والعبارات الواردة في النص كما هي قدر الإمكان دون تغيير معناها.
-4. لكل سؤال، يجب أن تكون الإجابة الصحيحة مدعومة مباشرة بـ "اقتباس حرفي" من نص المحاضرة في حقل sourceQuote.
-5. إذا كان عدد الأسئلة الممكن استخراجها بدقة من النص أقل من المطلوب (${count}) دون الخروج عن النص، أنشئ فقط الأسئلة الموثوقة من النص ولا تختلق أسئلة خارجية.
+القواعد الإلزامية:
+1. استخرج (${count}) أسئلة مع خياراتها وإجاباتها الصحيحة حصراً ومن داخل "نص المحاضرة" فقط.
+2. يُمنع إضافة أي معلومة من خارج النص.
+3. اجعل صياغة كل سؤال وخياراته واضحة ومباشرة للطالب.
+4. أرفق اقتباساً من النص في sourceQuote لكل سؤال.
 
 نص المحاضرة:
 """
@@ -1676,7 +1247,7 @@ ${lectureText}
 `;
 
     const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(GEMINI_MODEL_ID)}:generateContent?key=${encodeURIComponent(apiKey)}`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -1716,40 +1287,35 @@ ${lectureText}
 
     const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '{"questions":[]}';
     const parsed = JSON.parse(rawText);
-
-    const normalizedLecture = lectureText.replace(/\s+/g, " ").trim();
-    return (parsed.questions || []).filter((q) => {
-      const quoteClean = (q.sourceQuote || "").replace(/\s+/g, " ").trim();
-      const ansClean = (q.correctAnswer || "").replace(/\s+/g, " ").trim();
-      return (
-        Array.isArray(q.options) &&
-        q.options.length >= 2 &&
-        quoteClean.length > 0 &&
-        (normalizedLecture.includes(quoteClean) || normalizedLecture.includes(ansClean))
-      );
-    });
+    return (parsed.questions || [])
+      .filter((q) => Array.isArray(q.options) && q.options.length >= 2 && q.question && q.correctAnswer)
+      .slice(0, count);
   }
 
   window.createSessionFromLecture = async function () {
     const statusEl = document.getElementById("teacherStatus");
-    const apiKey = document.getElementById("geminiKey").value.trim();
+    const apiKey = sanitizeApiKey(DEFAULT_GEMINI_KEY);
     const sectionFull = document.getElementById("sessionSection").value;
     const pin = document.getElementById("sessionPin").value.trim();
     const count = Number(document.getElementById("qCount").value) || 5;
     const lectureText = document.getElementById("lectureText").value.trim();
 
-    if (!apiKey || !pin || !lectureText) {
-      statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">يرجى إدخال مفتاح Gemini ورمز الجلسة ونص المحاضرة (أو رفع ملف المحاضرة).</span></div>`;
+    if (!apiKey) {
+      statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">يرجى وضع مفتاح Gemini AI داخل DEFAULT_GEMINI_KEY في الكود.</span></div>`;
       return;
     }
 
-    localStorage.setItem(GEMINI_STORAGE_KEY, apiKey);
-    statusEl.innerHTML = `<div class="info-callout"><span class="info-badge-circle">⏳</span><span>جاري توليد الأسئلة اليومية الواضحة حصراً من محاضرة مادة الحاسوب...</span></div>`;
+    if (!pin || !lectureText) {
+      statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">يرجى إدخال رمز الجلسة ونص المحاضرة.</span></div>`;
+      return;
+    }
+
+    statusEl.innerHTML = `<div class="info-callout"><span class="info-badge-circle">⏳</span><span>جاري توليد الأسئلة اليومية من محاضرة مادة الحاسوب...</span></div>`;
 
     try {
       const questions = await generateStrictLectureQuestions(apiKey, lectureText, count, sectionFull);
       if (!questions.length) {
-        statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">لم يتم العثور على أسئلة مطابقة حرفياً لنص المحاضرة.</span></div>`;
+        statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">لم يتم توليد أسئلة من النص المدخل.</span></div>`;
         return;
       }
 
@@ -1774,7 +1340,7 @@ ${lectureText}
       updateSelectedDayBanner();
       window.watchAttendance();
 
-      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم حفظ الامتحان اليومي (${pin}) لشعبة (${escapeHtml(sectionFull)}) بتاريخ (${dateKey}) وعدد الأسئلة المعتمدة: ${questions.length}</span></div>`;
+      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم حفظ الامتحان اليومي (${pin}) لشعبة (${escapeHtml(sectionFull)}) بتاريخ (${dateKey}) وعدد الأسئلة: ${questions.length}</span></div>`;
     } catch (err) {
       statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">خطأ: ${escapeHtml(err.message)}</span></div>`;
     }
@@ -1845,7 +1411,7 @@ ${lectureText}
       }
 
       document.getElementById("studentDetailsBox").innerHTML = "";
-      statusEl.innerHTML = `<span class="ok">✓ تم حذف الطالب (${escapeHtml(rec.studentName)}) بشكل فردي نهائي من الشعبة وسجلاتها.</span>`;
+      statusEl.innerHTML = `<span class="ok">✓ تم حذف الطالب (${escapeHtml(rec.studentName)}) بشكل فردي نهائي.</span>`;
     } catch (err) {
       statusEl.innerHTML = `<span class="bad">تعذر الحذف الفردي: ${escapeHtml(err.message)}</span>`;
     }
@@ -1889,24 +1455,11 @@ ${lectureText}
   window.exportSectionExcel = function () {
     const statusEl = document.getElementById("manualAddStatus");
     if (!currentDisplayedRows.length) {
-      statusEl.innerHTML = `<span class="bad">لا توجد بيانات لتصديرها في شعبة (${escapeHtml(activeTeacherSection)}) بتاريخ ${escapeHtml(selectedDateKey)}.</span>`;
+      statusEl.innerHTML = `<span class="bad">لا توجد بيانات لتصديرها.</span>`;
       return;
     }
 
-    const headers = [
-      "التسلسل",
-      "الرمز الخاص",
-      "اسم الطالب",
-      "الصف",
-      "الشعبة",
-      "التاريخ",
-      "الحضور",
-      "الدرجة",
-      "الإجابات الصحيحة",
-      "الإجابات الخاطئة",
-      "التقييم"
-    ];
-
+    const headers = ["التسلسل", "الرمز الخاص", "اسم الطالب", "الصف", "الشعبة", "التاريخ", "الحضور", "الدرجة", "الصحيحة", "الخاطئة", "التقييم"];
     const rows = currentDisplayedRows.map((r, idx) => [
       idx + 1,
       r.studentCode || "-",
@@ -1921,56 +1474,31 @@ ${lectureText}
       r.evaluation || "لم يحضر"
     ]);
 
-    const csvLines = [headers, ...rows]
-      .map((row) =>
-        row
-          .map((cell) => `"${String(cell ?? "").replace(/"/g, '""')}"`)
-          .join(",")
-      )
-      .join("\r\n");
-
-    const bom = "\uFEFF";
-    const blob = new Blob([bom + csvLines], { type: "text/csv;charset=utf-8;" });
+    const csvLines = [headers, ...rows].map((row) => row.map((cell) => `"${String(cell ?? "").replace(/"/g, '""')}"`).join(",")).join("\r\n");
+    const blob = new Blob(["\uFEFF" + csvLines], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
-    const safeSection = activeTeacherSection.replace(/\s+/g, "_");
     link.href = url;
-    link.download = `سجل_${safeSection}_${selectedDateKey}.csv`;
+    link.download = `سجل_${activeTeacherSection.replace(/\s+/g, "_")}_${selectedDateKey}.csv`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
-
-    statusEl.innerHTML = `<span class="ok">✓ تم تصدير سجل شعبة (${escapeHtml(activeTeacherSection)}) ليوم ${escapeHtml(selectedDateKey)} إلى ملف Excel (.csv).</span>`;
+    statusEl.innerHTML = `<span class="ok">✓ تم تصدير ملف Excel (.csv).</span>`;
   };
 
-  window.printSectionReport = function () {
-    window.print();
-  };
+  window.printSectionReport = function () { window.print(); };
 
   function watchRegisteredStudents() {
     if (unsubscribeStudents) unsubscribeStudents();
     unsubscribeStudents = onSnapshot(collection(db, "students"), (snapshot) => {
-      const grouped = {
-        "الرابع - أ": [],
-        "الرابع - ب": [],
-        "الخامس - أ": [],
-        "الخامس - ب": []
-      };
+      const grouped = { "الرابع - أ": [], "الرابع - ب": [], "الخامس - أ": [], "الخامس - ب": [] };
       snapshot.forEach((docSnap) => {
-        const d = docSnap.data();
-        const candidate = extractStudentCandidate(d);
+        const candidate = extractStudentCandidate(docSnap.data());
         if (!candidate) return;
-        grouped[candidate.sectionFull].push({
-          id: docSnap.id,
-          ...candidate
-        });
+        grouped[candidate.sectionFull].push({ id: docSnap.id, ...candidate });
       });
-
-      SECTIONS_LIST.forEach((sec) => {
-        grouped[sec].sort((a, b) => (a.createdAt || "").localeCompare(b.createdAt || ""));
-      });
-
+      SECTIONS_LIST.forEach((sec) => grouped[sec].sort((a, b) => (a.createdAt || "").localeCompare(b.createdAt || "")));
       registeredStudentsBySection = grouped;
       renderSectionTableAndStats();
     });
@@ -1979,15 +1507,11 @@ ${lectureText}
   function rebuildDateFilteredAttendance() {
     const daysSet = new Set([getTodayDateKey(), selectedDateKey]);
     const filtered = [];
-
     allAttendanceEver.forEach((data) => {
       const recDate = data.dateKey || (data.submittedAt ? data.submittedAt.slice(0, 10) : (data.attendedAt ? data.attendedAt.slice(0, 10) : getTodayDateKey()));
       if (recDate) daysSet.add(recDate);
-      if (recDate === selectedDateKey) {
-        filtered.push({ ...data, dateKey: recDate });
-      }
+      if (recDate === selectedDateKey) filtered.push({ ...data, dateKey: recDate });
     });
-
     allAttendanceForDate = filtered;
     renderSavedDaysButtons(Array.from(daysSet).sort().reverse());
   }
@@ -1995,16 +1519,10 @@ ${lectureText}
   window.watchAttendance = function () {
     const pin = document.getElementById("watchPin").value.trim();
     if (unsubscribeAttendance) unsubscribeAttendance();
-
-    const q = pin
-      ? query(collection(db, "attendance"), where("pin", "==", pin))
-      : collection(db, "attendance");
-
+    const q = pin ? query(collection(db, "attendance"), where("pin", "==", pin)) : collection(db, "attendance");
     unsubscribeAttendance = onSnapshot(q, (snapshot) => {
       const allRecords = [];
-      snapshot.forEach((docSnap) => {
-        allRecords.push({ id: docSnap.id, ...docSnap.data() });
-      });
+      snapshot.forEach((docSnap) => allRecords.push({ id: docSnap.id, ...docSnap.data() }));
       allAttendanceEver = allRecords;
       rebuildDateFilteredAttendance();
       renderSectionTableAndStats();
@@ -2015,12 +1533,7 @@ ${lectureText}
     const container = document.getElementById("savedDaysList");
     container.innerHTML = daysList.map((dKey) => {
       const info = formatArabicDayAndDate(dKey);
-      const isSelected = dKey === selectedDateKey;
-      return `
-        <button type="button" class="archive-btn ${isSelected ? "active-day" : ""}" onclick="selectArchiveDate('${dKey}')">
-          📅 ${escapeHtml(info.dayName)} • ${dKey}
-        </button>
-      `;
+      return `<button type="button" class="archive-btn ${dKey === selectedDateKey ? "active-day" : ""}" onclick="selectArchiveDate('${dKey}')">📅 ${escapeHtml(info.dayName)} • ${dKey}</button>`;
     }).join("");
   }
 
@@ -2051,7 +1564,6 @@ ${lectureText}
     });
 
     const mergedMap = new Map();
-
     roster.forEach((st) => {
       const match = (st.personalCode && attByCode.get(st.personalCode.trim())) || attByName.get(st.name.trim()) || null;
       const mapKey = (st.personalCode || st.name).trim();
@@ -2102,42 +1614,19 @@ ${lectureText}
     const presentCount = currentDisplayedRows.filter((r) => r.present).length;
     const absentCount = totalStudents - presentCount;
     const scoredRows = currentDisplayedRows.filter((r) => r.present && typeof r.score === "number" && r.total > 0);
-    const avgPercent = scoredRows.length
-      ? Math.round(scoredRows.reduce((acc, r) => acc + (r.score / r.total) * 100, 0) / scoredRows.length)
-      : 0;
+    const avgPercent = scoredRows.length ? Math.round(scoredRows.reduce((acc, r) => acc + (r.score / r.total) * 100, 0) / scoredRows.length) : 0;
 
     document.getElementById("sectionStatsStrip").innerHTML = `
-      <div class="stat-box">
-        <div class="stat-label">الشعبة المعروضة</div>
-        <div class="stat-val" style="font-size:16px; color:#0f3d8a;">${escapeHtml(activeTeacherSection)}</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-label">طلاب الشعبة الدائمون</div>
-        <div class="stat-val">${totalStudents}</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-label">الحاضرون في اليوم</div>
-        <div class="stat-val ok">${presentCount}</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-label">الغائبون في اليوم</div>
-        <div class="stat-val bad">${absentCount}</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-label">نسبة التقييم</div>
-        <div class="stat-val warn">${avgPercent}%</div>
-      </div>
+      <div class="stat-box"><div class="stat-label">الشعبة المعروضة</div><div class="stat-val" style="font-size:16px; color:#0f3d8a;">${escapeHtml(activeTeacherSection)}</div></div>
+      <div class="stat-box"><div class="stat-label">طلاب الشعبة الدائمون</div><div class="stat-val">${totalStudents}</div></div>
+      <div class="stat-box"><div class="stat-label">الحاضرون في اليوم</div><div class="stat-val ok">${presentCount}</div></div>
+      <div class="stat-box"><div class="stat-label">الغائبون في اليوم</div><div class="stat-val bad">${absentCount}</div></div>
+      <div class="stat-box"><div class="stat-label">نسبة التقييم</div><div class="stat-val warn">${avgPercent}%</div></div>
     `;
 
     const tbody = document.getElementById("attendanceBody");
     if (!currentDisplayedRows.length) {
-      tbody.innerHTML = `
-        <tr>
-          <td colspan="10" style="text-align:center; color:#56739e; padding:18px; font-weight:700;">
-            لا يوجد طلاب محفوظون حالياً في شعبة (${escapeHtml(activeTeacherSection)}). يمكنك إضافة طالب جديد أو استرجاع الأسماء المسجلة.
-          </td>
-        </tr>
-      `;
+      tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; color:#56739e; padding:18px; font-weight:700;">لا يوجد طلاب محفوظون حالياً في شعبة (${escapeHtml(activeTeacherSection)}).</td></tr>`;
       return;
     }
 
@@ -2145,9 +1634,7 @@ ${lectureText}
       const hasScore = r.present && typeof r.score === "number" && typeof r.total === "number" && r.total > 0;
       const scoreText = hasScore ? `${r.score} / ${r.total}` : (r.present ? "حاضر فقط" : "—");
       const صحخطأText = hasScore ? `<span class="ok">${r.correctCount}</span> / <span class="bad">${r.wrongCount}</span>` : "—";
-      const statusBadge = r.present
-        ? `<span class="chip chip-ok">حاضر</span>`
-        : `<span class="chip chip-bad">غائب</span>`;
+      const statusBadge = r.present ? `<span class="chip chip-ok">حاضر</span>` : `<span class="chip chip-bad">غائب</span>`;
 
       return `
         <tr>
@@ -2161,9 +1648,7 @@ ${lectureText}
           <td>${صحخطأText}</td>
           <td><span class="chip chip-eval">${escapeHtml(r.evaluation)}</span></td>
           <td style="display:flex; gap:6px; flex-wrap:wrap;">
-            ${hasScore
-              ? `<button type="button" class="small-btn" onclick="showStudentDetails(${idx})">عرض الإجابات</button>`
-              : `<span class="hint" style="align-self:center;">${r.present ? "لم يؤدِّ الاختبار" : "بانتظار الحضور"}</span>`}
+            ${hasScore ? `<button type="button" class="small-btn" onclick="showStudentDetails(${idx})">عرض الإجابات</button>` : `<span class="hint" style="align-self:center;">${r.present ? "لم يؤدِّ الاختبار" : "بانتظار الحضور"}</span>`}
             <button type="button" class="small-btn danger-soft" onclick="deleteStudentIndividual(${idx})">حذف فردي</button>
           </td>
         </tr>
@@ -2174,18 +1659,17 @@ ${lectureText}
   window.showStudentDetails = function (index) {
     const rec = currentDisplayedRows[index];
     if (!rec) return;
-    const box = document.getElementById("studentDetailsBox");
-    box.innerHTML = `
+    document.getElementById("studentDetailsBox").innerHTML = `
       <div class="q-box" style="background:#f5f9ff;">
         <h3>تفاصيل تقييم الطالب: ${escapeHtml(rec.studentName)} (${escapeHtml(rec.sectionFull)} • الرمز: ${escapeHtml(rec.studentCode)})</h3>
         <p class="hint">التاريخ: ${escapeHtml(selectedDateKey)} • الدرجة: <strong>${rec.score} / ${rec.total}</strong> • التقييم: <strong class="ok">${escapeHtml(rec.evaluation)}</strong></p>
-        ${(rec.details || []).length ? (rec.details || []).map((d, i) => `
+        ${(rec.details || []).map((d, i) => `
           <div class="q-box" style="margin-top:8px;">
             <div><strong>س${i + 1}:</strong> ${escapeHtml(d.question)}</div>
             <div>إجابة الطالب: <span class="${d.isCorrect ? "ok" : "bad"}">${escapeHtml(d.studentAnswer || "لم يجب")}</span></div>
             <div>الإجابة الصحيحة: <span class="ok">${escapeHtml(d.correctAnswer)}</span></div>
           </div>
-        `).join("") : `<p class="hint">لا توجد تفاصيل أسئلة مسجلة لهذا السجل.</p>`}
+        `).join("")}
       </div>
     `;
   };
@@ -2200,49 +1684,23 @@ ${lectureText}
       const existingData = snap.data();
       const registeredName = (existingData.name || "").trim();
       if (registeredName && registeredName !== name.trim()) {
-        return {
-          ok: false,
-          message: `هذا الرمز الخاص (${personalCode}) مسجل مسبقاً في هذه الشعبة باسم طالب آخر. يرجى التحقق من رمزك الخاص.`
-        };
+        return { ok: false, message: `هذا الرمز الخاص (${personalCode}) مسجل مسبقاً في هذه الشعبة باسم طالب آخر.` };
       }
-      await setDoc(studentRef, {
-        name: name.trim(),
-        grade,
-        branch,
-        sectionFull,
-        personalCode: personalCode.trim(),
-        lastSeenAt: new Date().toISOString()
-      }, { merge: true });
+      await setDoc(studentRef, { name: name.trim(), grade, branch, sectionFull, personalCode: personalCode.trim(), lastSeenAt: new Date().toISOString() }, { merge: true });
     } else {
-      await setDoc(studentRef, {
-        name: name.trim(),
-        grade,
-        branch,
-        sectionFull,
-        personalCode: personalCode.trim(),
-        createdAt: new Date().toISOString(),
-        lastSeenAt: new Date().toISOString()
-      });
+      await setDoc(studentRef, { name: name.trim(), grade, branch, sectionFull, personalCode: personalCode.trim(), createdAt: new Date().toISOString(), lastSeenAt: new Date().toISOString() });
     }
 
-    const profileObj = {
-      name: name.trim(),
-      grade,
-      branch,
-      sectionFull,
-      personalCode: personalCode.trim()
-    };
-
+    const profileObj = { name: name.trim(), grade, branch, sectionFull, personalCode: personalCode.trim() };
     currentStudentProfile = profileObj;
     localStorage.setItem(STUDENT_STORAGE_KEY, JSON.stringify(profileObj));
 
     document.getElementById("savedStudentBanner").innerHTML = `
       <div class="info-callout" style="margin-top:0; background:var(--success-bg); border-color:#86efac;">
         <span class="ok">✓</span>
-        <span class="ok">تم حفظ بياناتك بشكل دائم في شعبة (${escapeHtml(sectionFull)}): ${escapeHtml(name.trim())} (${escapeHtml(personalCode.trim())}).</span>
+        <span class="ok">تم حفظ بياناتك في شعبة (${escapeHtml(sectionFull)}): ${escapeHtml(name.trim())} (${escapeHtml(personalCode.trim())}).</span>
       </div>
     `;
-
     return { ok: true, profile: profileObj };
   }
 
@@ -2258,22 +1716,17 @@ ${lectureText}
   window.saveStudentRegistrationOnly = async function () {
     const statusEl = document.getElementById("registrationStatusArea");
     const { name, grade, branch, sectionFull, personalCode } = readStudentFormData();
-
     if (!name || !personalCode) {
-      statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">يرجى إدخال الاسم الثلاثي والرمز الخاص بالطالب لإتمام التسجيل.</span></div>`;
+      statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">يرجى إدخال الاسم الثلاثي والرمز الخاص بالطالب.</span></div>`;
       return;
     }
-
-    statusEl.innerHTML = `<div class="info-callout"><span class="info-badge-circle">⏳</span><span>جاري حفظ التسجيل الدائم في شعبة (${escapeHtml(sectionFull)})...</span></div>`;
-
     try {
       const authCheck = await registerOrVerifyStudentProfile(name, grade, branch, personalCode);
       if (!authCheck.ok) {
         statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">${escapeHtml(authCheck.message)}</span></div>`;
         return;
       }
-
-      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم تسجيل الطالب (${escapeHtml(name)}) في شعبة (${escapeHtml(sectionFull)}) بشكل دائم. يمكنك الآن تسجيل الحضور أو بدء الاختبار كلٌ على حدة.</span></div>`;
+      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم تسجيل الطالب (${escapeHtml(name)}) في شعبة (${escapeHtml(sectionFull)}).</span></div>`;
     } catch (err) {
       statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">تعذر التسجيل: ${escapeHtml(err.message)}</span></div>`;
     }
@@ -2282,63 +1735,34 @@ ${lectureText}
   window.recordStudentAttendanceOnly = async function () {
     const statusEl = document.getElementById("attendanceOnlyStatusArea");
     const { name, grade, branch, sectionFull, personalCode, pin } = readStudentFormData();
-
     if (!name || !personalCode) {
       statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">يرجى إدخال الاسم الثلاثي والرمز الخاص بالطالب أولاً.</span></div>`;
       return;
     }
-
-    statusEl.innerHTML = `<div class="info-callout"><span class="info-badge-circle">⏳</span><span>جاري تسجيل حضورك اليومي...</span></div>`;
-
     try {
       const authCheck = await registerOrVerifyStudentProfile(name, grade, branch, personalCode);
       if (!authCheck.ok) {
         statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">${escapeHtml(authCheck.message)}</span></div>`;
         return;
       }
-
       const dateKey = getTodayDateKey();
       const dayInfo = formatArabicDayAndDate(dateKey);
       const attDocId = buildAttendanceDocId(dateKey, sectionFull, personalCode, name);
-      const attRef = doc(db, "attendance", attDocId);
-      const existingAtt = await getDoc(attRef);
-
-      if (existingAtt.exists()) {
-        await setDoc(attRef, {
-          present: true,
-          pin: pin || existingAtt.data().pin || "",
-          dateKey,
-          dayName: dayInfo.dayName,
-          studentCode: personalCode,
-          studentName: name,
-          grade,
-          branch,
-          sectionFull,
-          attendedAt: new Date().toISOString()
-        }, { merge: true });
-      } else {
-        await setDoc(attRef, {
-          pin: pin || "",
-          dateKey,
-          dayName: dayInfo.dayName,
-          studentCode: personalCode,
-          studentName: name,
-          grade,
-          branch,
-          sectionFull,
-          present: true,
-          score: null,
-          total: null,
-          correctCount: 0,
-          wrongCount: 0,
-          evaluation: "حاضر فقط",
-          details: [],
-          attendedAt: new Date().toISOString()
-        });
-      }
+      await setDoc(doc(db, "attendance", attDocId), {
+        pin: pin || "",
+        dateKey,
+        dayName: dayInfo.dayName,
+        studentCode: personalCode,
+        studentName: name,
+        grade,
+        branch,
+        sectionFull,
+        present: true,
+        attendedAt: new Date().toISOString()
+      }, { merge: true });
 
       currentAttendanceDocId = attDocId;
-      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم تسجيل حضورك بنجاح ليوم (${escapeHtml(dayInfo.dayName)} — ${dateKey}) في شعبة (${escapeHtml(sectionFull)}).</span></div>`;
+      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم تسجيل حضورك بنجاح ليوم (${escapeHtml(dayInfo.dayName)} — ${dateKey}).</span></div>`;
     } catch (err) {
       statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">تعذر تسجيل الحضور: ${escapeHtml(err.message)}</span></div>`;
     }
@@ -2346,17 +1770,13 @@ ${lectureText}
 
   window.loadStudentQuiz = async function () {
     const quizArea = document.getElementById("studentQuizArea");
-    const resultArea = document.getElementById("studentResultArea");
-    resultArea.innerHTML = "";
-
+    document.getElementById("studentResultArea").innerHTML = "";
     const { name, grade, branch, sectionFull, personalCode, pin } = readStudentFormData();
 
     if (!name || !personalCode || !pin) {
-      quizArea.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">يرجى إدخال الاسم الثلاثي والرمز الخاص بالطالب ورمز الجلسة لبدء الاختبار.</span></div>`;
+      quizArea.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">يرجى إدخال الاسم والرمز الخاص ورمز الجلسة.</span></div>`;
       return;
     }
-
-    quizArea.innerHTML = `<div class="info-callout"><span class="info-badge-circle">⏳</span><span>جاري تحميل أسئلة الاختبار اليومي...</span></div>`;
 
     try {
       const authCheck = await registerOrVerifyStudentProfile(name, grade, branch, personalCode);
@@ -2366,28 +1786,26 @@ ${lectureText}
       }
 
       const todayKey = getTodayDateKey();
-      const q = query(collection(db, "sessions"), where("pin", "==", pin));
-      const snap = await getDocs(q);
+      const snap = await getDocs(query(collection(db, "sessions"), where("pin", "==", pin)));
       if (snap.empty) {
-        quizArea.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">لا توجد جلسة نشطة بهذا الرمز حالياً.</span></div>`;
+        quizArea.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">لا توجد جلسة بهذا الرمز.</span></div>`;
         return;
       }
 
-      const matchingSessions = snap.docs
+      const matching = snap.docs
         .map((d) => ({ id: d.id, ...d.data() }))
         .filter((s) => normalizeSectionName(s.sectionFull, s.grade, s.branch) === sectionFull)
         .sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
 
-      const todaySession = matchingSessions.find((s) => s.dateKey === todayKey) || matchingSessions[0];
-      if (!todaySession) {
-        quizArea.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">لا يوجد امتحان مخصص لشعبة (${escapeHtml(sectionFull)}) بهذا الرمز اليوم.</span></div>`;
+      const chosen = matching.find((s) => s.dateKey === todayKey) || matching[0];
+      if (!chosen) {
+        quizArea.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">لا يوجد امتحان مخصص لشعبتك بهذا الرمز اليوم.</span></div>`;
         return;
       }
 
-      const allQuestions = todaySession.questions || [];
-      currentLoadedQuestions = [...allQuestions].sort(() => Math.random() - 0.5);
+      currentLoadedQuestions = [...(chosen.questions || [])].sort(() => Math.random() - 0.5);
       currentLoadedPin = pin;
-      currentLoadedSessionDateKey = todaySession.dateKey || todayKey;
+      currentLoadedSessionDateKey = chosen.dateKey || todayKey;
       currentStudentProfile = authCheck.profile;
       currentAttendanceDocId = buildAttendanceDocId(currentLoadedSessionDateKey, sectionFull, personalCode, name);
 
@@ -2412,16 +1830,7 @@ ${lectureText}
   };
 
   window.submitStudentQuiz = async function () {
-    const profile = currentStudentProfile.name
-      ? currentStudentProfile
-      : {
-          name: document.getElementById("studentName").value.trim(),
-          grade: document.getElementById("studentGrade").value,
-          branch: document.getElementById("studentBranch").value,
-          sectionFull: `${document.getElementById("studentGrade").value} - ${document.getElementById("studentBranch").value}`,
-          personalCode: document.getElementById("studentPersonalCode").value.trim()
-        };
-
+    const profile = currentStudentProfile.name ? currentStudentProfile : readStudentFormData();
     let correctCount = 0;
     let wrongCount = 0;
 
@@ -2431,13 +1840,7 @@ ${lectureText}
       const isCorrect = studentAnswer === item.correctAnswer;
       if (isCorrect) correctCount++;
       else wrongCount++;
-
-      return {
-        question: item.question,
-        studentAnswer,
-        correctAnswer: item.correctAnswer,
-        isCorrect
-      };
+      return { question: item.question, studentAnswer, correctAnswer: item.correctAnswer, isCorrect };
     });
 
     const total = currentLoadedQuestions.length;
@@ -2480,11 +1883,7 @@ ${lectureText}
   };
 
   function escapeHtml(str) {
-    return String(str ?? "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
+    return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
 
   function escapeAttr(str) {
@@ -2495,4 +1894,3 @@ ${lectureText}
 </script>
 </body>
 </html>
-
