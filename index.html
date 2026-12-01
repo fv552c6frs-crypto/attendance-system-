@@ -1165,67 +1165,58 @@
   function fixArabicPdfText(input) {
     if (!input) return "";
 
-    function reverseIfArabicWord(word) {
-      const clean = word.replace(/[\u064B-\u065F\u0670]/g, "");
-      if (!/[\u0600-\u06FF]/.test(clean)) return clean;
-      if (/^[A-Za-z0-9\-_.:/@#%&*()+=\[\]{}|\\<>?,;'"!]+$/.test(clean)) return clean;
+    function isMostlyArabicToken(tok) {
+      const letters = tok.replace(/[^\u0600-\u06FF]/g, "");
+      return letters.length >= 2;
+    }
 
-      const lettersOnly = clean.replace(/[^\u0600-\u06FF]/g, "");
-      if (lettersOnly.length < 2) return clean;
-
-      const revLetters = [...lettersOnly].reverse().join("");
-      const revClean = [...clean].reverse().join("");
-
-      const arabicPrefixes = ["ال", "بال", "كال", "وال", "فال", "لل", "ب", "و", "ف", "ل"];
-      const arabicSuffixes = ["ية", "ة", "ات", "ون", "ين", "ان", "ها", "هم", "كم", "نا", "ي", "ه"];
-
-      const startsWithNormalPrefix = arabicPrefixes.some((p) => lettersOnly.startsWith(p));
-      const endsWithNormalSuffix = arabicSuffixes.some((s) => lettersOnly.endsWith(s));
-      const revStartsWithPrefix = arabicPrefixes.some((p) => revLetters.startsWith(p));
-      const revEndsWithSuffix = arabicSuffixes.some((s) => revLetters.endsWith(s));
-
-      if ((!startsWithNormalPrefix && !endsWithNormalSuffix) && (revStartsWithPrefix || revEndsWithSuffix || lettersOnly.length >= 3)) {
-        return revClean;
-      }
-      return clean;
+    function reverseTokenChars(tok) {
+      return [...tok].reverse().join("");
     }
 
     return input
       .split(/\n+/)
       .map((line) => {
-        const tokens = line.trim().split(/\s+/).filter(Boolean);
-        const fixedTokens = [];
+        const cleanLine = line.replace(/\s+/g, " ").trim();
+        if (!cleanLine) return "";
 
-        for (let i = 0; i < tokens.length; i++) {
-          let tok = reverseIfArabicWord(tokens[i]);
+        const rawTokens = cleanLine.split(" ");
+        const arabicCount = rawTokens.filter(isMostlyArabicToken).length;
 
-          while (
-            i + 1 < tokens.length &&
-            /^[\u0600-\u06FF]{1,2}$/.test(tok) &&
-            /^[\u0600-\u06FF]{1,2}$/.test(reverseIfArabicWord(tokens[i + 1]))
-          ) {
-            tok = tok + reverseIfArabicWord(tokens[i + 1]);
-            i++;
+        if (arabicCount === 0) return cleanLine;
+
+        const charFixedTokens = rawTokens.map((tok) => {
+          const noDiacritics = tok.replace(/[\u064B-\u065F\u0670]/g, "");
+          if (/^[A-Za-z0-9\-_.:/@#%&*()+=\[\]{}|\\<>?,;'"!]+$/.test(noDiacritics)) {
+            return noDiacritics;
           }
+          if (isMostlyArabicToken(noDiacritics)) {
+            return reverseTokenChars(noDiacritics);
+          }
+          return noDiacritics;
+        });
 
-          fixedTokens.push(tok);
-        }
+        let merged = charFixedTokens.join(" ");
+        merged = merged
+          .replace(/(?:^|\s)([\u0600-\u06FF])(?=\s+[\u0600-\u06FF](?:\s|$))/g, "$1")
+          .replace(/([\u0600-\u06FF])\s+([\u0600-\u06FF])(?=\s+[\u0600-\u06FF])/g, "$1$2")
+          .replace(/([\u0600-\u06FF])\s+([\u0600-\u06FF])(?=\s|$)/g, "$1$2");
 
-        const joined = fixedTokens.join(" ");
-        const words = joined.split(" ");
+        const words = merged.split(/\s+/).filter(Boolean);
         const reversedWords = [...words].reverse();
 
-        const normalScore = words.filter((w) => /^(ال|في|من|إلى|على|عن|مع|هذا|هذه|التي|الذي)/.test(w)).length;
-        const reversedScore = reversedWords.filter((w) => /^(ال|في|من|إلى|على|عن|مع|هذا|هذه|التي|الذي)/.test(w)).length;
+        const commonStarts = ["ال", "في", "من", "إلى", "الى", "على", "عن", "مع", "هذا", "هذه", "الدرس", "الفصل", "وزارة", "التربية", "الجمهورية", "العراقية"];
+        const normalHits = words.filter((w) => commonStarts.some((p) => w.startsWith(p))).length;
+        const reversedHits = reversedWords.filter((w) => commonStarts.some((p) => w.startsWith(p))).length;
 
-        const finalLine = reversedScore > normalScore ? reversedWords.join(" ") : joined;
+        const chosenWords = reversedHits >= normalHits && words.length > 1 ? reversedWords : words;
 
-        return finalLine
-          .replace(/([\u0600-\u06FF])\s+([\u0600-\u06FF])(?=\s+[\u0600-\u06FF])/g, "$1$2")
-          .replace(/\s+([،؛:.!؟])/g, "$1");
+        return chosenWords
+          .join(" ")
+          .replace(/\s+([،؛:.!؟)\]])/g, "$1")
+          .replace(/([(\[])\s+/g, "$1");
       })
       .join("\n\n")
-      .replace(/[ \t]+/g, " ")
       .replace(/\n{3,}/g, "\n\n")
       .trim();
   }
