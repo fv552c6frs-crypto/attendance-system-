@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -408,6 +407,13 @@
 
     .quick-add-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; align-items: end; }
 
+    .three-col-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin-top: 6px;
+    }
+
     .table-wrap {
       overflow-x: auto;
       border-radius: var(--radius-md);
@@ -660,40 +666,101 @@
         <label>نص محاضرة الحاسوب (يُحدَّث تلقائياً عند رفع ملف جديد أو إدخال نص جديد)</label>
         <textarea id="lectureText" placeholder="ارفع ملف المحاضرة أو اكتب/الصق نص مادة الحاسوب هنا..."></textarea>
 
-        <!-- قسم إضافة الأسئلة الكتابية اليدوية مع إجابة اختيارية -->
+        <!-- قسم إضافة الأسئلة الكتابية اليدوية مع إجابة اختيارية من قائمة -->
         <div class="sub-stage-card" id="customQuestionsBuilder">
           <div class="sub-stage-header">
-            <h3 class="sub-stage-title">✍️ إضافة أسئلة كتابية للجلسة (الإجابة اختيارية في جميع الأنواع)</h3>
+            <h3 class="sub-stage-title">✍️ إضافة أسئلة كتابية للجلسة (الجواب اختياري — ولا يظهر أمام الطالب)</h3>
             <span class="chip chip-eval"><span id="customQuestionsCount">0</span> سؤال مضاف</span>
           </div>
 
           <div class="field-row">
             <div class="field-row-label-group">
               <span class="field-icon">📌</span>
-              <span class="field-label-text">نوع السؤال اليدوي</span>
+              <span class="field-label-text">نوع السؤال (يظهر قبل السؤال للطالب والمدرس)</span>
             </div>
             <div class="field-control-group">
               <select id="customQType" onchange="onCustomQTypeChange()">
-                <option value="mcq">اختيارات من متعدد</option>
-                <option value="fill">فراغات</option>
-                <option value="tf">صح أو خطأ</option>
+                <option value="mcq">اختيارات (3 خيارات)</option>
+                <option value="fill">فراغات (3 فراغات)</option>
                 <option value="enum">تعداد</option>
+                <option value="def">تعريف</option>
               </select>
             </div>
           </div>
 
-          <label>نص السؤال الكتابي</label>
-          <input type="text" id="customQText" placeholder="مثال: عدد أنواع أنظمة التشغيل في الهواتف الذكية، أو: من مميزات نظام iOS أنه ______ المصدر" />
-
-          <div id="customMcqOptionsBox" style="margin-top:8px;">
-            <label>خيارات السؤال (افصل بين الخيارات بفاصلة ، أو بسطر جديد)</label>
-            <input type="text" id="customQOptions" placeholder="مثال: Android، iOS، Windows" />
+          <div class="field-row">
+            <div class="field-row-label-group">
+              <span class="field-icon">📋</span>
+              <span class="field-label-text">إدخال الجواب اختياري؟</span>
+            </div>
+            <div class="field-control-group">
+              <select id="customAnswerMode" onchange="onCustomAnswerModeChange()">
+                <option value="optional_with_key">اختياري — سأحدد الجواب الصحيح لي فقط لتصحيح الطالب (مخفي عن الطالب)</option>
+                <option value="optional_blank">اختياري — أترك الجواب فارغاً الآن وأقيّم إجابة الطالب لاحقاً</option>
+              </select>
+            </div>
           </div>
 
-          <div style="margin-top:8px;">
-            <label id="customQAnswerLabel">الإجابة النموذجية (اختياري — يمكن تركها فارغة)</label>
-            <input type="text" id="customQAnswer" placeholder="اختياري: اكتب الإجابة الصحيحة أو نقاط التعداد أو اتركه فارغاً" />
-            <div class="hint" id="customQTypeHint">في الاختيارات: إذا تركت الإجابة فارغة يُقبل اختيار الطالب ويُعرض للأستاذ، وإذا حددتها يتم تصحيحه تلقائياً.</div>
+          <label id="customQTextLabel">نص السؤال</label>
+          <input type="text" id="customQText" placeholder="مثال: اختر النظام الصحيح أو اكتب نص السؤال..." />
+
+          <div id="customMcqBox" style="margin-top:10px;">
+            <label>الاختيارات الثلاثة (يمكنك وضع عبارة (الاختيار الصحيح) أمام الصحيح أو اختياره من القائمة أدناه)</label>
+            <div class="three-col-grid">
+              <div>
+                <label style="margin-top:0;">الخيار الأول</label>
+                <input type="text" id="customOpt1" placeholder="الخيار الأول" oninput="syncMcqChoiceLabels()" />
+              </div>
+              <div>
+                <label style="margin-top:0;">الخيار الثاني</label>
+                <input type="text" id="customOpt2" placeholder="الخيار الثاني" oninput="syncMcqChoiceLabels()" />
+              </div>
+              <div>
+                <label style="margin-top:0;">الخيار الثالث</label>
+                <input type="text" id="customOpt3" placeholder="الخيار الثالث" oninput="syncMcqChoiceLabels()" />
+              </div>
+            </div>
+            <div id="customMcqCorrectSelectWrap" style="margin-top:8px;">
+              <label>تحديد الجواب الصحيح لك فقط (لا يظهر للطالب)</label>
+              <select id="customMcqCorrectSelect">
+                <option value="">— بدون تحديد جواب صحيح (اختياري) —</option>
+                <option value="1">الخيار الأول (الاختيار الصحيح)</option>
+                <option value="2">الخيار الثاني (الاختيار الصحيح)</option>
+                <option value="3">الخيار الثالث (الاختيار الصحيح)</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="customFillBox" style="display:none; margin-top:10px;">
+            <label>إجابات الفراغات الثلاثة الصحيحة لك فقط لتصحيح الطالب (اختياري — لا تظهر للطالب)</label>
+            <div class="three-col-grid">
+              <div>
+                <label style="margin-top:0;">جواب الفراغ الأول</label>
+                <input type="text" id="customFillAns1" placeholder="اختياري: جواب الفراغ 1" />
+              </div>
+              <div>
+                <label style="margin-top:0;">جواب الفراغ الثاني</label>
+                <input type="text" id="customFillAns2" placeholder="اختياري: جواب الفراغ 2" />
+              </div>
+              <div>
+                <label style="margin-top:0;">جواب الفراغ الثالث</label>
+                <input type="text" id="customFillAns3" placeholder="اختياري: جواب الفراغ 3" />
+              </div>
+            </div>
+          </div>
+
+          <div id="customEnumBox" style="display:none; margin-top:10px;">
+            <label>نقاط التعداد الصحيحة لك فقط لتعرف النقاط وتصحح للطالب (اختياري — لا تظهر للطالب)</label>
+            <textarea id="customEnumAnswers" style="min-height:95px;" placeholder="اختياري: اكتب النقاط الصحيحة للتعداد (كل نقطة في سطر أو مفصولة بفاصلة)"></textarea>
+          </div>
+
+          <div id="customDefBox" style="display:none; margin-top:10px;">
+            <label>نص التعريف الصحيح لك فقط لتصحيح إجابة الطالب (اختياري — لا يظهر للطالب)</label>
+            <textarea id="customDefAnswer" style="min-height:95px;" placeholder="اختياري: اكتب التعريف النموذجي الصحيح ليظهر لك فقط أثناء التصحيح"></textarea>
+          </div>
+
+          <div class="hint" id="customQTypeHint" style="margin-top:8px;">
+            يُعرض نوع السؤال (اختيارات / فراغات / تعداد / تعريف) قبل السؤال، وتبقى الإجابة النموذجية مخفية تماماً عن الطالب.
           </div>
 
           <div class="row-actions" style="margin-top:10px;">
@@ -1087,52 +1154,112 @@
   }
 
   function getQuestionTypeLabel(q) {
-    if (q.type === "mcq") return "اختيارات من متعدد";
+    if (q.type === "mcq") return "اختيارات";
     if (q.type === "fill") return "فراغات";
-    if (q.type === "tf") return "صح أو خطأ";
     if (q.type === "enum") return "تعداد";
-    return "فهم وتعبير حر";
+    if (q.type === "def") return "تعريف";
+    if (q.type === "tf") return "صح أو خطأ";
+    return "سؤال";
+  }
+
+  function stripCorrectMarkerFromText(str) {
+    return String(str || "")
+      .replace(/\(\s*(الاختيار\s*الصحيح|الجواب\s*الصحيح|إجابة\s*صحيحة|صحيح)\s*\)/gi, "")
+      .replace(/\[\s*(الاختيار\s*الصحيح|الجواب\s*الصحيح|صحيح)\s*\]/gi, "")
+      .replace(/[-–—]?\s*(الاختيار\s*الصحيح|الجواب\s*الصحيح)\s*$/gi, "")
+      .replace(/\s{2,}/g, " ")
+      .trim();
+  }
+
+  function hasCorrectMarkerInText(str) {
+    return /(\(\s*(الاختيار\s*الصحيح|الجواب\s*الصحيح|إجابة\s*صحيحة|صحيح)\s*\)|\[\s*(الاختيار\s*الصحيح|الجواب\s*الصحيح|صحيح)\s*\])/i.test(String(str || ""));
+  }
+
+  function formatQuestionForStudentDisplay(q) {
+    const typeLabel = getQuestionTypeLabel(q);
+    const cleanQ = stripCorrectMarkerFromText(q.question || "");
+    return `[${typeLabel}] ${cleanQ}`;
   }
 
   function isChoiceQuestion(item) {
     return (item.type === "mcq" || item.type === "tf") && Array.isArray(item.options) && item.options.length > 0;
   }
 
+  window.syncMcqChoiceLabels = function () {
+    const o1 = sanitizeSentenceForQuestion(document.getElementById("customOpt1")?.value || "");
+    const o2 = sanitizeSentenceForQuestion(document.getElementById("customOpt2")?.value || "");
+    const o3 = sanitizeSentenceForQuestion(document.getElementById("customOpt3")?.value || "");
+    const sel = document.getElementById("customMcqCorrectSelect");
+    if (!sel) return;
+    const prevVal = sel.value;
+
+    const cleanO1 = stripCorrectMarkerFromText(o1) || "الخيار الأول";
+    const cleanO2 = stripCorrectMarkerFromText(o2) || "الخيار الثاني";
+    const cleanO3 = stripCorrectMarkerFromText(o3) || "الخيار الثالث";
+
+    sel.innerHTML = `
+      <option value="">— بدون تحديد جواب صحيح (اختياري) —</option>
+      <option value="1">1) ${escapeHtml(cleanO1)} (الاختيار الصحيح)</option>
+      <option value="2">2) ${escapeHtml(cleanO2)} (الاختيار الصحيح)</option>
+      <option value="3">3) ${escapeHtml(cleanO3)} (الاختيار الصحيح)</option>
+    `;
+    if (["1", "2", "3"].includes(prevVal)) {
+      sel.value = prevVal;
+    }
+  };
+
+  window.onCustomAnswerModeChange = function () {
+    const mode = document.getElementById("customAnswerMode")?.value || "optional_with_key";
+    const qType = document.getElementById("customQType")?.value || "mcq";
+    const showKeyInputs = mode === "optional_with_key";
+
+    const mcqSelWrap = document.getElementById("customMcqCorrectSelectWrap");
+    const fillBox = document.getElementById("customFillBox");
+    const enumBox = document.getElementById("customEnumBox");
+    const defBox = document.getElementById("customDefBox");
+
+    if (mcqSelWrap) mcqSelWrap.style.display = (qType === "mcq" && showKeyInputs) ? "block" : "none";
+    if (fillBox) fillBox.style.display = (qType === "fill" && showKeyInputs) ? "block" : "none";
+    if (enumBox) enumBox.style.display = (qType === "enum" && showKeyInputs) ? "block" : "none";
+    if (defBox) defBox.style.display = (qType === "def" && showKeyInputs) ? "block" : "none";
+  };
+
   window.onCustomQTypeChange = function () {
     const qType = document.getElementById("customQType").value;
-    const optsBox = document.getElementById("customMcqOptionsBox");
-    const ansInput = document.getElementById("customQAnswer");
-    const ansLabel = document.getElementById("customQAnswerLabel");
+    const mcqBox = document.getElementById("customMcqBox");
+    const fillBox = document.getElementById("customFillBox");
+    const enumBox = document.getElementById("customEnumBox");
+    const defBox = document.getElementById("customDefBox");
+    const qInput = document.getElementById("customQText");
     const hintEl = document.getElementById("customQTypeHint");
 
+    mcqBox.style.display = qType === "mcq" ? "block" : "none";
+    fillBox.style.display = qType === "fill" ? "block" : "none";
+    enumBox.style.display = qType === "enum" ? "block" : "none";
+    defBox.style.display = qType === "def" ? "block" : "none";
+
     if (qType === "mcq") {
-      optsBox.style.display = "block";
-      ansLabel.textContent = "الإجابة الصحيحة (اختياري)";
-      ansInput.placeholder = "اختياري: اكتب أحد الخيارات الصحيحة أو اتركه فارغاً";
-      hintEl.textContent = "اكتب الخيارات مفصولة بفاصلة (،). ترك الإجابة فارغة يجعلها اختيارية ويُعرض اختيار الطالب للمدرس.";
+      qInput.placeholder = "مثال: أي من التالي يُعد من وحدات الإدخال؟";
+      hintEl.textContent = "يظهر نوع [اختيارات] قبل السؤال مع 3 خيارات للطالب، وتبقى الإجابة الصحيحة مخفية عنه وتظهر لك فقط.";
     } else if (qType === "fill") {
-      optsBox.style.display = "none";
-      ansLabel.textContent = "كلمة أو عبارة الفراغ الصحيحة (اختياري)";
-      ansInput.placeholder = "اختياري: اكتب الإجابة الصحيحة أو اتركه فارغاً";
-      hintEl.textContent = "في الفراغات، إذا تركت الإجابة فارغة يتم قبول إجابة الطالب ورفعها إلى سجل المدرس.";
-    } else if (qType === "tf") {
-      optsBox.style.display = "none";
-      ansLabel.textContent = "الحكم الصحيح: صح أو خطأ (اختياري)";
-      ansInput.placeholder = "اختياري: اكتب (صح) أو (خطأ) أو اتركه فارغاً";
-      hintEl.textContent = "يُعرض للطالب خيارا (صح) و(خطأ). إذا تركت الإجابة فارغة تُعد الإجابة اختيارية وتُعرض للطالب والمدرس.";
+      qInput.placeholder = "مثال: يتكون الحاسوب من _____ و _____ و _____";
+      hintEl.textContent = "يظهر نوع [فراغات] قبل السؤال، ويمكنك إدخال أجوبة الفراغات الثلاثة الصحيحة لك فقط لتصحيح الطالب دون ظهورها له.";
+    } else if (qType === "enum") {
+      qInput.placeholder = "مثال: عدّد أنواع الذاكرة الرئيسية في الحاسوب";
+      hintEl.textContent = "يظهر نوع [تعداد] قبل السؤال، وتكتب نقاط التعداد الصحيحة لك فقط لتظهر لك أثناء التصحيح دون ظهورها للطالب.";
     } else {
-      optsBox.style.display = "none";
-      ansLabel.textContent = "نقاط التعداد النموذجية (اختياري)";
-      ansInput.placeholder = "اختياري: اكتب نقاط التعداد أو اتركه فارغاً";
-      hintEl.textContent = "في التعداد، يمكن للطالب كتابة النقاط بأسطر أو فواصل، وتكون الإجابة النموذجية اختيارية.";
+      qInput.placeholder = "مثال: عرّف نظام التشغيل";
+      hintEl.textContent = "يظهر نوع [تعريف] قبل السؤال، وتكتب التعريف النموذجي لك فقط لتصحيح الطالب دون ظهوره أمامه.";
     }
+
+    syncMcqChoiceLabels();
+    onCustomAnswerModeChange();
   };
 
   window.addCustomQuestionToSession = function () {
     const qType = document.getElementById("customQType").value;
+    const answerMode = document.getElementById("customAnswerMode").value;
     const qTextRaw = document.getElementById("customQText").value;
-    const qOptsRaw = document.getElementById("customQOptions").value;
-    const qAnsRaw = document.getElementById("customQAnswer").value;
     const statusEl = document.getElementById("customQStatus");
 
     const question = sanitizeSentenceForQuestion(qTextRaw);
@@ -1142,42 +1269,71 @@
     }
 
     let options = [];
+    let correctAnswer = "";
+    let blankAnswers = [];
+
     if (qType === "mcq") {
-      options = qOptsRaw
-        .split(/[،,\n\r]+/)
-        .map((o) => sanitizeSentenceForQuestion(o))
-        .filter(Boolean);
-      if (options.length < 2) {
-        statusEl.innerHTML = `<span class="bad">يرجى إدخال خيارين على الأقل لسؤال الاختيارات.</span>`;
+      const rawOpts = [
+        sanitizeSentenceForQuestion(document.getElementById("customOpt1").value),
+        sanitizeSentenceForQuestion(document.getElementById("customOpt2").value),
+        sanitizeSentenceForQuestion(document.getElementById("customOpt3").value)
+      ];
+      if (rawOpts.filter(Boolean).length < 3) {
+        statusEl.innerHTML = `<span class="bad">يرجى إدخال الخيارات الثلاثة كاملة لسؤال الاختيارات.</span>`;
         return;
       }
-    } else if (qType === "tf") {
-      options = ["صح", "خطأ"];
-    }
 
-    let correctAnswer = sanitizeSentenceForQuestion(qAnsRaw);
-    if (qType === "tf" && correctAnswer) {
-      const norm = normalizeArabicText(correctAnswer);
-      if (norm.includes("خطا") || norm === "false" || norm === "0") {
-        correctAnswer = "خطأ";
-      } else if (norm.includes("صح") || norm === "true" || norm === "1") {
-        correctAnswer = "صح";
+      const selectedIdxStr = document.getElementById("customMcqCorrectSelect").value;
+      const markedIdx = rawOpts.findIndex((o) => hasCorrectMarkerInText(o));
+      const chosenIdx = selectedIdxStr ? Number(selectedIdxStr) - 1 : markedIdx;
+
+      options = rawOpts.map((o) => stripCorrectMarkerFromText(o));
+      if (answerMode === "optional_with_key" && chosenIdx >= 0 && chosenIdx < options.length) {
+        correctAnswer = options[chosenIdx];
+      }
+    } else if (qType === "fill") {
+      if (answerMode === "optional_with_key") {
+        const f1 = sanitizeSentenceForQuestion(document.getElementById("customFillAns1").value);
+        const f2 = sanitizeSentenceForQuestion(document.getElementById("customFillAns2").value);
+        const f3 = sanitizeSentenceForQuestion(document.getElementById("customFillAns3").value);
+        blankAnswers = [f1, f2, f3].filter(Boolean);
+        if (blankAnswers.length > 0) {
+          correctAnswer = [f1 || "—", f2 || "—", f3 || "—"].join(" | ");
+        }
+      }
+    } else if (qType === "enum") {
+      if (answerMode === "optional_with_key") {
+        correctAnswer = sanitizeSentenceForQuestion(document.getElementById("customEnumAnswers").value);
+      }
+    } else if (qType === "def") {
+      if (answerMode === "optional_with_key") {
+        correctAnswer = sanitizeSentenceForQuestion(document.getElementById("customDefAnswer").value);
       }
     }
 
     customSessionQuestions.push({
       type: qType,
-      question,
+      question: stripCorrectMarkerFromText(question),
       options,
+      blankAnswers,
       correctAnswer,
-      answerOptional: !correctAnswer,
+      hideAnswerFromStudent: true,
       isCustomManual: true
     });
 
     document.getElementById("customQText").value = "";
-    document.getElementById("customQOptions").value = "";
-    document.getElementById("customQAnswer").value = "";
-    statusEl.innerHTML = `<span class="ok">✓ تمت إضافة السؤال إلى قائمة أسئلة الجلسة (${correctAnswer ? "بإجابة محددة" : "بإجابة اختيارية"}).</span>`;
+    document.getElementById("customOpt1").value = "";
+    document.getElementById("customOpt2").value = "";
+    document.getElementById("customOpt3").value = "";
+    document.getElementById("customMcqCorrectSelect").value = "";
+    document.getElementById("customFillAns1").value = "";
+    document.getElementById("customFillAns2").value = "";
+    document.getElementById("customFillAns3").value = "";
+    document.getElementById("customEnumAnswers").value = "";
+    document.getElementById("customDefAnswer").value = "";
+    syncMcqChoiceLabels();
+
+    statusEl.innerHTML = `<span class="ok">✓ تمت إضافة سؤال [${escapeHtml(getQuestionTypeLabel({ type: qType }))}] — الإجابة مخفية عن الطالب وتظهر لك فقط.</span>`;
     renderCustomQuestionsList();
   };
 
@@ -1199,23 +1355,32 @@
     if (!box) return;
 
     if (!customSessionQuestions.length) {
-      box.innerHTML = `<div class="hint">لم تُضف أسئلة يدوية بعد. يمكنك إضافة أسئلة (اختيارات، فراغات، صح أو خطأ، تعداد) بإجابة اختيارية.</div>`;
+      box.innerHTML = `<div class="hint">لم تُضف أسئلة يدوية بعد. يمكنك إضافة سؤال (اختيارات 3 خيارات، فراغات 3 فراغات، تعداد، تعريف) مع إجابة اختيارية مخفية عن الطالب.</div>`;
       return;
     }
 
-    box.innerHTML = customSessionQuestions.map((q, idx) => `
-      <div class="q-box" style="padding:10px 12px; margin-bottom:8px;">
-        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
-          <div dir="auto">
-            <span class="chip chip-eval">${escapeHtml(getQuestionTypeLabel(q))}</span>
-            <strong style="margin-right:6px;">س${idx + 1}:</strong> ${escapeHtml(q.question)}
+    box.innerHTML = customSessionQuestions.map((q, idx) => {
+      const typeLabel = getQuestionTypeLabel(q);
+      return `
+        <div class="q-box" style="padding:10px 12px; margin-bottom:8px;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+            <div dir="auto">
+              <span class="chip chip-eval">${escapeHtml(typeLabel)}</span>
+              <strong style="margin-right:6px;">س${idx + 1}:</strong> ${escapeHtml(q.question)}
+            </div>
+            <button type="button" class="small-btn danger-soft" onclick="removeCustomQuestionItem(${idx})">حذف</button>
           </div>
-          <button type="button" class="small-btn danger-soft" onclick="removeCustomQuestionItem(${idx})">حذف</button>
+          ${Array.isArray(q.options) && q.options.length ? `
+            <div class="hint" dir="auto">
+              الخيارات: ${q.options.map((o) => (q.correctAnswer && normalizeArabicText(o) === normalizeArabicText(q.correctAnswer)) ? `<strong>${escapeHtml(o)} (الاختيار الصحيح)</strong>` : escapeHtml(o)).join(" — ")}
+            </div>
+          ` : ""}
+          <div class="hint" dir="auto">
+            مرجع الجواب لك فقط (لا يظهر للطالب): ${q.correctAnswer ? `<span class="ok">${escapeHtml(q.correctAnswer)}</span>` : `<span class="warn">اختياري (غير محدد)</span>`}
+          </div>
         </div>
-        ${Array.isArray(q.options) && q.options.length ? `<div class="hint" dir="auto">الخيارات: ${q.options.map((o) => escapeHtml(o)).join(" — ")}</div>` : ""}
-        <div class="hint" dir="auto">الإجابة: ${q.correctAnswer ? `<span class="ok">${escapeHtml(q.correctAnswer)}</span>` : `<span class="warn">اختيارية (غير محددة)</span>`}</div>
-      </div>
-    `).join("");
+      `;
+    }).join("");
   }
 
   function getGeminiApiKey() {
@@ -1390,16 +1555,28 @@
       return { isCorrect: false, aiFeedback: "لم يكتب الطالب إجابة واضحة." };
     }
 
-    const expected = String(item.correctAnswer || "").trim();
+    const expected = stripCorrectMarkerFromText(item.correctAnswer || "");
     if (!expected) {
       return {
         isCorrect: true,
-        aiFeedback: "تم تسجيل إجابة الطالب (الإجابة النموذجية اختيارية)."
+        aiFeedback: "تم تسجيل إجابة الطالب (الجواب النموذجي اختياري)."
+      };
+    }
+
+    if (item.type === "fill" && Array.isArray(item.blankAnswers) && item.blankAnswers.length > 0) {
+      const parts = String(studentAnswer).split(/[،,\n\r|]+/).map((p) => normalizeArabicText(p)).filter(Boolean);
+      const validKeys = item.blankAnswers.map((b) => normalizeArabicText(b)).filter(Boolean);
+      const matchedCount = validKeys.filter((k) => parts.some((p) => p === k || p.includes(k) || k.includes(p))).length;
+      const isOk = matchedCount >= Math.max(1, Math.ceil(validKeys.length / 2));
+      return {
+        isCorrect: isOk,
+        aiFeedback: isOk
+          ? `تطابق ${matchedCount} من ${validKeys.length} من إجابات الفراغات الصحيحة.`
+          : `لم تتحقق إجابات الفراغات المطلوبة (${matchedCount} من ${validKeys.length}).`
       };
     }
 
     const cleanExpected = normalizeArabicText(expected);
-
     if (cleanExpected && (cleanStudent === cleanExpected || cleanExpected.includes(cleanStudent) || cleanStudent.includes(cleanExpected))) {
       return { isCorrect: true, aiFeedback: "إجابة صحيحة مطابقة للمعنى المطلوب." };
     }
@@ -1435,7 +1612,7 @@
 
     return {
       isCorrect: false,
-      aiFeedback: "الإجابة غير كافية أو بعيدة عن المعنى المقرر في المحاضرة."
+      aiFeedback: "الإجابة غير كافية أو بعيدة عن المعنى المقرر."
     };
   }
 
@@ -2005,7 +2182,7 @@ ${scientificText.slice(0, 12000)}
     const geminiList = await tryOptionalGeminiJson(prompt);
     if (Array.isArray(geminiList) && geminiList.length > 0) {
       return geminiList.slice(0, count).map((q, idx) => ({
-        type: ["open", "fill", "mcq", "tf", "enum"].includes(q.type) ? q.type : "open",
+        type: ["open", "fill", "mcq", "tf", "enum", "def"].includes(q.type) ? q.type : "open",
         question: sanitizeSentenceForQuestion(String(q.question || `سؤال ${idx + 1}`)),
         options: Array.isArray(q.options) ? q.options.map((o) => sanitizeSentenceForQuestion(String(o))).filter(Boolean) : [],
         correctAnswer: sanitizeSentenceForQuestion(String(q.correctAnswer || ""))
@@ -2021,11 +2198,11 @@ ${scientificText.slice(0, 12000)}
       return { isCorrect: false, aiFeedback: "لم يكتب أو يحدد الطالب إجابة." };
     }
 
-    const expected = String(item.correctAnswer || "").trim();
+    const expected = stripCorrectMarkerFromText(item.correctAnswer || "");
     if (!expected) {
       return {
         isCorrect: true,
-        aiFeedback: "تم تسجيل الإجابة (الإجابة النموذجية اختيارية)."
+        aiFeedback: "تم تسجيل إجابة الطالب (الجواب النموذجي اختياري)."
       };
     }
 
@@ -2033,7 +2210,7 @@ ${scientificText.slice(0, 12000)}
       const ok = normalizeArabicText(cleanAnswer) === normalizeArabicText(expected);
       return {
         isCorrect: ok,
-        aiFeedback: ok ? "اختيار صحيح." : `الاختيار الصحيح هو: ${expected}`
+        aiFeedback: ok ? "اختيار صحيح." : "الاختيار غير مطابق للإجابة الصحيحة المحددة في لوحة المدرس."
       };
     }
 
@@ -2243,9 +2420,9 @@ ${scientificText.slice(0, 12000)}
         </div>
         ${(item.questions || []).map((q, qIdx) => `
           <div class="q-box" style="margin-top:10px;">
-            <div dir="auto"><strong>س${qIdx + 1}:</strong> ${escapeHtml(q.question)}</div>
-            ${Array.isArray(q.options) && q.options.length ? `<div class="hint" dir="auto">الخيارات: ${q.options.map((o) => escapeHtml(o)).join(" — ")}</div>` : ""}
-            <div style="margin-top:4px;" dir="auto">الإجابة النموذجية: <span class="ok">${escapeHtml(q.correctAnswer || "اختيارية")}</span></div>
+            <div dir="auto"><strong>س${qIdx + 1}:</strong> ${escapeHtml(formatQuestionForStudentDisplay(q))}</div>
+            ${Array.isArray(q.options) && q.options.length ? `<div class="hint" dir="auto">الخيارات: ${q.options.map((o) => escapeHtml(stripCorrectMarkerFromText(o))).join(" — ")}</div>` : ""}
+            <div style="margin-top:4px;" dir="auto">الجواب النموذجي (لك فقط): <span class="ok">${escapeHtml(stripCorrectMarkerFromText(q.correctAnswer) || "اختياري")}</span></div>
           </div>
         `).join("")}
       </div>
@@ -2597,13 +2774,13 @@ ${scientificText.slice(0, 12000)}
     if (!rec) return;
     document.getElementById("studentDetailsBox").innerHTML = `
       <div class="q-box" style="background:#f5f9ff;">
-        <h3>تفاصيل تقييم الطالب: ${escapeHtml(rec.studentName)} (${escapeHtml(rec.sectionFull)} • الرمز: ${escapeHtml(rec.studentCode)})</h3>
+        <h3>تفاصيل تقييم الطالب (مرجع المدرس): ${escapeHtml(rec.studentName)} (${escapeHtml(rec.sectionFull)} • الرمز: ${escapeHtml(rec.studentCode)})</h3>
         <p class="hint">التاريخ: ${escapeHtml(selectedDateKey)} • الدرجة: <strong>${rec.score} / ${rec.total}</strong> • التقييم: <strong class="ok">${escapeHtml(rec.evaluation)}</strong></p>
         ${(rec.details || []).map((d, i) => `
           <div class="q-box" style="margin-top:8px;">
             <div dir="auto"><strong>س${i + 1}:</strong> ${escapeHtml(d.question)}</div>
             <div dir="auto">إجابة الطالب: <span class="${d.isCorrect ? "ok" : "bad"}">${escapeHtml(d.studentAnswer || "لم يجب")}</span></div>
-            <div dir="auto">الإجابة النموذجية: <span class="ok">${escapeHtml(d.correctAnswer || "اختيارية (غير محددة)")}</span></div>
+            <div dir="auto">الجواب الصحيح / النقاط / التعريف (لك فقط): <span class="ok">${escapeHtml(stripCorrectMarkerFromText(d.correctAnswer) || "اختياري (غير محدد)")}</span></div>
             ${d.aiFeedback ? `<div class="hint" dir="auto">${escapeHtml(d.aiFeedback)}</div>` : ""}
           </div>
         `).join("")}
@@ -2757,12 +2934,13 @@ ${scientificText.slice(0, 12000)}
       quizArea.innerHTML = `
         <h3 style="margin-top:16px;">أسئلة الاختبار اليومي (${escapeHtml(currentLoadedSessionDateKey)}) — ${escapeHtml(authCheck.profile.sectionFull)}</h3>
         ${currentLoadedQuestions.map((item, idx) => {
-          const typeLabel = getQuestionTypeLabel(item);
+          const displayedQuestion = formatQuestionForStudentDisplay(item);
           if (isChoiceQuestion(item)) {
+            const cleanOpts = (item.options || []).map((o) => stripCorrectMarkerFromText(o)).filter(Boolean);
             return `
               <div class="q-box">
-                <div dir="auto"><strong>س${idx + 1} (${escapeHtml(typeLabel)}):</strong> ${escapeHtml(item.question)}</div>
-                ${(item.options || []).map((opt) => `
+                <div dir="auto"><strong>س${idx + 1}:</strong> ${escapeHtml(displayedQuestion)}</div>
+                ${cleanOpts.map((opt) => `
                   <label class="option-label" dir="auto">
                     <input type="radio" name="q_${idx}" value="${escapeAttr(opt)}" />
                     <span dir="auto">${escapeHtml(opt)}</span>
@@ -2772,13 +2950,28 @@ ${scientificText.slice(0, 12000)}
             `;
           }
 
+          if (item.type === "fill") {
+            return `
+              <div class="q-box">
+                <div dir="auto"><strong>س${idx + 1}:</strong> ${escapeHtml(displayedQuestion)}</div>
+                <div class="three-col-grid" style="margin-top:8px;">
+                  <input type="text" id="q_fill_${idx}_0" dir="auto" placeholder="الفراغ الأول" />
+                  <input type="text" id="q_fill_${idx}_1" dir="auto" placeholder="الفراغ الثاني" />
+                  <input type="text" id="q_fill_${idx}_2" dir="auto" placeholder="الفراغ الثالث" />
+                </div>
+              </div>
+            `;
+          }
+
           const placeholderTxt = item.type === "enum"
-            ? "اكتب النقاط المطلوبة..."
-            : "اكتب إجابتك أو عبّر عن المعنى بأسلوبك...";
+            ? "اكتب نقاط التعداد المطلوبة..."
+            : item.type === "def"
+              ? "اكتب التعريف..."
+              : "اكتب إجابتك...";
 
           return `
             <div class="q-box">
-              <div dir="auto"><strong>س${idx + 1} (${escapeHtml(typeLabel)}):</strong> ${escapeHtml(item.question)}</div>
+              <div dir="auto"><strong>س${idx + 1}:</strong> ${escapeHtml(displayedQuestion)}</div>
               <textarea class="fill-answer-input" id="q_text_${idx}" dir="auto" style="min-height:85px;" placeholder="${escapeAttr(placeholderTxt)}"></textarea>
             </div>
           `;
@@ -2808,7 +3001,12 @@ ${scientificText.slice(0, 12000)}
 
       if (isChoiceQuestion(item)) {
         const checked = document.querySelector(`input[name="q_${idx}"]:checked`);
-        studentAnswer = checked ? checked.value : "";
+        studentAnswer = checked ? stripCorrectMarkerFromText(checked.value) : "";
+      } else if (item.type === "fill") {
+        const b0 = (document.getElementById(`q_fill_${idx}_0`)?.value || "").trim();
+        const b1 = (document.getElementById(`q_fill_${idx}_1`)?.value || "").trim();
+        const b2 = (document.getElementById(`q_fill_${idx}_2`)?.value || "").trim();
+        studentAnswer = [b0, b1, b2].filter(Boolean).join(" | ");
       } else {
         const textEl = document.getElementById(`q_text_${idx}`);
         studentAnswer = textEl ? textEl.value.trim() : "";
@@ -2819,9 +3017,9 @@ ${scientificText.slice(0, 12000)}
       else wrongCount++;
 
       details.push({
-        question: item.question,
+        question: formatQuestionForStudentDisplay(item),
         studentAnswer,
-        correctAnswer: item.correctAnswer || "",
+        correctAnswer: stripCorrectMarkerFromText(item.correctAnswer || ""),
         isCorrect: graded.isCorrect,
         aiFeedback: graded.aiFeedback
       });
@@ -2878,3 +3076,4 @@ ${scientificText.slice(0, 12000)}
 </script>
 </body>
 </html>
+
