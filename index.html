@@ -1,4 +1,4 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -804,10 +804,6 @@
     getFirestore, collection, addDoc, getDocs, doc, setDoc, getDoc, deleteDoc, query, where, onSnapshot
   } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
-  // ضع مفتاح Gemini AI هنا ليُستخدم تلقائياً في الخلفية دون إظهاره في الواجهة:
-  const DEFAULT_GEMINI_KEY = "";
-  const GEMINI_MODEL_ID = "gemini-4-hydrogen";
-
   const firebaseConfig = {
     apiKey: "AIzaSyBva-PVCIShNhrMNR_vYEjKqRaJgO9dnXc",
     authDomain: "attendancesystem-b8e6b.firebaseapp.com",
@@ -845,10 +841,6 @@
     "الخامس - ب": []
   };
   let currentDisplayedRows = [];
-
-  function sanitizeApiKey(raw) {
-    return String(raw ?? "").replace(/\s+/g, "").trim();
-  }
 
   function applyTeacherLockUI() {
     document.getElementById("teacherLockGate").style.display = isTeacherUnlocked ? "none" : "block";
@@ -1230,92 +1222,63 @@
     }
   };
 
-  async function generateStrictLectureQuestions(apiKey, lectureText, count, sectionFull) {
-    const prompt = `
-أنت مولّد أسئلة اختبار صارم لمادة الحاسوب للصف (${sectionFull}) ومقيّد تماماً بنص المحاضرة أدناه.
+  function generateLocalQuestionsFromLecture(lectureText, count, sectionFull) {
+    const rawUnits = lectureText
+      .split(/[\n\r.،؛:!؟]+/)
+      .map((s) => s.replace(/\s+/g, " ").trim())
+      .filter((s) => s.length >= 18);
 
-القواعد الإلزامية:
-1. استخرج (${count}) أسئلة مع خياراتها وإجاباتها الصحيحة حصراً ومن داخل "نص المحاضرة" فقط.
-2. يُمنع إضافة أي معلومة من خارج النص.
-3. اجعل صياغة كل سؤال وخياراته واضحة ومباشرة للطالب.
-4. أرفق اقتباساً من النص في sourceQuote لكل سؤال.
+    const uniqueUnits = Array.from(new Set(rawUnits));
+    if (!uniqueUnits.length) return [];
 
-نص المحاضرة:
-"""
-${lectureText}
-"""
-`;
+    const distractorsPool = uniqueUnits.filter((u) => u.length >= 14);
+    const questions = [];
 
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(GEMINI_MODEL_ID)}:generateContent?key=${encodeURIComponent(apiKey)}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: {
-            temperature: 0.1,
-            responseMimeType: "application/json",
-            responseSchema: {
-              type: "OBJECT",
-              properties: {
-                questions: {
-                  type: "ARRAY",
-                  items: {
-                    type: "OBJECT",
-                    properties: {
-                      question: { type: "STRING" },
-                      options: { type: "ARRAY", items: { type: "STRING" } },
-                      correctAnswer: { type: "STRING" },
-                      sourceQuote: { type: "STRING" }
-                    },
-                    required: ["question", "options", "correctAnswer", "sourceQuote"]
-                  }
-                }
-              },
-              required: ["questions"]
-            }
-          }
-        })
+    for (let i = 0; i < count; i++) {
+      const unit = uniqueUnits[i % uniqueUnits.length];
+      const words = unit.split(" ").filter((w) => w.length >= 2);
+      const snippet = words.length > 9 ? words.slice(0, 9).join(" ") + "..." : unit;
+
+      const others = distractorsPool
+        .filter((d) => d !== unit)
+        .sort(() => Math.random() - 0.5)
+        .slice(0, 3);
+
+      while (others.length < 3) {
+        others.push(`عبارة غير واردة في جزء (${others.length + 1}) من محاضرة ${sectionFull}`);
       }
-    );
 
-    const data = await response.json();
-    if (!response.ok) {
-      throw new Error(data.error?.message || "تعذر الاتصال بـ Gemini API");
+      const options = [unit, ...others.slice(0, 3)].sort(() => Math.random() - 0.5);
+
+      questions.push({
+        question: `أي من العبارات التالية وردت في محاضرة (${sectionFull}) حول: "${snippet}"؟`,
+        options,
+        correctAnswer: unit,
+        sourceQuote: unit
+      });
     }
 
-    const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '{"questions":[]}';
-    const parsed = JSON.parse(rawText);
-    return (parsed.questions || [])
-      .filter((q) => Array.isArray(q.options) && q.options.length >= 2 && q.question && q.correctAnswer)
-      .slice(0, count);
+    return questions;
   }
 
   window.createSessionFromLecture = async function () {
     const statusEl = document.getElementById("teacherStatus");
-    const apiKey = sanitizeApiKey(DEFAULT_GEMINI_KEY);
     const sectionFull = document.getElementById("sessionSection").value;
     const pin = document.getElementById("sessionPin").value.trim();
     const count = Number(document.getElementById("qCount").value) || 5;
     const lectureText = document.getElementById("lectureText").value.trim();
-
-    if (!apiKey) {
-      statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">يرجى وضع مفتاح Gemini AI داخل DEFAULT_GEMINI_KEY في الكود.</span></div>`;
-      return;
-    }
 
     if (!pin || !lectureText) {
       statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">يرجى إدخال رمز الجلسة ونص المحاضرة.</span></div>`;
       return;
     }
 
-    statusEl.innerHTML = `<div class="info-callout"><span class="info-badge-circle">⏳</span><span>جاري توليد الأسئلة اليومية من محاضرة مادة الحاسوب...</span></div>`;
+    statusEl.innerHTML = `<div class="info-callout"><span class="info-badge-circle">⏳</span><span>جاري توليد الأسئلة محلياً من نص المحاضرة وحفظ الجلسة...</span></div>`;
 
     try {
-      const questions = await generateStrictLectureQuestions(apiKey, lectureText, count, sectionFull);
+      const questions = generateLocalQuestionsFromLecture(lectureText, count, sectionFull);
       if (!questions.length) {
-        statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">لم يتم توليد أسئلة من النص المدخل.</span></div>`;
+        statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">النص قصير جداً ولا يحتوي على عبارات كافية لتوليد الأسئلة.</span></div>`;
         return;
       }
 
@@ -1340,7 +1303,7 @@ ${lectureText}
       updateSelectedDayBanner();
       window.watchAttendance();
 
-      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم حفظ الامتحان اليومي (${pin}) لشعبة (${escapeHtml(sectionFull)}) بتاريخ (${dateKey}) وعدد الأسئلة: ${questions.length}</span></div>`;
+      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم توليد وحفظ الامتحان اليومي (${pin}) محلياً لشعبة (${escapeHtml(sectionFull)}) بعدد (${questions.length}) أسئلة.</span></div>`;
     } catch (err) {
       statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">خطأ: ${escapeHtml(err.message)}</span></div>`;
     }
@@ -1894,3 +1857,4 @@ ${lectureText}
 </script>
 </body>
 </html>
+
