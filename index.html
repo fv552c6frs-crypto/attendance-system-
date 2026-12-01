@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -1174,6 +1174,21 @@
       return [...tok].reverse().join("");
     }
 
+    function joinSplitArabicChars(str) {
+      let out = str;
+      for (let pass = 0; pass < 6; pass++) {
+        out = out.replace(/([\u0600-\u06FF])\s+([\u0600-\u06FF])(?=(?:\s|$|[^\u0600-\u06FF]|[\u0600-\u06FF]))/g, (match, a, b, offset, full) => {
+          const prevChar = full[offset - 1] || "";
+          const nextChar = full[offset + match.length] || "";
+          if ((a === "و" || a === "ف" || a === "ب" || a === "ل" || a === "ك") && prevChar === " " && (nextChar === " " || nextChar === "")) {
+            return match;
+          }
+          return a + b;
+        });
+      }
+      return out;
+    }
+
     return input
       .split(/\n+/)
       .map((line) => {
@@ -1182,7 +1197,6 @@
 
         const rawTokens = cleanLine.split(" ");
         const arabicCount = rawTokens.filter(isMostlyArabicToken).length;
-
         if (arabicCount === 0) return cleanLine;
 
         const charFixedTokens = rawTokens.map((tok) => {
@@ -1196,11 +1210,7 @@
           return noDiacritics;
         });
 
-        let merged = charFixedTokens.join(" ");
-        merged = merged
-          .replace(/(?:^|\s)([\u0600-\u06FF])(?=\s+[\u0600-\u06FF](?:\s|$))/g, "$1")
-          .replace(/([\u0600-\u06FF])\s+([\u0600-\u06FF])(?=\s+[\u0600-\u06FF])/g, "$1$2")
-          .replace(/([\u0600-\u06FF])\s+([\u0600-\u06FF])(?=\s|$)/g, "$1$2");
+        let merged = joinSplitArabicChars(charFixedTokens.join(" "));
 
         const words = merged.split(/\s+/).filter(Boolean);
         const reversedWords = [...words].reverse();
@@ -1209,12 +1219,13 @@
         const normalHits = words.filter((w) => commonStarts.some((p) => w.startsWith(p))).length;
         const reversedHits = reversedWords.filter((w) => commonStarts.some((p) => w.startsWith(p))).length;
 
-        const chosenWords = reversedHits >= normalHits && words.length > 1 ? reversedWords : words;
+        const chosenWords = reversedHits > normalHits && words.length > 1 ? reversedWords : words;
 
-        return chosenWords
-          .join(" ")
+        return joinSplitArabicChars(chosenWords.join(" "))
           .replace(/\s+([،؛:.!؟)\]])/g, "$1")
-          .replace(/([(\[])\s+/g, "$1");
+          .replace(/([(\[])\s+/g, "$1")
+          .replace(/\s{2,}/g, " ")
+          .trim();
       })
       .join("\n\n")
       .replace(/\n{3,}/g, "\n\n")
@@ -1813,6 +1824,7 @@
         attendedAt: new Date().toISOString()
       }, { merge: true });
 
+      if (pin) currentLoadedPin = pin;
       currentAttendanceDocId = attDocId;
       statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم تسجيل حضورك بنجاح ليوم (${escapeHtml(dayInfo.dayName)} — ${dateKey}).</span></div>`;
     } catch (err) {
@@ -1823,6 +1835,11 @@
   window.loadStudentQuiz = async function () {
     const quizArea = document.getElementById("studentQuizArea");
     document.getElementById("studentResultArea").innerHTML = "";
+    const pinInputEl = document.getElementById("studentPin");
+    if (!pinInputEl.value.trim() && currentLoadedPin) {
+      pinInputEl.value = currentLoadedPin;
+    }
+
     const { name, grade, branch, sectionFull, personalCode, pin } = readStudentFormData();
 
     if (!name || !personalCode || !pin) {
@@ -1968,4 +1985,3 @@
 </script>
 </body>
 </html>
-
