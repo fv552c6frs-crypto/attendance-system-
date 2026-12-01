@@ -930,7 +930,7 @@
         <div class="field-row">
           <div class="field-row-label-group">
             <span class="field-icon">🏫</span>
-            <span class="field-label-text">الصف والشعبة الخاصة بالجلسة</span>
+            <span class="field-label-text">الصف والشعبة الخاصة بالجلسة اليومية</span>
           </div>
           <div class="field-control-group">
             <select id="sessionSection" onchange="syncSectionSelection(this.value)">
@@ -974,14 +974,14 @@
 
         <div class="info-callout">
           <span class="info-badge-circle">i</span>
-          <span>يتم استخراج النص ومعالجة الحروف العربية في PDF تلقائياً وإضافته إلى مربع المحاضرة أدناه، ويمكنك الكتابة أو الإضافة أو التعديل يدوياً في أي وقت مع توليد الأسئلة حصراً من المحاضرة المرفقة.</span>
+          <span>كل امتحان يومي يُربط تلقائياً بتاريخ اليوم والشعبة لضمان عدم تداخله مع امتحان يوم سابق حتى لو تكرر الرمز، مع توليد الأسئلة حصراً من نص المحاضرة المرفقة.</span>
         </div>
 
         <label>نص محاضرة الحاسوب (ملف مرفوع + نص إضافي مكتوب)</label>
         <textarea id="lectureText" placeholder="ارفع ملف المحاضرة أو اكتب/الصق نص مادة الحاسوب هنا، ويمكنك إضافة أي نص أو ملاحظة إضافية..."></textarea>
 
         <div class="row-actions">
-          <button type="button" class="primary-cta" id="generateBtn" onclick="createSessionFromLecture()">▶ ابدأ توليد الأسئلة وحفظ الجلسة</button>
+          <button type="button" class="primary-cta" id="generateBtn" onclick="createSessionFromLecture()">▶ ابدأ توليد الأسئلة وحفظ الجلسة اليومية</button>
           <button type="button" class="secondary-soft" onclick="clearLectureText()">مسح نص المحاضرة</button>
         </div>
         <div id="teacherStatus"></div>
@@ -996,7 +996,7 @@
         <div class="field-row">
           <div class="field-row-label-group">
             <span class="field-icon">📆</span>
-            <span class="field-label-text">تاريخ اليوم للاطلاع أو التقييم المستقبلي</span>
+            <span class="field-label-text">تاريخ اليوم للاطلاع أو التقييم</span>
           </div>
           <div class="field-control-group">
             <input type="date" id="archiveDatePicker" onchange="onArchiveDateChange()" />
@@ -1019,7 +1019,7 @@
           <span id="selectedDayBanner">سجل اليوم الحالي قيد التحميل...</span>
         </div>
 
-        <label>اختر الشعبة لعرض قائمتها الدائمة وسجلها المستقل (الرابع أ، الرابع ب، الخامس أ، الخامس ب)</label>
+        <label>اختر الشعبة لعرض قائمتها الدائمة وسجلها اليومي المستقل (الرابع أ، الرابع ب، الخامس أ، الخامس ب)</label>
         <div class="section-pills" id="sectionPills">
           <button type="button" class="section-pill active" data-section="الرابع - أ" onclick="selectTeacherSection('الرابع - أ')">الصف الرابع — شعبة أ</button>
           <button type="button" class="section-pill" data-section="الرابع - ب" onclick="selectTeacherSection('الرابع - ب')">الصف الرابع — شعبة ب</button>
@@ -1035,7 +1035,7 @@
         </div>
 
         <div class="quick-add-box">
-          <label style="margin-top:0;">إضافة طالب إلى السجل الدائم للشعبة الحالية (يظهر في كل امتحان من أي جهاز)</label>
+          <label style="margin-top:0;">إضافة طالب إلى السجل الدائم للشعبة الحالية (يظهر في كل امتحان يومي من أي جهاز)</label>
           <div class="quick-add-grid">
             <input type="text" id="manualStudentName" placeholder="الاسم الثلاثي للطالب" />
             <input type="text" id="manualStudentCode" placeholder="الرمز الخاص (مثال: CS-402)" />
@@ -1079,7 +1079,7 @@
   <div id="studentPanel" style="display:none;">
     <section class="panel-card">
       <div class="section-header-bar">
-        <h2 class="section-header-title">واجهة الطالب — التسجيل والحضور والاختبار منفصلة</h2>
+        <h2 class="section-header-title">واجهة الطالب — التسجيل والحضور والاختبار اليومي</h2>
         <span>🧑‍🎓</span>
       </div>
 
@@ -1159,12 +1159,12 @@
 
       <div class="sub-stage-card">
         <div class="sub-stage-header">
-          <h3 class="sub-stage-title">ثالثاً: بدء الاختبار وإرسال الإجابات (مستقل)</h3>
+          <h3 class="sub-stage-title">ثالثاً: بدء الاختبار اليومي وإرسال الإجابات (مستقل)</h3>
           <span class="chip chip-eval">الخطوة 3</span>
         </div>
 
         <div class="row-actions">
-          <button type="button" class="primary-cta" onclick="loadStudentQuiz()">▶ بدء الاختبار فقط</button>
+          <button type="button" class="primary-cta" onclick="loadStudentQuiz()">▶ بدء الاختبار اليومي</button>
         </div>
 
         <div id="studentQuizArea"></div>
@@ -1206,6 +1206,7 @@
   let isTeacherUnlocked = false;
   let currentLoadedQuestions = [];
   let currentLoadedPin = "";
+  let currentLoadedSessionDateKey = "";
   let currentAttendanceDocId = "";
   let currentStudentProfile = { name: "", grade: "الرابع", branch: "أ", sectionFull: "الرابع - أ", personalCode: "" };
   let activeTeacherSection = "الرابع - أ";
@@ -1474,7 +1475,7 @@
   function updateSelectedDayBanner() {
     const info = formatArabicDayAndDate(selectedDateKey);
     document.getElementById("selectedDayBanner").textContent =
-      `سجل اليوم المختار: ${info.dayName} — ${info.formattedDate} (${selectedDateKey}) • الشعبة الدائمة: ${activeTeacherSection}`;
+      `سجل اليوم المختار: ${info.dayName} — ${info.formattedDate} (${selectedDateKey}) • الشعبة: ${activeTeacherSection}`;
   }
 
   window.onArchiveDateChange = function () {
@@ -1743,7 +1744,7 @@ ${lectureText}
     }
 
     localStorage.setItem(GEMINI_STORAGE_KEY, apiKey);
-    statusEl.innerHTML = `<div class="info-callout"><span class="info-badge-circle">⏳</span><span>جاري توليد الأسئلة الواضحة حصراً من محاضرة مادة الحاسوب...</span></div>`;
+    statusEl.innerHTML = `<div class="info-callout"><span class="info-badge-circle">⏳</span><span>جاري توليد الأسئلة اليومية الواضحة حصراً من محاضرة مادة الحاسوب...</span></div>`;
 
     try {
       const questions = await generateStrictLectureQuestions(apiKey, lectureText, count, sectionFull);
@@ -1754,12 +1755,14 @@ ${lectureText}
 
       const dateKey = getTodayDateKey();
       const dayInfo = formatArabicDayAndDate(dateKey);
+      const sessionKey = `${dateKey}__${sectionFull}__${pin}`;
 
       await addDoc(collection(db, "sessions"), {
         pin,
         sectionFull,
         dateKey,
         dayName: dayInfo.dayName,
+        sessionKey,
         createdAt: new Date().toISOString(),
         questions
       });
@@ -1771,7 +1774,7 @@ ${lectureText}
       updateSelectedDayBanner();
       window.watchAttendance();
 
-      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم حفظ الجلسة (${pin}) للشعبة (${escapeHtml(sectionFull)}) بتاريخ (${dateKey}) وعدد الأسئلة المعتمدة: ${questions.length}</span></div>`;
+      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم حفظ الامتحان اليومي (${pin}) لشعبة (${escapeHtml(sectionFull)}) بتاريخ (${dateKey}) وعدد الأسئلة المعتمدة: ${questions.length}</span></div>`;
     } catch (err) {
       statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">خطأ: ${escapeHtml(err.message)}</span></div>`;
     }
@@ -1811,7 +1814,6 @@ ${lectureText}
     }
   };
 
-  // حذف فردي كامل للطالب (من سجل الشعبة الدائم ومن سجلات الحضور والنتائج)
   window.deleteStudentIndividual = async function (rowIndex) {
     const rec = currentDisplayedRows[rowIndex];
     if (!rec) return;
@@ -1849,7 +1851,6 @@ ${lectureText}
     }
   };
 
-  // حذف الشعبة بالكامل (كل طلابها وحضورها ونتائجها)
   window.deleteEntireSection = async function () {
     const statusEl = document.getElementById("manualAddStatus");
     const targetSection = activeTeacherSection;
@@ -2355,7 +2356,7 @@ ${lectureText}
       return;
     }
 
-    quizArea.innerHTML = `<div class="info-callout"><span class="info-badge-circle">⏳</span><span>جاري تحميل أسئلة الاختبار...</span></div>`;
+    quizArea.innerHTML = `<div class="info-callout"><span class="info-badge-circle">⏳</span><span>جاري تحميل أسئلة الاختبار اليومي...</span></div>`;
 
     try {
       const authCheck = await registerOrVerifyStudentProfile(name, grade, branch, personalCode);
@@ -2364,6 +2365,7 @@ ${lectureText}
         return;
       }
 
+      const todayKey = getTodayDateKey();
       const q = query(collection(db, "sessions"), where("pin", "==", pin));
       const snap = await getDocs(q);
       if (snap.empty) {
@@ -2371,15 +2373,26 @@ ${lectureText}
         return;
       }
 
-      const sessionData = snap.docs[0].data();
-      const allQuestions = sessionData.questions || [];
+      const matchingSessions = snap.docs
+        .map((d) => ({ id: d.id, ...d.data() }))
+        .filter((s) => normalizeSectionName(s.sectionFull, s.grade, s.branch) === sectionFull)
+        .sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+
+      const todaySession = matchingSessions.find((s) => s.dateKey === todayKey) || matchingSessions[0];
+      if (!todaySession) {
+        quizArea.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">لا يوجد امتحان مخصص لشعبة (${escapeHtml(sectionFull)}) بهذا الرمز اليوم.</span></div>`;
+        return;
+      }
+
+      const allQuestions = todaySession.questions || [];
       currentLoadedQuestions = [...allQuestions].sort(() => Math.random() - 0.5);
       currentLoadedPin = pin;
+      currentLoadedSessionDateKey = todaySession.dateKey || todayKey;
       currentStudentProfile = authCheck.profile;
-      currentAttendanceDocId = buildAttendanceDocId(getTodayDateKey(), sectionFull, personalCode, name);
+      currentAttendanceDocId = buildAttendanceDocId(currentLoadedSessionDateKey, sectionFull, personalCode, name);
 
       quizArea.innerHTML = `
-        <h3 style="margin-top:16px;">أسئلة الاختبار — ${escapeHtml(authCheck.profile.sectionFull)}</h3>
+        <h3 style="margin-top:16px;">أسئلة الاختبار اليومي (${escapeHtml(currentLoadedSessionDateKey)}) — ${escapeHtml(authCheck.profile.sectionFull)}</h3>
         ${currentLoadedQuestions.map((item, idx) => `
           <div class="q-box">
             <div><strong>س${idx + 1}:</strong> ${escapeHtml(item.question)}</div>
@@ -2430,7 +2443,7 @@ ${lectureText}
     const total = currentLoadedQuestions.length;
     const score = correctCount;
     const evaluation = computeEvaluationLabel(score, total);
-    const dateKey = getTodayDateKey();
+    const dateKey = currentLoadedSessionDateKey || getTodayDateKey();
     const dayInfo = formatArabicDayAndDate(dateKey);
     const attDocId = currentAttendanceDocId || buildAttendanceDocId(dateKey, profile.sectionFull, profile.personalCode, profile.name);
 
@@ -2456,7 +2469,7 @@ ${lectureText}
     document.getElementById("studentQuizArea").innerHTML = "";
     document.getElementById("studentResultArea").innerHTML = `
       <div class="q-box" style="margin-top:14px; background:#f5f9ff;">
-        <h3>تم حفظ نتيجة الاختبار والتقييم بنجاح</h3>
+        <h3>تم حفظ نتيجة الاختبار اليومي والتقييم بنجاح</h3>
         <p>الطالب: <strong>${escapeHtml(profile.name)}</strong> • الشعبة: <strong>${escapeHtml(profile.sectionFull)}</strong> • الرمز: <strong>${escapeHtml(profile.personalCode)}</strong></p>
         <p>اليوم والتاريخ: <strong>${escapeHtml(dayInfo.dayName)} — ${dateKey}</strong></p>
         <p>الدرجة: <strong>${score} / ${total}</strong> • التقييم: <span class="ok">${escapeHtml(evaluation)}</span></p>
