@@ -579,7 +579,7 @@
     <div id="teacherUnlockedContent" style="display:none;">
       <section class="panel-card">
         <div class="section-header-bar">
-          <h2 class="section-header-title">إعداد الجلسة وتوليد الأسئلة من المحاضرة (ذكاء اصطناعي مضمّن)</h2>
+          <h2 class="section-header-title">إعداد الجلسة وتوليد الأسئلة والأجوبة تلقائياً من الملخص والمحاضرة</h2>
           <button type="button" class="small-btn secondary-soft" onclick="lockTeacherPanel()">🔒 قفل اللوحة</button>
         </div>
 
@@ -624,7 +624,7 @@
             <span class="field-label-text">عدد الأسئلة المطلوبة لكل طالب</span>
           </div>
           <div class="field-control-group">
-            <input type="number" id="qCount" value="5" min="0" max="25" />
+            <input type="number" id="qCount" value="5" min="1" max="25" />
           </div>
         </div>
 
@@ -635,8 +635,9 @@
           </div>
           <div class="field-control-group">
             <select id="questionMode">
-              <option value="mixed">مختلط (أسئلة فهم وتعريف + اختيارات + فراغات)</option>
-              <option value="open">أسئلة فهم وتعريف حر (تصحيح ذكي حسب القصد)</option>
+              <option value="mixed">مختلط (تعريف + تعداد + فراغات + اختيارات)</option>
+              <option value="def">تعريفات ومفاهيم علمية</option>
+              <option value="enum">تعداد ونقاط علمية</option>
               <option value="fill">فراغات إجابية</option>
               <option value="mcq">اختيارات من متعدد</option>
             </select>
@@ -645,136 +646,22 @@
 
         <div class="field-row">
           <div class="field-row-label-group">
-            <span class="field-icon">🎯</span>
-            <span class="field-label-text">بداية الموضوع الفعلي (اختياري — لتجاهل الغلاف والبدء من هذا السطر)</span>
-          </div>
-          <div class="field-control-group">
-            <input type="text" id="sessionTopicStart" placeholder="مثال: أنظمة التشغيل" />
-          </div>
-        </div>
-
-        <div class="field-row">
-          <div class="field-row-label-group">
             <span class="field-icon">☁️</span>
-            <span class="field-label-text">رفع ملف المحاضرة (PDF أو Word .docx أو TXT — يستبدل النص القديم)</span>
+            <span class="field-label-text">رفع ملف المحاضرة أو الملخص (PDF أو Word .docx أو TXT)</span>
           </div>
           <div class="field-control-group">
             <input type="file" id="lectureFile" accept=".pdf,.docx,.txt" onchange="handleLectureFileUpload(event)" />
           </div>
         </div>
 
-        <label>نص محاضرة الحاسوب (يُحدَّث تلقائياً عند رفع ملف جديد أو إدخال نص جديد)</label>
-        <textarea id="lectureText" placeholder="ارفع ملف المحاضرة أو اكتب/الصق نص مادة الحاسوب هنا..."></textarea>
+        <div id="autoExtractionSummaryBox"></div>
 
-        <!-- قسم إضافة الأسئلة الكتابية اليدوية مع إجابة اختيارية من قائمة -->
-        <div class="sub-stage-card" id="customQuestionsBuilder">
-          <div class="sub-stage-header">
-            <h3 class="sub-stage-title">✍️ إضافة أسئلة كتابية للجلسة (الجواب اختياري — ولا يظهر أمام الطالب)</h3>
-            <span class="chip chip-eval"><span id="customQuestionsCount">0</span> سؤال مضاف</span>
-          </div>
-
-          <div class="field-row">
-            <div class="field-row-label-group">
-              <span class="field-icon">📌</span>
-              <span class="field-label-text">نوع السؤال (يظهر قبل السؤال للطالب والمدرس)</span>
-            </div>
-            <div class="field-control-group">
-              <select id="customQType" onchange="onCustomQTypeChange()">
-                <option value="mcq">اختيارات (3 خيارات)</option>
-                <option value="fill">فراغات (3 فراغات)</option>
-                <option value="enum">تعداد</option>
-                <option value="def">تعريف</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="field-row">
-            <div class="field-row-label-group">
-              <span class="field-icon">📋</span>
-              <span class="field-label-text">إدخال الجواب اختياري؟</span>
-            </div>
-            <div class="field-control-group">
-              <select id="customAnswerMode" onchange="onCustomAnswerModeChange()">
-                <option value="optional_with_key">اختياري — سأحدد الجواب الصحيح لي فقط لتصحيح الطالب (مخفي عن الطالب)</option>
-                <option value="optional_blank">اختياري — أترك الجواب فارغاً الآن وأقيّم إجابة الطالب لاحقاً</option>
-              </select>
-            </div>
-          </div>
-
-          <label id="customQTextLabel">نص السؤال</label>
-          <input type="text" id="customQText" placeholder="مثال: اختر النظام الصحيح أو اكتب نص السؤال..." />
-
-          <div id="customMcqBox" style="margin-top:10px;">
-            <label>الاختيارات الثلاثة (يمكنك وضع عبارة (الاختيار الصحيح) أمام الصحيح أو اختياره من القائمة أدناه)</label>
-            <div class="three-col-grid">
-              <div>
-                <label style="margin-top:0;">الخيار الأول</label>
-                <input type="text" id="customOpt1" placeholder="الخيار الأول" oninput="syncMcqChoiceLabels()" />
-              </div>
-              <div>
-                <label style="margin-top:0;">الخيار الثاني</label>
-                <input type="text" id="customOpt2" placeholder="الخيار الثاني" oninput="syncMcqChoiceLabels()" />
-              </div>
-              <div>
-                <label style="margin-top:0;">الخيار الثالث</label>
-                <input type="text" id="customOpt3" placeholder="الخيار الثالث" oninput="syncMcqChoiceLabels()" />
-              </div>
-            </div>
-            <div id="customMcqCorrectSelectWrap" style="margin-top:8px;">
-              <label>تحديد الجواب الصحيح لك فقط (لا يظهر للطالب)</label>
-              <select id="customMcqCorrectSelect">
-                <option value="">— بدون تحديد جواب صحيح (اختياري) —</option>
-                <option value="1">الخيار الأول (الاختيار الصحيح)</option>
-                <option value="2">الخيار الثاني (الاختيار الصحيح)</option>
-                <option value="3">الخيار الثالث (الاختيار الصحيح)</option>
-              </select>
-            </div>
-          </div>
-
-          <div id="customFillBox" style="display:none; margin-top:10px;">
-            <label>إجابات الفراغات الثلاثة الصحيحة لك فقط لتصحيح الطالب (اختياري — لا تظهر للطالب)</label>
-            <div class="three-col-grid">
-              <div>
-                <label style="margin-top:0;">جواب الفراغ الأول</label>
-                <input type="text" id="customFillAns1" placeholder="اختياري: جواب الفراغ 1" />
-              </div>
-              <div>
-                <label style="margin-top:0;">جواب الفراغ الثاني</label>
-                <input type="text" id="customFillAns2" placeholder="اختياري: جواب الفراغ 2" />
-              </div>
-              <div>
-                <label style="margin-top:0;">جواب الفراغ الثالث</label>
-                <input type="text" id="customFillAns3" placeholder="اختياري: جواب الفراغ 3" />
-              </div>
-            </div>
-          </div>
-
-          <div id="customEnumBox" style="display:none; margin-top:10px;">
-            <label>نقاط التعداد الصحيحة لك فقط لتعرف النقاط وتصحح للطالب (اختياري — لا تظهر للطالب)</label>
-            <textarea id="customEnumAnswers" style="min-height:95px;" placeholder="اختياري: اكتب النقاط الصحيحة للتعداد (كل نقطة في سطر أو مفصولة بفاصلة)"></textarea>
-          </div>
-
-          <div id="customDefBox" style="display:none; margin-top:10px;">
-            <label>نص التعريف الصحيح لك فقط لتصحيح إجابة الطالب (اختياري — لا يظهر للطالب)</label>
-            <textarea id="customDefAnswer" style="min-height:95px;" placeholder="اختياري: اكتب التعريف النموذجي الصحيح ليظهر لك فقط أثناء التصحيح"></textarea>
-          </div>
-
-          <div class="hint" id="customQTypeHint" style="margin-top:8px;">
-            يُعرض نوع السؤال (اختيارات / فراغات / تعداد / تعريف) قبل السؤال، وتبقى الإجابة النموذجية مخفية تماماً عن الطالب.
-          </div>
-
-          <div class="row-actions" style="margin-top:10px;">
-            <button type="button" class="success-soft" onclick="addCustomQuestionToSession()">+ إضافة السؤال إلى الجلسة</button>
-            <button type="button" class="danger-soft" onclick="clearCustomQuestionsList()">مسح الأسئلة المضافة يدوياً</button>
-          </div>
-          <div id="customQStatus" class="hint"></div>
-
-          <div id="customQuestionsListBox" style="margin-top:10px;"></div>
-        </div>
+        <label>الملخص أو المتن العلمي المستخرج (يتقيد النظام حصراً بالمواضيع الواردة هنا)</label>
+        <textarea id="lectureText" placeholder="ارفع ملف المحاضرة أو الملخص وسيقوم النظام تلقائياً بتجاوز الغلاف والصفحات الأولية والرسومات واستخراج المواضيع العلمية..."></textarea>
 
         <div class="row-actions">
-          <button type="button" class="primary-cta" id="generateBtn" onclick="createSessionFromLecture()">▶ توليد الأسئلة والأجوبة وحذف الجلسة القديمة</button>
-          <button type="button" class="secondary-soft" onclick="clearLectureText()">مسح نص المحاضرة والأسئلة القديمة</button>
+          <button type="button" class="primary-cta" id="generateBtn" onclick="createSessionFromLecture()">▶ توليد الأسئلة والأجوبة تلقائياً وحذف الجلسة القديمة</button>
+          <button type="button" class="secondary-soft" onclick="clearLectureText()">مسح المحاضرة والأسئلة القديمة</button>
         </div>
         <div id="teacherStatus"></div>
       </section>
@@ -787,13 +674,13 @@
 
         <div class="info-callout">
           <span class="info-badge-circle">✓</span>
-          <span>عند توليد جلسة جديدة من ملف أو نص جديد، يتم حذف الأسئلة والجلسات القديمة تلقائياً لكي يبدأ الطالب بالمحاضرة الجديدة مباشرة.</span>
+          <span>عند رفع ملف أو توليد جلسة جديدة، يتم استبعاد الغلاف والصفحات الأولية والرسومات تلقائياً وحذف الجلسات القديمة لكي يبدأ الطالب بالمحاضرة الجديدة مباشرة.</span>
         </div>
 
         <div class="field-row">
           <div class="field-row-label-group">
             <span class="field-icon">🏷️</span>
-            <span class="field-label-text">عنوان المحاضرة (اختياري)</span>
+            <span class="field-label-text">عنوان المحاضرة أو الملخص (اختياري)</span>
           </div>
           <div class="field-control-group">
             <input type="text" id="bankLectureTitle" placeholder="مثال: الفصل الثاني — أنظمة التشغيل" />
@@ -802,18 +689,8 @@
 
         <div class="field-row">
           <div class="field-row-label-group">
-            <span class="field-icon">🎯</span>
-            <span class="field-label-text">بداية الموضوع الفعلي داخل الملف (اختياري)</span>
-          </div>
-          <div class="field-control-group">
-            <input type="text" id="bankTopicStart" placeholder="مثال: تعريف نظام التشغيل" />
-          </div>
-        </div>
-
-        <div class="field-row">
-          <div class="field-row-label-group">
             <span class="field-icon">📂</span>
-            <span class="field-label-text">رفع ملف المحاضرة للبنك (PDF أو Word .docx أو TXT)</span>
+            <span class="field-label-text">رفع ملف المحاضرة أو الملخص للبنك (PDF أو Word .docx أو TXT)</span>
           </div>
           <div class="field-control-group">
             <input type="file" id="bankLectureFile" accept=".pdf,.docx,.txt" onchange="handleBankLectureFileUpload(event)" />
@@ -830,8 +707,8 @@
           </div>
         </div>
 
-        <label>نص المحاضرة المراد حفظها في البنك</label>
-        <textarea id="bankLectureText" placeholder="ارفع ملف المحاضرة أو اكتب/الصق نص المحاضرة هنا..."></textarea>
+        <label>الملخص أو المتن العلمي للبنك (يُستخرج تلقائياً عند رفع الملف)</label>
+        <textarea id="bankLectureText" placeholder="ارفع ملف المحاضرة أو الملخص وسيستخرج النظام المواضيع العلمية تلقائياً..."></textarea>
 
         <div class="row-actions">
           <button type="button" class="primary-cta" id="saveBankBtn" onclick="generateAndSaveLectureBank()">✨ توليد الأسئلة وحفظ المحاضرة في البنك بشكل دائم</button>
@@ -1088,7 +965,6 @@
   const db = getFirestore(app);
 
   let isTeacherUnlocked = false;
-  let customSessionQuestions = [];
   let currentLoadedQuestions = [];
   let currentLoadedPin = "";
   let currentLoadedSessionDateKey = "";
@@ -1112,25 +988,25 @@
   let currentDisplayedRows = [];
 
   const ARABIC_SYNONYM_GROUPS = [
-    ["حاسوب", "كمبيوتر", "حاسب", "جهاز", "نظام", "الكتروني", "رقمي"],
-    ["برنامج", "برمجيات", "تطبيق", "سوفتوير", "software", "نظام"],
-    ["معدات", "عتاد", "هاردوير", "hardware", "مكونات", "مادية", "اجهزة"],
-    ["ذاكرة", "حفظ", "تخزين", "مخزن", "خزن", "memory", "storage", "ram", "rom"],
-    ["بيانات", "معلومات", "معطيات", "مدخلات", "مخرجات", "data", "information"],
-    ["معالجة", "يعالج", "تنفيذ", "ينفذ", "تحليل", "processing", "cpu", "معالج"],
-    ["شبكة", "شبكات", "انترنت", "اتصال", "تواصل", "ربط", "network", "internet"],
-    ["ملف", "ملفات", "مجلد", "مستند", "وثيقة", "file", "folder", "document"],
-    ["حماية", "امن", "امان", "تشفير", "خصوصية", "سلامة", "security", "protection"],
-    ["خطا", "خلل", "مشكلة", "عطل", "فيروس", "bug", "error", "virus"],
-    ["واجهة", "شاشة", "عرض", "مظهر", "تصميم", "interface", "display", "screen"],
-    ["ادخال", "يدخل", "كتابة", "لوحة", "مفاتيح", "فارة", "input", "keyboard", "mouse"],
-    ["اخراج", "يخرج", "طباعة", "طابعة", "سماعة", "output", "printer"],
-    ["سرعة", "كفاءة", "اداء", "دقة", "سهولة", "توفير", "ميزة", "فائدة", "اهمية", "مقارنة"],
-    ["يسمح", "يتيح", "يمكن", "يساعد", "يوفر", "يؤدي", "يقوم", "يستخدم", "يستعمل"],
-    ["مختلف", "متعدد", "متنوع", "عدة", "اكثر", "مقارنة", "بديل", "عوضا", "بدلا"],
-    ["تحديث", "تطوير", "تحسين", "تعديل", "تغيير", "تخصيص", "update", "upgrade"],
-    ["نسخة", "اصدار", "نوع", "نمط", "صيغة", "version", "edition", "type"],
-    ["مستخدم", "مستفيد", "شخص", "فرد", "طالب", "مبرمج", "user"],
+    ["حاسوب", "كمبيوتر", "حاسب", "جهاز", "نظام", "الكتروني", "رقمي", "تقني"],
+    ["برنامج", "برمجيات", "تطبيق", "سوفتوير", "software", "نظام", "اداة"],
+    ["معدات", "عتاد", "هاردوير", "hardware", "مكونات", "مادية", "اجهزة", "قطع"],
+    ["ذاكرة", "حفظ", "تخزين", "مخزن", "خزن", "احتفاظ", "memory", "storage", "ram", "rom"],
+    ["بيانات", "معلومات", "معطيات", "مدخلات", "مخرجات", "قيم", "data", "information"],
+    ["معالجة", "يعالج", "تنفيذ", "ينفذ", "تحليل", "تشغيل", "processing", "cpu", "معالج"],
+    ["شبكة", "شبكات", "انترنت", "اتصال", "تواصل", "ربط", "تراسل", "network", "internet"],
+    ["ملف", "ملفات", "مجلد", "مستند", "وثيقة", "صفحة", "file", "folder", "document"],
+    ["حماية", "امن", "امان", "تشفير", "خصوصية", "سلامة", "منع", "security", "protection"],
+    ["خطا", "خلل", "مشكلة", "عطل", "فيروس", "تلف", "bug", "error", "virus"],
+    ["واجهة", "شاشة", "عرض", "مظهر", "تصميم", "نافذة", "interface", "display", "screen"],
+    ["ادخال", "يدخل", "كتابة", "لوحة", "مفاتيح", "فارة", "ماسح", "input", "keyboard", "mouse"],
+    ["اخراج", "يخرج", "طباعة", "طابعة", "سماعة", "عرض", "output", "printer"],
+    ["سرعة", "كفاءة", "اداء", "دقة", "سهولة", "توفير", "ميزة", "فائدة", "اهمية", "مقارنة", "قوة"],
+    ["يسمح", "يتيح", "يمكن", "يساعد", "يوفر", "يؤدي", "يقوم", "يستخدم", "يستعمل", "يعمل", "يهدف"],
+    ["مختلف", "متعدد", "متنوع", "عدة", "اكثر", "مقارنة", "بديل", "عوضا", "بدلا", "انواع", "اصناف"],
+    ["تحديث", "تطوير", "تحسين", "تعديل", "تغيير", "تخصيص", "ضبط", "update", "upgrade"],
+    ["نسخة", "اصدار", "نوع", "نمط", "صيغة", "شكل", "version", "edition", "type"],
+    ["مستخدم", "مستفيد", "شخص", "فرد", "طالب", "مبرمج", "انسان", "user"],
     ["قواعد", "بيانات", "جدول", "جداول", "سجل", "سجلات", "حقل", "database", "sql"]
   ];
 
@@ -1171,10 +1047,6 @@
       .trim();
   }
 
-  function hasCorrectMarkerInText(str) {
-    return /(\(\s*(الاختيار\s*الصحيح|الجواب\s*الصحيح|إجابة\s*صحيحة|صحيح)\s*\)|\[\s*(الاختيار\s*الصحيح|الجواب\s*الصحيح|صحيح)\s*\])/i.test(String(str || ""));
-  }
-
   function formatQuestionForStudentDisplay(q) {
     const typeLabel = getQuestionTypeLabel(q);
     const cleanQ = stripCorrectMarkerFromText(q.question || "");
@@ -1183,204 +1055,6 @@
 
   function isChoiceQuestion(item) {
     return (item.type === "mcq" || item.type === "tf") && Array.isArray(item.options) && item.options.length > 0;
-  }
-
-  window.syncMcqChoiceLabels = function () {
-    const o1 = sanitizeSentenceForQuestion(document.getElementById("customOpt1")?.value || "");
-    const o2 = sanitizeSentenceForQuestion(document.getElementById("customOpt2")?.value || "");
-    const o3 = sanitizeSentenceForQuestion(document.getElementById("customOpt3")?.value || "");
-    const sel = document.getElementById("customMcqCorrectSelect");
-    if (!sel) return;
-    const prevVal = sel.value;
-
-    const cleanO1 = stripCorrectMarkerFromText(o1) || "الخيار الأول";
-    const cleanO2 = stripCorrectMarkerFromText(o2) || "الخيار الثاني";
-    const cleanO3 = stripCorrectMarkerFromText(o3) || "الخيار الثالث";
-
-    sel.innerHTML = `
-      <option value="">— بدون تحديد جواب صحيح (اختياري) —</option>
-      <option value="1">1) ${escapeHtml(cleanO1)} (الاختيار الصحيح)</option>
-      <option value="2">2) ${escapeHtml(cleanO2)} (الاختيار الصحيح)</option>
-      <option value="3">3) ${escapeHtml(cleanO3)} (الاختيار الصحيح)</option>
-    `;
-    if (["1", "2", "3"].includes(prevVal)) {
-      sel.value = prevVal;
-    }
-  };
-
-  window.onCustomAnswerModeChange = function () {
-    const mode = document.getElementById("customAnswerMode")?.value || "optional_with_key";
-    const qType = document.getElementById("customQType")?.value || "mcq";
-    const showKeyInputs = mode === "optional_with_key";
-
-    const mcqSelWrap = document.getElementById("customMcqCorrectSelectWrap");
-    const fillBox = document.getElementById("customFillBox");
-    const enumBox = document.getElementById("customEnumBox");
-    const defBox = document.getElementById("customDefBox");
-
-    if (mcqSelWrap) mcqSelWrap.style.display = (qType === "mcq" && showKeyInputs) ? "block" : "none";
-    if (fillBox) fillBox.style.display = (qType === "fill" && showKeyInputs) ? "block" : "none";
-    if (enumBox) enumBox.style.display = (qType === "enum" && showKeyInputs) ? "block" : "none";
-    if (defBox) defBox.style.display = (qType === "def" && showKeyInputs) ? "block" : "none";
-  };
-
-  window.onCustomQTypeChange = function () {
-    const qType = document.getElementById("customQType").value;
-    const mcqBox = document.getElementById("customMcqBox");
-    const fillBox = document.getElementById("customFillBox");
-    const enumBox = document.getElementById("customEnumBox");
-    const defBox = document.getElementById("customDefBox");
-    const qInput = document.getElementById("customQText");
-    const hintEl = document.getElementById("customQTypeHint");
-
-    mcqBox.style.display = qType === "mcq" ? "block" : "none";
-    fillBox.style.display = qType === "fill" ? "block" : "none";
-    enumBox.style.display = qType === "enum" ? "block" : "none";
-    defBox.style.display = qType === "def" ? "block" : "none";
-
-    if (qType === "mcq") {
-      qInput.placeholder = "مثال: أي من التالي يُعد من وحدات الإدخال؟";
-      hintEl.textContent = "يظهر نوع [اختيارات] قبل السؤال مع 3 خيارات للطالب، وتبقى الإجابة الصحيحة مخفية عنه وتظهر لك فقط.";
-    } else if (qType === "fill") {
-      qInput.placeholder = "مثال: يتكون الحاسوب من _____ و _____ و _____";
-      hintEl.textContent = "يظهر نوع [فراغات] قبل السؤال، ويمكنك إدخال أجوبة الفراغات الثلاثة الصحيحة لك فقط لتصحيح الطالب دون ظهورها له.";
-    } else if (qType === "enum") {
-      qInput.placeholder = "مثال: عدّد أنواع الذاكرة الرئيسية في الحاسوب";
-      hintEl.textContent = "يظهر نوع [تعداد] قبل السؤال، وتكتب نقاط التعداد الصحيحة لك فقط لتظهر لك أثناء التصحيح دون ظهورها للطالب.";
-    } else {
-      qInput.placeholder = "مثال: عرّف نظام التشغيل";
-      hintEl.textContent = "يظهر نوع [تعريف] قبل السؤال، وتكتب التعريف النموذجي لك فقط لتصحيح الطالب دون ظهوره أمامه.";
-    }
-
-    syncMcqChoiceLabels();
-    onCustomAnswerModeChange();
-  };
-
-  window.addCustomQuestionToSession = function () {
-    const qType = document.getElementById("customQType").value;
-    const answerMode = document.getElementById("customAnswerMode").value;
-    const qTextRaw = document.getElementById("customQText").value;
-    const statusEl = document.getElementById("customQStatus");
-
-    const question = sanitizeSentenceForQuestion(qTextRaw);
-    if (!question) {
-      statusEl.innerHTML = `<span class="bad">يرجى كتابة نص السؤال أولاً.</span>`;
-      return;
-    }
-
-    let options = [];
-    let correctAnswer = "";
-    let blankAnswers = [];
-
-    if (qType === "mcq") {
-      const rawOpts = [
-        sanitizeSentenceForQuestion(document.getElementById("customOpt1").value),
-        sanitizeSentenceForQuestion(document.getElementById("customOpt2").value),
-        sanitizeSentenceForQuestion(document.getElementById("customOpt3").value)
-      ];
-      if (rawOpts.filter(Boolean).length < 3) {
-        statusEl.innerHTML = `<span class="bad">يرجى إدخال الخيارات الثلاثة كاملة لسؤال الاختيارات.</span>`;
-        return;
-      }
-
-      const selectedIdxStr = document.getElementById("customMcqCorrectSelect").value;
-      const markedIdx = rawOpts.findIndex((o) => hasCorrectMarkerInText(o));
-      const chosenIdx = selectedIdxStr ? Number(selectedIdxStr) - 1 : markedIdx;
-
-      options = rawOpts.map((o) => stripCorrectMarkerFromText(o));
-      if (answerMode === "optional_with_key" && chosenIdx >= 0 && chosenIdx < options.length) {
-        correctAnswer = options[chosenIdx];
-      }
-    } else if (qType === "fill") {
-      if (answerMode === "optional_with_key") {
-        const f1 = sanitizeSentenceForQuestion(document.getElementById("customFillAns1").value);
-        const f2 = sanitizeSentenceForQuestion(document.getElementById("customFillAns2").value);
-        const f3 = sanitizeSentenceForQuestion(document.getElementById("customFillAns3").value);
-        blankAnswers = [f1, f2, f3].filter(Boolean);
-        if (blankAnswers.length > 0) {
-          correctAnswer = [f1 || "—", f2 || "—", f3 || "—"].join(" | ");
-        }
-      }
-    } else if (qType === "enum") {
-      if (answerMode === "optional_with_key") {
-        correctAnswer = sanitizeSentenceForQuestion(document.getElementById("customEnumAnswers").value);
-      }
-    } else if (qType === "def") {
-      if (answerMode === "optional_with_key") {
-        correctAnswer = sanitizeSentenceForQuestion(document.getElementById("customDefAnswer").value);
-      }
-    }
-
-    customSessionQuestions.push({
-      type: qType,
-      question: stripCorrectMarkerFromText(question),
-      options,
-      blankAnswers,
-      correctAnswer,
-      hideAnswerFromStudent: true,
-      isCustomManual: true
-    });
-
-    document.getElementById("customQText").value = "";
-    document.getElementById("customOpt1").value = "";
-    document.getElementById("customOpt2").value = "";
-    document.getElementById("customOpt3").value = "";
-    document.getElementById("customMcqCorrectSelect").value = "";
-    document.getElementById("customFillAns1").value = "";
-    document.getElementById("customFillAns2").value = "";
-    document.getElementById("customFillAns3").value = "";
-    document.getElementById("customEnumAnswers").value = "";
-    document.getElementById("customDefAnswer").value = "";
-    syncMcqChoiceLabels();
-
-    statusEl.innerHTML = `<span class="ok">✓ تمت إضافة سؤال [${escapeHtml(getQuestionTypeLabel({ type: qType }))}] — الإجابة مخفية عن الطالب وتظهر لك فقط.</span>`;
-    renderCustomQuestionsList();
-  };
-
-  window.removeCustomQuestionItem = function (idx) {
-    customSessionQuestions.splice(idx, 1);
-    renderCustomQuestionsList();
-  };
-
-  window.clearCustomQuestionsList = function () {
-    customSessionQuestions = [];
-    document.getElementById("customQStatus").innerHTML = `<span class="hint">تم مسح الأسئلة المضافة يدوياً.</span>`;
-    renderCustomQuestionsList();
-  };
-
-  function renderCustomQuestionsList() {
-    const badge = document.getElementById("customQuestionsCount");
-    const box = document.getElementById("customQuestionsListBox");
-    if (badge) badge.textContent = String(customSessionQuestions.length);
-    if (!box) return;
-
-    if (!customSessionQuestions.length) {
-      box.innerHTML = `<div class="hint">لم تُضف أسئلة يدوية بعد. يمكنك إضافة سؤال (اختيارات 3 خيارات، فراغات 3 فراغات، تعداد، تعريف) مع إجابة اختيارية مخفية عن الطالب.</div>`;
-      return;
-    }
-
-    box.innerHTML = customSessionQuestions.map((q, idx) => {
-      const typeLabel = getQuestionTypeLabel(q);
-      return `
-        <div class="q-box" style="padding:10px 12px; margin-bottom:8px;">
-          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
-            <div dir="auto">
-              <span class="chip chip-eval">${escapeHtml(typeLabel)}</span>
-              <strong style="margin-right:6px;">س${idx + 1}:</strong> ${escapeHtml(q.question)}
-            </div>
-            <button type="button" class="small-btn danger-soft" onclick="removeCustomQuestionItem(${idx})">حذف</button>
-          </div>
-          ${Array.isArray(q.options) && q.options.length ? `
-            <div class="hint" dir="auto">
-              الخيارات: ${q.options.map((o) => (q.correctAnswer && normalizeArabicText(o) === normalizeArabicText(q.correctAnswer)) ? `<strong>${escapeHtml(o)} (الاختيار الصحيح)</strong>` : escapeHtml(o)).join(" — ")}
-            </div>
-          ` : ""}
-          <div class="hint" dir="auto">
-            مرجع الجواب لك فقط (لا يظهر للطالب): ${q.correctAnswer ? `<span class="ok">${escapeHtml(q.correctAnswer)}</span>` : `<span class="warn">اختياري (غير محدد)</span>`}
-          </div>
-        </div>
-      `;
-    }).join("");
   }
 
   function getGeminiApiKey() {
@@ -1402,51 +1076,96 @@
     return COVER_AND_META_PATTERNS.some((rx) => rx.test(trimmed));
   }
 
-  function stripCoverAndBoilerplate(rawText, topicStartMarker = "") {
-    let text = String(rawText || "").trim();
-    if (!text) return "";
+  function isDrawingOrSymbolNoiseLine(line) {
+    const trimmed = String(line || "").trim();
+    if (!trimmed) return true;
+    const arabicLetters = (trimmed.match(/[\u0600-\u06FF]/g) || []).length;
+    const latinLetters = (trimmed.match(/[a-zA-Z]/g) || []).length;
+    const digits = (trimmed.match(/[0-9٠-٩]/g) || []).length;
+    const nonWord = (trimmed.match(/[^\u0600-\u06FFa-zA-Z0-9٠-٩\s]/g) || []).length;
+    const words = trimmed.split(/\s+/).filter(Boolean);
 
-    const cleanMarker = String(topicStartMarker || "").trim();
-    if (cleanMarker) {
-      const normMarker = normalizeArabicText(cleanMarker);
-      const lines = text.split(/\r?\n/);
-      const lineIdx = lines.findIndex((ln) => normalizeArabicText(ln).includes(normMarker));
-      if (lineIdx !== -1) {
-        text = lines.slice(lineIdx).join("\n");
-      } else {
-        const lowerFull = text.toLowerCase();
-        const pos = lowerFull.indexOf(cleanMarker.toLowerCase());
-        if (pos !== -1) {
-          text = text.slice(pos);
-        }
-      }
+    if (nonWord > arabicLetters + latinLetters && arabicLetters < 4) return true;
+    if (arabicLetters === 0 && latinLetters === 0 && digits > 0 && words.length <= 4) return true;
+    if (words.length === 1 && arabicLetters < 3 && latinLetters < 3) return true;
+    if (words.length >= 3 && words.every((w) => w.length <= 2) && arabicLetters < 6) return true;
+
+    return false;
+  }
+
+  function isScientificContentLine(line) {
+    const trimmed = String(line || "").trim();
+    if (!trimmed || isCoverOrMetaLine(trimmed) || isDrawingOrSymbolNoiseLine(trimmed)) return false;
+    const arabicLetters = (trimmed.match(/[\u0600-\u06FF]/g) || []).length;
+    const latinLetters = (trimmed.match(/[a-zA-Z]/g) || []).length;
+    const words = trimmed.split(/\s+/).filter(Boolean);
+
+    if (words.length >= 4 && (arabicLetters + latinLetters) >= 12) return true;
+    if (/[:：\-–—]/.test(trimmed) && words.length >= 3 && (arabicLetters + latinLetters) >= 9) return true;
+    if (/(تعريف|يقصد|يُقصد|عبارة\s*عن|وظيفة|أنواع|انواع|مكونات|خصائص|مزايا|فوائد|خطوات|نظام|برنامج|ذاكرة|معالج|شبكة|بيانات|معلومات)/i.test(trimmed) && words.length >= 3) {
+      return true;
     }
+    return false;
+  }
 
-    const lines = text.split(/\r?\n/);
-    const filteredLines = [];
-    let passedIntroBlock = false;
+  function extractScientificContentAutomatically(rawText, pageStats = null) {
+    const lines = String(rawText || "").split(/\r?\n/);
+    const scientificLines = [];
+    const topicsSet = new Set();
+    let skippedCoverOrNoiseLines = 0;
 
     for (let i = 0; i < lines.length; i++) {
-      const ln = lines[i].trim();
-      if (!ln) continue;
+      const repaired = repairArabicLineText(lines[i]);
+      if (!repaired) continue;
 
-      const looksLikeCover = isCoverOrMetaLine(ln);
-      const isShortHeaderLike = !/[:：.،؛؟!]/.test(ln) && ln.split(/\s+/).length <= 4 && i < 12;
-
-      if (!passedIntroBlock && (looksLikeCover || isShortHeaderLike)) {
+      if (!isScientificContentLine(repaired)) {
+        skippedCoverOrNoiseLines++;
         continue;
       }
 
-      passedIntroBlock = true;
-      if (looksLikeCover && ln.split(/\s+/).length <= 6) {
-        continue;
-      }
+      scientificLines.push(repaired);
 
-      filteredLines.push(ln);
+      const colonMatch = repaired.match(/^([\u0600-\u06FFa-zA-Z0-9\s]{3,42}?)[:：\-–—]/);
+      if (colonMatch && !isCoverOrMetaLine(colonMatch[1])) {
+        topicsSet.add(colonMatch[1].trim());
+      } else if (repaired.split(/\s+/).length <= 6 && !/[.،؛؟!]/.test(repaired)) {
+        topicsSet.add(repaired.trim());
+      }
     }
 
-    const cleaned = filteredLines.join("\n").trim();
-    return cleaned || text;
+    const cleanedText = scientificLines.join("\n\n").trim();
+    const fallbackText = cleanedText || cleanExtractedDocumentText(rawText);
+    const topics = Array.from(topicsSet).slice(0, 8);
+
+    return {
+      cleanedText: fallbackText,
+      topics,
+      skippedLines: skippedCoverOrNoiseLines,
+      keptLines: scientificLines.length,
+      skippedPages: pageStats?.skippedPages || 0,
+      keptPages: pageStats?.keptPages || 0
+    };
+  }
+
+  function renderAutoExtractionSummary(summary) {
+    const box = document.getElementById("autoExtractionSummaryBox");
+    if (!box || !summary) return;
+    const topicsHtml = summary.topics?.length
+      ? `<div>المواضيع المعتمدة من الملخص/المحاضرة: <strong>${escapeHtml(summary.topics.join(" • "))}</strong></div>`
+      : "";
+    const pagesHtml = (summary.keptPages || summary.skippedPages)
+      ? ` • الصفحات العلمية المعتمدة: <strong>${summary.keptPages}</strong> (تم تجاوز <strong>${summary.skippedPages}</strong> صفحة غلاف/رسوم/قليلة النص)`
+      : "";
+
+    box.innerHTML = `
+      <div class="info-callout" style="flex-direction:column; align-items:flex-start; gap:4px;">
+        <div>
+          <span class="info-badge-circle">✓</span>
+          <span>تم استخراج المحتوى المقيد بالمواضيع العلمية: تم الاحتفاظ بـ <strong>${summary.keptLines}</strong> سطراً واستبعاد <strong>${summary.skippedLines}</strong> سطر/شائبة (غلاف، مقدمات، رسومات أو رموز)${pagesHtml}.</span>
+        </div>
+        ${topicsHtml}
+      </div>
+    `;
   }
 
   function applyTeacherLockUI() {
@@ -1557,28 +1276,12 @@
 
     const expected = stripCorrectMarkerFromText(item.correctAnswer || "");
     if (!expected) {
-      return {
-        isCorrect: true,
-        aiFeedback: "تم تسجيل إجابة الطالب (الجواب النموذجي اختياري)."
-      };
-    }
-
-    if (item.type === "fill" && Array.isArray(item.blankAnswers) && item.blankAnswers.length > 0) {
-      const parts = String(studentAnswer).split(/[،,\n\r|]+/).map((p) => normalizeArabicText(p)).filter(Boolean);
-      const validKeys = item.blankAnswers.map((b) => normalizeArabicText(b)).filter(Boolean);
-      const matchedCount = validKeys.filter((k) => parts.some((p) => p === k || p.includes(k) || k.includes(p))).length;
-      const isOk = matchedCount >= Math.max(1, Math.ceil(validKeys.length / 2));
-      return {
-        isCorrect: isOk,
-        aiFeedback: isOk
-          ? `تطابق ${matchedCount} من ${validKeys.length} من إجابات الفراغات الصحيحة.`
-          : `لم تتحقق إجابات الفراغات المطلوبة (${matchedCount} من ${validKeys.length}).`
-      };
+      return { isCorrect: false, aiFeedback: "لا توجد إجابة نموذجية مسجلة." };
     }
 
     const cleanExpected = normalizeArabicText(expected);
     if (cleanExpected && (cleanStudent === cleanExpected || cleanExpected.includes(cleanStudent) || cleanStudent.includes(cleanExpected))) {
-      return { isCorrect: true, aiFeedback: "إجابة صحيحة مطابقة للمعنى المطلوب." };
+      return { isCorrect: true, aiFeedback: "إجابة صحيحة ومطابقة للمعنى المطلوب." };
     }
 
     const studentConcepts = expandConceptSet(cleanStudent);
@@ -1596,23 +1299,23 @@
       }
       for (const ec of expectedConcepts) {
         if (c.length >= 3 && ec.length >= 3 && (c.includes(ec) || ec.includes(c))) {
-          overlap += 0.85;
+          overlap += 0.9;
           break;
         }
       }
     }
 
-    const ratio = overlap / Math.max(1, Math.min(expectedConcepts.size, 4));
-    if (ratio >= 0.45) {
+    const ratio = overlap / Math.max(1, Math.min(expectedConcepts.size, 3));
+    if (ratio >= 0.34 || overlap >= 1) {
       return {
         isCorrect: true,
-        aiFeedback: "تم قبول الإجابة لأنها تعبّر عن نفس المعنى والقصد بصياغة مختلفة."
+        aiFeedback: "تم قبول الإجابة بمرونة لأنها توصل الفكرة الصحيحة بأسلوب الطالب."
       };
     }
 
     return {
       isCorrect: false,
-      aiFeedback: "الإجابة غير كافية أو بعيدة عن المعنى المقرر."
+      aiFeedback: "الإجابة لم توصل الفكرة المطلوبة في الملخص."
     };
   }
 
@@ -1809,8 +1512,6 @@
     isTeacherUnlocked = sessionStorage.getItem(TEACHER_UNLOCK_KEY) === "1";
     applyTeacherLockUI();
     initDateControls();
-    onCustomQTypeChange();
-    renderCustomQuestionsList();
 
     const savedApiKey = localStorage.getItem(GEMINI_KEY_STORAGE) || "";
     if (savedApiKey) {
@@ -1866,16 +1567,15 @@
   window.clearLectureText = function () {
     document.getElementById("lectureText").value = "";
     document.getElementById("lectureFile").value = "";
-    document.getElementById("sessionTopicStart").value = "";
+    document.getElementById("autoExtractionSummaryBox").innerHTML = "";
     resetActiveQuizState();
     document.getElementById("teacherStatus").innerHTML = `
-      <div class="info-callout"><span class="info-badge-circle">i</span><span>تم مسح نص المحاضرة وحقل الملف والأسئلة القديمة.</span></div>
+      <div class="info-callout"><span class="info-badge-circle">i</span><span>تم مسح المحاضرة وحقل الملف والأسئلة القديمة.</span></div>
     `;
   };
 
   window.clearBankForm = function () {
     document.getElementById("bankLectureTitle").value = "";
-    document.getElementById("bankTopicStart").value = "";
     document.getElementById("bankLectureText").value = "";
     document.getElementById("bankLectureFile").value = "";
     document.getElementById("bankQuestionsViewer").innerHTML = "";
@@ -1942,7 +1642,9 @@
       }
       const buffer = await file.arrayBuffer();
       const pdf = await window.pdfjsLib.getDocument({ data: buffer }).promise;
-      const pagesText = [];
+      const keptPagesText = [];
+      let skippedPages = 0;
+      let keptPages = 0;
 
       for (let p = 1; p <= pdf.numPages; p++) {
         const page = await pdf.getPage(p);
@@ -1981,18 +1683,37 @@
           return repairArabicLineText(built);
         }).filter(Boolean);
 
-        pagesText.push(pageLines.join("\n"));
+        const joinedPage = pageLines.join("\n");
+        const scientificCount = pageLines.filter((ln) => isScientificContentLine(ln)).length;
+        const totalChars = joinedPage.replace(/\s+/g, "").length;
+
+        const isLikelyCoverPage = p <= 2 && (scientificCount < 2 || totalChars < 140);
+        const isMostlyDrawingOrSparsePage = scientificCount === 0 && totalChars < 90;
+
+        if (isLikelyCoverPage || isMostlyDrawingOrSparsePage) {
+          skippedPages++;
+          continue;
+        }
+
+        keptPages++;
+        keptPagesText.push(joinedPage);
       }
-      return cleanExtractedDocumentText(pagesText.join("\n\n"));
+
+      const rawCombined = keptPagesText.join("\n\n") || "";
+      const summary = extractScientificContentAutomatically(rawCombined, { keptPages, skippedPages });
+      return { text: summary.cleanedText, summary };
     }
 
     if (ext === "docx") {
       const buffer = await file.arrayBuffer();
       const result = await window.mammoth.extractRawText({ arrayBuffer: buffer });
-      return cleanExtractedDocumentText(result.value || "");
+      const summary = extractScientificContentAutomatically(result.value || "");
+      return { text: summary.cleanedText, summary };
     }
 
-    return cleanExtractedDocumentText(await file.text());
+    const rawTxt = await file.text();
+    const summary = extractScientificContentAutomatically(rawTxt);
+    return { text: summary.cleanedText, summary };
   }
 
   window.handleLectureFileUpload = async function (event) {
@@ -2002,18 +1723,19 @@
     if (!file) return;
 
     resetActiveQuizState();
-    statusEl.innerHTML = `<div class="info-callout"><span class="info-badge-circle">⏳</span><span>جاري قراءة واستخراج نص الملف الجديد: <strong>${escapeHtml(file.name)}</strong> وحذف النص القديم...</span></div>`;
+    statusEl.innerHTML = `<div class="info-callout"><span class="info-badge-circle">⏳</span><span>جاري قراءة الملف (${escapeHtml(file.name)}) واستبعاد الغلاف والرسومات واستخراج المواضيع العلمية تلقائياً...</span></div>`;
 
     try {
-      const extractedText = await extractTextFromUploadedFile(file);
-      if (!extractedText) {
-        statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">لم يتم العثور على نص مقروء داخل الملف.</span></div>`;
+      const { text, summary } = await extractTextFromUploadedFile(file);
+      if (!text) {
+        statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">لم يتم العثور على محتوى علمي نصي داخل الملف.</span></div>`;
         return;
       }
 
-      textareaEl.value = extractedText;
+      textareaEl.value = text;
+      renderAutoExtractionSummary(summary);
 
-      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم استبدال المحاضرة القديمة بنص الملف الجديد (${extractedText.length} حرف) وتصفير الأسئلة القديمة.</span></div>`;
+      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم استخراج المحتوى المقيد بالملخص/المحاضرة (${text.length} حرف) وتصفير الأسئلة القديمة.</span></div>`;
     } catch (err) {
       statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">تعذر قراءة الملف: ${escapeHtml(err.message)}</span></div>`;
     }
@@ -2026,19 +1748,21 @@
     const titleEl = document.getElementById("bankLectureTitle");
     if (!file) return;
 
-    statusEl.innerHTML = `<div class="info-callout"><span class="info-badge-circle">⏳</span><span>جاري قراءة محاضرة البنك من الملف: <strong>${escapeHtml(file.name)}</strong>...</span></div>`;
+    statusEl.innerHTML = `<div class="info-callout"><span class="info-badge-circle">⏳</span><span>جاري استخراج المتن العلمي من الملف (${escapeHtml(file.name)}) للبنك...</span></div>`;
 
     try {
-      const extractedText = await extractTextFromUploadedFile(file);
-      if (!extractedText) {
-        statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">لم يتم العثور على نص مقروء داخل الملف.</span></div>`;
+      const { text, summary } = await extractTextFromUploadedFile(file);
+      if (!text) {
+        statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">لم يتم العثور على محتوى علمي نصي داخل الملف.</span></div>`;
         return;
       }
 
-      titleEl.value = file.name.replace(/\.[^.]+$/, "");
-      textareaEl.value = extractedText;
+      if (!titleEl.value.trim()) {
+        titleEl.value = summary.topics?.[0] || file.name.replace(/\.[^.]+$/, "");
+      }
+      textareaEl.value = text;
 
-      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم استخراج نص المحاضرة (${extractedText.length} حرف) للبنك.</span></div>`;
+      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم استخراج المتن العلمي (${text.length} حرف) للبنك تلقائياً.</span></div>`;
     } catch (err) {
       statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">تعذر قراءة الملف: ${escapeHtml(err.message)}</span></div>`;
     }
@@ -2057,7 +1781,7 @@
           body: JSON.stringify({
             contents: [{ parts: [{ text: promptText }] }],
             generationConfig: {
-              temperature: 0.35,
+              temperature: 0.3,
               responseMimeType: "application/json"
             }
           })
@@ -2072,24 +1796,25 @@
     return null;
   }
 
-  function buildBuiltInAiQuestions(lectureText, count, sectionFull, mode) {
+  function buildClearTopicQuestions(summaryText, count, mode) {
     if (!count || count <= 0) return [];
-    const rawParts = lectureText
+    const extracted = extractScientificContentAutomatically(summaryText);
+    const rawParts = extracted.cleanedText
       .split(/[\n\r.،؛:!؟]+/)
       .map((s) => sanitizeSentenceForQuestion(s))
       .filter((s) => {
-        if (s.length < 18 || isCoverOrMetaLine(s)) return false;
+        if (s.length < 18 || isCoverOrMetaLine(s) || isDrawingOrSymbolNoiseLine(s)) return false;
         const words = s.split(/\s+/);
-        return words.length >= 4;
+        return words.length >= 4 && words.length <= 36;
       });
 
     const uniquePool = Array.from(new Set(rawParts));
     if (!uniquePool.length) {
-      const fallback = sanitizeSentenceForQuestion(lectureText) || "موضوع المحاضرة";
+      const fallback = sanitizeSentenceForQuestion(extracted.cleanedText) || "الموضوع المحدد في الملخص";
       return [
         {
-          type: "open",
-          question: `اشرح باختصار الفكرة العلمية الرئيسية في: ${fallback}`,
+          type: "def",
+          question: `ما الفكرة الرئيسية المذكورة في الملخص حول: ${fallback}؟`,
           options: [],
           correctAnswer: fallback
         }
@@ -2101,9 +1826,14 @@
       const sentence = uniquePool[i % uniquePool.length];
       let qType = mode;
       if (mode === "mixed") {
-        const order = ["open", "fill", "mcq"];
+        const order = ["def", "enum", "fill", "mcq"];
         qType = order[i % order.length];
       }
+
+      const colonParts = sentence.split(/[:：\-–—]/);
+      const hasTopicPrefix = colonParts.length >= 2 && colonParts[0].trim().length >= 3 && colonParts[0].trim().length <= 42;
+      const topicName = hasTopicPrefix ? colonParts[0].trim() : "";
+      const topicBody = hasTopicPrefix ? colonParts.slice(1).join(" - ").trim() : sentence;
 
       if (qType === "fill") {
         const words = sentence.split(/\s+/);
@@ -2116,30 +1846,27 @@
 
         questions.push({
           type: "fill",
-          question: `${maskedSentence}`,
+          question: `أكمل الفراغ بحسب الملخص: ${maskedSentence}`,
           options: [],
           correctAnswer: targetWord
         });
       } else if (qType === "mcq" && uniquePool.length >= 4) {
-        const parts = sentence.split(/[:：\-–—]/);
-        const term = parts[0]?.trim();
-        const def = parts.slice(1).join(" - ").trim();
-        const qText = term && def && term.length <= 40
-          ? `ما الذي يميّز (${term}) بحسب المحاضرة؟`
-          : `اختر العبارة الصحيحة بحسب المحاضرة:`;
+        const qText = topicName
+          ? `بحسب الملخص، ما الصحيح عن (${topicName})؟`
+          : `بحسب الملخص، اختر العبارة الصحيحة:`;
 
-        const correctOpt = def && term && term.length <= 40 ? def : sentence;
+        const correctOpt = topicName && topicBody ? topicBody : sentence;
         const wrongPool = uniquePool
           .filter((u) => u !== sentence)
           .map((u) => {
             const p = u.split(/[:：\-–—]/);
-            return p.length >= 2 && p[0].trim().length <= 40 ? p.slice(1).join(" - ").trim() : u;
+            return p.length >= 2 && p[0].trim().length <= 42 ? p.slice(1).join(" - ").trim() : u;
           })
           .filter((x) => x && x !== correctOpt);
 
         const distractors = Array.from(new Set(wrongPool)).slice(0, 3);
         while (distractors.length < 3) {
-          distractors.push(`معلومة غير واردة في المحاضرة (${distractors.length + 1})`);
+          distractors.push(`عبارة أخرى من الملخص (${distractors.length + 1})`);
         }
 
         questions.push({
@@ -2148,17 +1875,27 @@
           options: [correctOpt, ...distractors].sort(() => Math.random() - 0.5),
           correctAnswer: correctOpt
         });
-      } else {
-        const parts = sentence.split(/[:：\-–—]/);
-        const qText = parts.length >= 2 && parts[0].trim().length >= 3 && parts[0].trim().length <= 45
-          ? `وضّح المقصود بـ (${parts[0].trim()}) وفق المحاضرة.`
-          : `اشرح باختصار: ${sentence}`;
+      } else if (qType === "enum") {
+        const qText = topicName
+          ? `اذكر ما ورد في الملخص حول (${topicName}):`
+          : `اذكر النقاط أو المعلومات الواردة في الملخص عن: ${sentence}`;
 
         questions.push({
-          type: "open",
+          type: "enum",
           question: qText,
           options: [],
-          correctAnswer: sentence
+          correctAnswer: topicBody || sentence
+        });
+      } else {
+        const qText = topicName
+          ? `ما المقصود بـ (${topicName}) بحسب الملخص؟`
+          : `وضّح المفهوم الوارد في الملخص: ${sentence}`;
+
+        questions.push({
+          type: "def",
+          question: qText,
+          options: [],
+          correctAnswer: topicBody || sentence
         });
       }
     }
@@ -2166,15 +1903,16 @@
     return questions;
   }
 
-  async function generateQuestionsEmbeddedAi(lectureText, count, sectionFull, mode, topicStartMarker = "") {
+  async function generateQuestionsEmbeddedAi(summaryText, count, sectionFull, mode) {
     if (!count || count <= 0) return [];
-    const scientificText = stripCoverAndBoilerplate(lectureText, topicStartMarker);
+    const scientificText = extractScientificContentAutomatically(summaryText).cleanedText;
     const prompt = `
-اقرأ المتن العلمي التالي فقط (وقد تم استبعاد الغلاف والترويسات الرسمية منه)، وأنشئ (${count}) أسئلة تعليمية واضحة ومباشرة لطلاب (${sectionFull}) من المواضيع العلمية فقط دون حشو أو مقدمات مبعثرة.
+التزم التزاماً صارماً بالمواضيع والمعلومات الموجودة في الملخص التالي فقط، ولا تخرج خارج موضوعاته أو تضيف معلومات غير موجودة فيه.
+صغ (${count}) أسئلة واضحة ومباشرة ومفهومة لطلاب (${sectionFull}) مع أجوبتها النموذجية من الملخص نفسه.
 أعد JSON Array فقط:
-[{"type":"open","question":"...","options":[],"correctAnswer":"..."}]
+[{"type":"def","question":"...","options":[],"correctAnswer":"..."}]
 نوع الأسئلة المطلوب: ${mode}.
-المتن العلمي:
+الملخص:
 """
 ${scientificText.slice(0, 12000)}
 """
@@ -2182,14 +1920,14 @@ ${scientificText.slice(0, 12000)}
     const geminiList = await tryOptionalGeminiJson(prompt);
     if (Array.isArray(geminiList) && geminiList.length > 0) {
       return geminiList.slice(0, count).map((q, idx) => ({
-        type: ["open", "fill", "mcq", "tf", "enum", "def"].includes(q.type) ? q.type : "open",
+        type: ["open", "fill", "mcq", "tf", "enum", "def"].includes(q.type) ? q.type : "def",
         question: sanitizeSentenceForQuestion(String(q.question || `سؤال ${idx + 1}`)),
         options: Array.isArray(q.options) ? q.options.map((o) => sanitizeSentenceForQuestion(String(o))).filter(Boolean) : [],
         correctAnswer: sanitizeSentenceForQuestion(String(q.correctAnswer || ""))
       }));
     }
 
-    return buildBuiltInAiQuestions(scientificText, count, sectionFull, mode);
+    return buildClearTopicQuestions(scientificText, count, mode);
   }
 
   async function gradeSingleAnswerEmbeddedAi(item, studentAnswer, lectureText) {
@@ -2200,33 +1938,30 @@ ${scientificText.slice(0, 12000)}
 
     const expected = stripCorrectMarkerFromText(item.correctAnswer || "");
     if (!expected) {
-      return {
-        isCorrect: true,
-        aiFeedback: "تم تسجيل إجابة الطالب (الجواب النموذجي اختياري)."
-      };
+      return { isCorrect: false, aiFeedback: "لا توجد إجابة نموذجية مرجعية." };
     }
 
     if (isChoiceQuestion(item)) {
       const ok = normalizeArabicText(cleanAnswer) === normalizeArabicText(expected);
       return {
         isCorrect: ok,
-        aiFeedback: ok ? "اختيار صحيح." : "الاختيار غير مطابق للإجابة الصحيحة المحددة في لوحة المدرس."
+        aiFeedback: ok ? "اختيار صحيح." : "الاختيار غير مطابق للإجابة الصحيحة."
       };
     }
 
     const prompt = `
-قيّم إجابة الطالب بناءً على المعنى والقصد الصحيح حتى لو اختلف التعبير أو الصياغة اللغوية.
-أعد JSON فقط: {"isCorrect": true_or_false, "aiFeedback": "سبب مختصر بالعربية"}
+قيّم إجابة الطالب بمرونة عالية: إذا أوصل الطالب الفكرة أو المعنى الصحيح بأي صياغة أو تعبير من عنده (حتى لو اختلف ترتيب الكلمات أو استخدم مرادفات)، اعتبر الإجابة صحيحة (isCorrect = true).
+أعد JSON فقط: {"isCorrect": true_or_false, "aiFeedback": "ملاحظة مختصرة بالعربية"}
 السؤال: ${item.question}
-الإجابة النموذجية: ${expected}
+الإجابة النموذجية من الملخص: ${expected}
 إجابة الطالب: ${cleanAnswer}
-مرجع المحاضرة: ${String(lectureText || "").slice(0, 3000)}
+الملخص المرجعي: ${String(lectureText || "").slice(0, 3000)}
 `;
     const geminiGrade = await tryOptionalGeminiJson(prompt);
     if (geminiGrade && typeof geminiGrade.isCorrect === "boolean") {
       return {
         isCorrect: geminiGrade.isCorrect,
-        aiFeedback: repairArabicLineText(String(geminiGrade.aiFeedback || (geminiGrade.isCorrect ? "إجابة صحيحة من حيث المعنى." : "إجابة غير مطابقة للمعنى.")))
+        aiFeedback: repairArabicLineText(String(geminiGrade.aiFeedback || (geminiGrade.isCorrect ? "إجابة صحيحة وموصلة للفكرة." : "إجابة غير واضحة أو بعيدة عن الفكرة.")))
       };
     }
 
@@ -2251,25 +1986,27 @@ ${scientificText.slice(0, 12000)}
     const sectionFull = document.getElementById("sessionSection").value;
     const pin = document.getElementById("sessionPin").value.trim();
     const rawCount = Number(document.getElementById("qCount").value);
-    const count = Number.isNaN(rawCount) ? 5 : Math.min(25, Math.max(0, rawCount));
+    const count = Number.isNaN(rawCount) ? 5 : Math.min(25, Math.max(1, rawCount));
     const mode = document.getElementById("questionMode").value;
-    const topicStart = document.getElementById("sessionTopicStart").value.trim();
-    const rawLectureText = cleanExtractedDocumentText(document.getElementById("lectureText").value.trim());
+    const rawLectureText = document.getElementById("lectureText").value.trim();
 
     if (!pin) {
       statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">يرجى إدخال رمز الجلسة.</span></div>`;
       return;
     }
 
-    if (!rawLectureText && !customSessionQuestions.length) {
-      statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">يرجى إدخال نص المحاضرة أو إضافة سؤال كتابي واحد على الأقل.</span></div>`;
+    if (!rawLectureText) {
+      statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">يرجى رفع ملف المحاضرة أو الملخص أو إدخال المتن العلمي أولاً.</span></div>`;
       return;
     }
 
     resetActiveQuizState();
 
-    const lectureText = rawLectureText ? stripCoverAndBoilerplate(rawLectureText, topicStart) : "";
-    statusEl.innerHTML = `<div class="info-callout"><span class="info-badge-circle">⏳</span><span>جاري حذف الجلسات والأسئلة القديمة وتجهيز أسئلة الجلسة الجديدة...</span></div>`;
+    const extraction = extractScientificContentAutomatically(rawLectureText);
+    const lectureText = extraction.cleanedText;
+    renderAutoExtractionSummary(extraction);
+
+    statusEl.innerHTML = `<div class="info-callout"><span class="info-badge-circle">⏳</span><span>جاري حذف الجلسة القديمة وصياغة (${count}) أسئلة واضحة مقيدة بالملخص مع تصحيح مرن...</span></div>`;
 
     try {
       const dateKey = getTodayDateKey();
@@ -2277,11 +2014,7 @@ ${scientificText.slice(0, 12000)}
 
       await purgeOldSessionsForSectionAndPin(sectionFull, pin, dateKey);
 
-      const generatedQuestions = lectureText
-        ? await generateQuestionsEmbeddedAi(lectureText, count, sectionFull, mode, topicStart)
-        : [];
-
-      const questions = [...customSessionQuestions, ...generatedQuestions];
+      const questions = await generateQuestionsEmbeddedAi(lectureText, count, sectionFull, mode);
       const sessionDocId = buildSessionDocId(dateKey, sectionFull, pin);
       const sessionKey = `${dateKey}__${sectionFull}__${pin}`;
 
@@ -2303,7 +2036,7 @@ ${scientificText.slice(0, 12000)}
       updateSelectedDayBanner();
       window.watchAttendance();
 
-      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم حذف الجلسة القديمة وتجهيز (${questions.length}) سؤالاً (منها ${customSessionQuestions.length} سؤال كتابي مضاف) لشعبة (${escapeHtml(sectionFull)}) برمز (${escapeHtml(pin)}).</span></div>`;
+      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم حذف الجلسة القديمة وتوليد (${questions.length}) سؤالاً واضحاً مقيداً بالملخص لشعبة (${escapeHtml(sectionFull)}) برمز (${escapeHtml(pin)}).</span></div>`;
     } catch (err) {
       statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">خطأ: ${escapeHtml(err.message)}</span></div>`;
     }
@@ -2312,29 +2045,28 @@ ${scientificText.slice(0, 12000)}
   window.generateAndSaveLectureBank = async function () {
     const statusEl = document.getElementById("bankStatus");
     const titleInput = document.getElementById("bankLectureTitle");
-    const topicStartInput = document.getElementById("bankTopicStart");
     const textInput = document.getElementById("bankLectureText");
     const countInput = document.getElementById("bankQCount");
     const sectionFull = document.getElementById("sessionSection")?.value || activeTeacherSection;
 
-    const rawLectureText = cleanExtractedDocumentText((textInput.value || "").trim());
-    const topicStart = (topicStartInput.value || "").trim();
+    const rawLectureText = (textInput.value || "").trim();
     const count = Math.min(25, Math.max(1, Number(countInput.value) || 6));
 
     if (!rawLectureText) {
-      statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">يرجى رفع ملف المحاضرة أو كتابة نص المحاضرة أولاً.</span></div>`;
+      statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">يرجى رفع ملف المحاضرة أو الملخص أو إدخال المتن العلمي أولاً.</span></div>`;
       return;
     }
 
-    const cleanedText = stripCoverAndBoilerplate(rawLectureText, topicStart);
+    const extraction = extractScientificContentAutomatically(rawLectureText);
+    const cleanedText = extraction.cleanedText;
     const title = (titleInput.value || "").trim() ||
-      cleanedText.split(/[\n\r.]+/).map((s) => s.trim()).find((s) => s.length >= 6 && !isCoverOrMetaLine(s))?.slice(0, 60) ||
+      extraction.topics?.[0] ||
       `محاضرة محفوظة (${getTodayDateKey()})`;
 
-    statusEl.innerHTML = `<div class="info-callout"><span class="info-badge-circle">⏳</span><span>جاري استبعاد الغلاف وتوليد (${count}) أسئلة بالذكاء المضمّن وحفظ المحاضرة (${escapeHtml(title)}) دائماً...</span></div>`;
+    statusEl.innerHTML = `<div class="info-callout"><span class="info-badge-circle">⏳</span><span>جاري استبعاد الغلاف والرسومات وتوليد (${count}) أسئلة وأجوبة مقيدة بالملخص وحفظ (${escapeHtml(title)}) دائماً...</span></div>`;
 
     try {
-      const questions = await generateQuestionsEmbeddedAi(cleanedText, count, sectionFull, "mixed", topicStart);
+      const questions = await generateQuestionsEmbeddedAi(cleanedText, count, sectionFull, "mixed");
       const nowIso = new Date().toISOString();
       const dateKey = getTodayDateKey();
 
@@ -2348,7 +2080,7 @@ ${scientificText.slice(0, 12000)}
         createdAt: nowIso
       });
 
-      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم توليد (${questions.length}) أسئلة بالذكاء المضمّن وحفظ المحاضرة (${escapeHtml(title)}) دائماً في البنك.</span></div>`;
+      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم توليد (${questions.length}) أسئلة وأجوبة مقيدة بالملخص وحفظ (${escapeHtml(title)}) دائماً في البنك.</span></div>`;
     } catch (err) {
       statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">${escapeHtml(err.message)}</span></div>`;
     }
@@ -2382,7 +2114,7 @@ ${scientificText.slice(0, 12000)}
     if (badgeEl) badgeEl.textContent = String(savedLectureBankItems.length);
 
     if (!savedLectureBankItems.length) {
-      listEl.innerHTML = `<div class="hint">لا توجد محاضرات محفوظة في البنك حالياً. ارفع محاضرة أو اكتب نصها واضغط على زر الحفظ الدائم.</div>`;
+      listEl.innerHTML = `<div class="hint">لا توجد محاضرات محفوظة في البنك حالياً. ارفع ملف محاضرة أو ملخص وسيستخرج النظام المواضيع والأسئلة تلقائياً.</div>`;
       return;
     }
 
@@ -2422,7 +2154,7 @@ ${scientificText.slice(0, 12000)}
           <div class="q-box" style="margin-top:10px;">
             <div dir="auto"><strong>س${qIdx + 1}:</strong> ${escapeHtml(formatQuestionForStudentDisplay(q))}</div>
             ${Array.isArray(q.options) && q.options.length ? `<div class="hint" dir="auto">الخيارات: ${q.options.map((o) => escapeHtml(stripCorrectMarkerFromText(o))).join(" — ")}</div>` : ""}
-            <div style="margin-top:4px;" dir="auto">الجواب النموذجي (لك فقط): <span class="ok">${escapeHtml(stripCorrectMarkerFromText(q.correctAnswer) || "اختياري")}</span></div>
+            <div style="margin-top:4px;" dir="auto">الجواب النموذجي (لك فقط): <span class="ok">${escapeHtml(stripCorrectMarkerFromText(q.correctAnswer) || "—")}</span></div>
           </div>
         `).join("")}
       </div>
@@ -2440,7 +2172,7 @@ ${scientificText.slice(0, 12000)}
     document.getElementById("teacherStatus").innerHTML = `
       <div class="info-callout" style="background:var(--success-bg); border-color:#86efac;">
         <span class="ok">✓</span>
-        <span class="ok">تم استبدال نص الجلسة بمحاضرة (${escapeHtml(item.title)}) وتصفير الأسئلة القديمة؛ اضغط على زر توليد وحذف الجلسة القديمة لتحديث اختبار الطلاب.</span>
+        <span class="ok">تم نقل محاضرة (${escapeHtml(item.title)}) إلى الجلسة؛ اضغط على زر التوليد وحذف الجلسة القديمة لتحديث اختبار الطلاب.</span>
       </div>
     `;
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -2780,7 +2512,7 @@ ${scientificText.slice(0, 12000)}
           <div class="q-box" style="margin-top:8px;">
             <div dir="auto"><strong>س${i + 1}:</strong> ${escapeHtml(d.question)}</div>
             <div dir="auto">إجابة الطالب: <span class="${d.isCorrect ? "ok" : "bad"}">${escapeHtml(d.studentAnswer || "لم يجب")}</span></div>
-            <div dir="auto">الجواب الصحيح / النقاط / التعريف (لك فقط): <span class="ok">${escapeHtml(stripCorrectMarkerFromText(d.correctAnswer) || "اختياري (غير محدد)")}</span></div>
+            <div dir="auto">الجواب النموذجي (لك فقط): <span class="ok">${escapeHtml(stripCorrectMarkerFromText(d.correctAnswer) || "—")}</span></div>
             ${d.aiFeedback ? `<div class="hint" dir="auto">${escapeHtml(d.aiFeedback)}</div>` : ""}
           </div>
         `).join("")}
@@ -2950,23 +2682,10 @@ ${scientificText.slice(0, 12000)}
             `;
           }
 
-          if (item.type === "fill") {
-            return `
-              <div class="q-box">
-                <div dir="auto"><strong>س${idx + 1}:</strong> ${escapeHtml(displayedQuestion)}</div>
-                <div class="three-col-grid" style="margin-top:8px;">
-                  <input type="text" id="q_fill_${idx}_0" dir="auto" placeholder="الفراغ الأول" />
-                  <input type="text" id="q_fill_${idx}_1" dir="auto" placeholder="الفراغ الثاني" />
-                  <input type="text" id="q_fill_${idx}_2" dir="auto" placeholder="الفراغ الثالث" />
-                </div>
-              </div>
-            `;
-          }
-
           const placeholderTxt = item.type === "enum"
-            ? "اكتب نقاط التعداد المطلوبة..."
+            ? "اكتب النقاط بأسلوبك أو كما وردت..."
             : item.type === "def"
-              ? "اكتب التعريف..."
+              ? "اكتب المعنى أو الفكرة بأسلوبك..."
               : "اكتب إجابتك...";
 
           return `
@@ -3002,11 +2721,6 @@ ${scientificText.slice(0, 12000)}
       if (isChoiceQuestion(item)) {
         const checked = document.querySelector(`input[name="q_${idx}"]:checked`);
         studentAnswer = checked ? stripCorrectMarkerFromText(checked.value) : "";
-      } else if (item.type === "fill") {
-        const b0 = (document.getElementById(`q_fill_${idx}_0`)?.value || "").trim();
-        const b1 = (document.getElementById(`q_fill_${idx}_1`)?.value || "").trim();
-        const b2 = (document.getElementById(`q_fill_${idx}_2`)?.value || "").trim();
-        studentAnswer = [b0, b1, b2].filter(Boolean).join(" | ");
       } else {
         const textEl = document.getElementById(`q_text_${idx}`);
         studentAnswer = textEl ? textEl.value.trim() : "";
@@ -3076,4 +2790,3 @@ ${scientificText.slice(0, 12000)}
 </script>
 </body>
 </html>
-
