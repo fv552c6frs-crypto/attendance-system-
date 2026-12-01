@@ -574,7 +574,7 @@
     <div id="teacherUnlockedContent" style="display:none;">
       <section class="panel-card">
         <div class="section-header-bar">
-          <h2 class="section-header-title">إعداد الجلسة وتوليد الأسئلة والأجوبة تلقائياً من الملخص والمحاضرة</h2>
+          <h2 class="section-header-title">إعداد الجلسة وتوليد الأسئلة والأجوبة تلقائياً من الملف المرفوع</h2>
           <button type="button" class="small-btn secondary-soft" onclick="lockTeacherPanel()">🔒 قفل اللوحة</button>
         </div>
 
@@ -651,12 +651,12 @@
 
         <div id="autoExtractionSummaryBox"></div>
 
-        <label>الملخص أو المتن العلمي المعتمد (تُصاغ الأسئلة والأجوبة النموذجية من هذا الملخص حصراً)</label>
-        <textarea id="lectureText" placeholder="ارفع ملف المحاضرة أو الملخص أو اكتب الملخص العلمي الواضح..."></textarea>
+        <label>الملخص أو المتن العلمي المعتمد (تُصاغ الأسئلة والأجوبة النموذجية من الملف المرفوع أو النص المعتمد حصراً)</label>
+        <textarea id="lectureText" placeholder="ارفع ملف المحاضرة أو الملخص ليتم توليد الأسئلة منه حصراً..."></textarea>
 
         <div class="row-actions">
-          <button type="button" class="primary-cta" id="generateBtn" onclick="createSessionFromLecture()">▶ توليد الأسئلة والأجوبة تلقائياً وحذف الجلسة القديمة</button>
-          <button type="button" class="secondary-soft" onclick="clearLectureText()">مسح المحاضرة والأسئلة القديمة</button>
+          <button type="button" class="primary-cta" id="generateBtn" onclick="createSessionFromLecture()">▶ توليد الأسئلة من الملف وحذف الجلسة القديمة</button>
+          <button type="button" class="danger-soft" onclick="deleteSessionAndMaterialEverywhere()">🗑️ حذف المادة والاختبار من المدرس والطالب</button>
         </div>
         <div id="teacherStatus"></div>
       </section>
@@ -1019,6 +1019,7 @@
     currentLoadedQuestions = [];
     currentLoadedLectureContext = "";
     currentLoadedSessionDocId = "";
+    currentLoadedSessionDateKey = "";
     const quizArea = document.getElementById("studentQuizArea");
     const resultArea = document.getElementById("studentResultArea");
     const detailsBox = document.getElementById("studentDetailsBox");
@@ -1614,17 +1615,46 @@
     document.getElementById("studentPanel").style.display = tab === "student" ? "block" : "none";
     document.getElementById("tabTeacherBtn").classList.toggle("active", tab === "teacher");
     document.getElementById("tabStudentBtn").classList.toggle("active", tab === "student");
+    if (tab === "student") {
+      resetActiveQuizState();
+    }
   };
 
-  window.clearLectureText = function () {
+  window.deleteSessionAndMaterialEverywhere = async function () {
+    const statusEl = document.getElementById("teacherStatus");
+    const sectionFull = document.getElementById("sessionSection").value;
+    const pin = document.getElementById("sessionPin").value.trim();
+    const dateKey = getTodayDateKey();
+
     document.getElementById("lectureText").value = "";
     document.getElementById("lectureFile").value = "";
     document.getElementById("autoExtractionSummaryBox").innerHTML = "";
     resetActiveQuizState();
-    document.getElementById("teacherStatus").innerHTML = `
-      <div class="info-callout"><span class="info-badge-circle">i</span><span>تم مسح المحاضرة وحقل الملف والأسئلة القديمة.</span></div>
-    `;
+
+    statusEl.innerHTML = `<div class="info-callout"><span class="info-badge-circle">⏳</span><span>جاري حذف الجلسة والأسئلة من المدرس والطالب...</span></div>`;
+
+    try {
+      const snap = await getDocs(collection(db, "sessions"));
+      let deletedCount = 0;
+      for (const sDoc of snap.docs) {
+        const d = sDoc.data() || {};
+        const dSec = normalizeSectionName(d.sectionFull, d.grade, d.branch);
+        const sameSection = dSec === sectionFull;
+        const samePin = !pin || String(d.pin || "").trim() === pin;
+        const sameDate = !d.dateKey || d.dateKey === dateKey;
+        if (sameSection && samePin && sameDate) {
+          await deleteDoc(doc(db, "sessions", sDoc.id)).catch(() => {});
+          deletedCount++;
+        }
+      }
+
+      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم حذف المادة والأسئلة والجلسة (${deletedCount}) من المدرس والطالب بالكامل؛ لن تظهر أي أسئلة قديمة للطالب حتى ترفع ملفاً وتولّد جلسة جديدة.</span></div>`;
+    } catch (err) {
+      statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">تعذر حذف الجلسة: ${escapeHtml(err.message)}</span></div>`;
+    }
   };
+
+  window.clearLectureText = window.deleteSessionAndMaterialEverywhere;
 
   window.clearBankForm = function () {
     document.getElementById("bankLectureTitle").value = "";
@@ -1776,7 +1806,7 @@
       textareaEl.value = text;
       renderAutoExtractionSummary(summary);
 
-      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم استخراج المحتوى العلمي (${text.length} حرف) وتصفير الأسئلة القديمة.</span></div>`;
+      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم استخراج المحتوى العلمي من الملف (${escapeHtml(file.name)}) وتصفير الأسئلة القديمة. اضغط على زر التوليد لتحديث اختبار الطلاب.</span></div>`;
     } catch (err) {
       statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">تعذر قراءة الملف: ${escapeHtml(err.message)}</span></div>`;
     }
@@ -1866,7 +1896,7 @@
         {
           id: "q_0",
           type: "def",
-          question: "ما الفكرة العلمية الأساسية الواردة في الملخص؟",
+          question: "ما الفكرة العلمية الأساسية الواردة في الملف المرفوع؟",
           options: [],
           correctAnswer: cleanFallback
         }
@@ -1909,7 +1939,7 @@
             if (isValidScientificPhrase(maskedSentence.replace("______", targetWord), 4)) {
               qObj = {
                 type: "fill",
-                question: `أكمل الفراغ التالي من الملخص: ${maskedSentence}`,
+                question: `أكمل الفراغ التالي من الملف المرفوع: ${maskedSentence}`,
                 options: [],
                 correctAnswer: targetWord
               };
@@ -1928,8 +1958,8 @@
           const distractors = Array.from(new Set(wrongPool)).slice(0, 3);
           if (distractors.length === 3 && isValidScientificPhrase(correctOpt, 4)) {
             const qText = topicName && isValidScientificPhrase(topicName, 2)
-              ? `اختر العبارة الصحيحة المتعلقة بـ (${topicName}) بحسب الملخص:`
-              : "اختر العبارة العلمية الصحيحة بحسب الملخص:";
+              ? `اختر العبارة الصحيحة المتعلقة بـ (${topicName}) بحسب الملف المرفوع:`
+              : "اختر العبارة العلمية الصحيحة بحسب الملف المرفوع:";
             qObj = {
               type: "mcq",
               question: qText,
@@ -1941,8 +1971,8 @@
           const ans = cleanCompletePhrase(topicBody || simpleSentence, 13);
           if (isValidScientificPhrase(ans, 4)) {
             const qText = topicName && isValidScientificPhrase(topicName, 2)
-              ? `اذكر النقاط الواردة في الملخص حول (${topicName}):`
-              : `اذكر النقاط العلمية المذكورة في الملخص حول (${cleanCompletePhrase(simpleSentence, 6)}):`;
+              ? `اذكر النقاط الواردة في الملف المرفوع حول (${topicName}):`
+              : `اذكر النقاط العلمية المذكورة في الملف المرفوع حول (${cleanCompletePhrase(simpleSentence, 6)}):`;
             qObj = {
               type: "enum",
               question: qText,
@@ -1954,8 +1984,8 @@
           const ans = cleanCompletePhrase(topicBody || simpleSentence, 13);
           if (isValidScientificPhrase(ans, 4)) {
             const qText = topicName && isValidScientificPhrase(topicName, 2)
-              ? `ما المقصود بـ (${topicName}) بحسب الملخص؟`
-              : `ما الفكرة العلمية الواردة في الملخص حول (${cleanCompletePhrase(simpleSentence, 6)})؟`;
+              ? `ما المقصود بـ (${topicName}) بحسب الملف المرفوع؟`
+              : `ما الفكرة العلمية الواردة في الملف المرفوع حول (${cleanCompletePhrase(simpleSentence, 6)})؟`;
             qObj = {
               type: "def",
               question: qText,
@@ -1986,12 +2016,12 @@
     const desiredCount = Math.min(25, Math.max(count, targetPoolSize || count));
     const scientificText = extractScientificContentAutomatically(summaryText).cleanedText || repairArabicLineText(summaryText);
     const prompt = `
-التزم التزاماً صارماً بالموضوع والمعلومات العلمية الموجودة في الملخص التالي فقط، ولا تخرج خارج موضوعاته أو تضيف معلومات غير موجودة فيه أو تذكر أسماء أشخاص أو عناوين أغلفة أو أرقام صفحات.
-صغ (${desiredCount}) أسئلة نموذجية ومفهومة وسهلة وواضحة وعلمية ومكتملة الحروف والكلمات لطلاب (${sectionFull}) مع أجوبتها النموذجية من الملخص نفسه لتوزيع أسئلة مختلفة بين الطلاب.
+التزم التزاماً صارماً بالموضوع والمعلومات العلمية الموجودة في النص التالي فقط، ولا تخرج خارج موضوعاته أو تضيف معلومات غير موجودة فيه أو تذكر أسماء أشخاص أو عناوين أغلفة أو أرقام صفحات.
+صغ (${desiredCount}) أسئلة نموذجية ومفهومة وسهلة وواضحة وعلمية ومكتملة الحروف والكلمات لطلاب (${sectionFull}) مع أجوبتها النموذجية من النص نفسه لتوزيع أسئلة مختلفة بين الطلاب.
 أعد JSON Array فقط:
 [{"type":"def","question":"...","options":[],"correctAnswer":"..."}]
 نوع الأسئلة المطلوب: ${mode}.
-الملخص:
+النص المعتمد:
 """
 ${scientificText.slice(0, 12000)}
 """
@@ -2131,7 +2161,8 @@ ${scientificText.slice(0, 12000)}
     }
 
     if (!rawLectureText) {
-      statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">يرجى رفع ملف المحاضرة أو الملخص أو إدخال المتن العلمي أولاً.</span></div>`;
+      await window.deleteSessionAndMaterialEverywhere();
+      statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">لا توجد مادة اختبار مضافة؛ تم حذف أي جلسة قديمة لكي لا تظهر للطالب.</span></div>`;
       return;
     }
 
@@ -2142,7 +2173,7 @@ ${scientificText.slice(0, 12000)}
     renderAutoExtractionSummary(extraction);
 
     const poolTarget = Math.min(25, Math.max(count * 3, count + 6));
-    statusEl.innerHTML = `<div class="info-callout"><span class="info-badge-circle">⏳</span><span>جاري حذف الجلسة القديمة وصياغة (${count}) أسئلة نموذجية ومفهومة وعلمية من الملخص حصراً...</span></div>`;
+    statusEl.innerHTML = `<div class="info-callout"><span class="info-badge-circle">⏳</span><span>جاري حذف الجلسة القديمة وتوليد (${count}) أسئلة نموذجية ومفهومة وعلمية من المادة المرفوعة حصراً...</span></div>`;
 
     try {
       const dateKey = getTodayDateKey();
@@ -2151,6 +2182,11 @@ ${scientificText.slice(0, 12000)}
       await purgeOldSessionsForSectionAndPin(sectionFull, pin, dateKey);
 
       const questionsPool = await generateQuestionsEmbeddedAi(lectureText, count, sectionFull, mode, poolTarget);
+      if (!questionsPool.length) {
+        statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">لم يتمكن النظام من استخراج أسئلة علمية واضحة من النص؛ تأكد من رفع ملف واضح أو كتابة نص علمي مفهوم.</span></div>`;
+        return;
+      }
+
       const sessionDocId = buildSessionDocId(dateKey, sectionFull, pin);
       const sessionKey = `${dateKey}__${sectionFull}__${pin}`;
 
@@ -2174,7 +2210,7 @@ ${scientificText.slice(0, 12000)}
       updateSelectedDayBanner();
       window.watchAttendance();
 
-      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم حذف الجلسة القديمة وتوليد (${questionsPool.length}) سؤالاً نموذجياً وعلمياً من الملخص حصراً، ليحصل كل طالب في (${escapeHtml(sectionFull)}) على (${count}) أسئلة مختلفة برمز (${escapeHtml(pin)}).</span></div>`;
+      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم حذف الجلسة القديمة وتوليد (${questionsPool.length}) سؤالاً من المادة المرفوعة حصراً، ليحصل كل طالب في (${escapeHtml(sectionFull)}) على (${count}) أسئلة برمز (${escapeHtml(pin)}).</span></div>`;
     } catch (err) {
       statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">خطأ: ${escapeHtml(err.message)}</span></div>`;
     }
@@ -2779,18 +2815,18 @@ ${scientificText.slice(0, 12000)}
       const todayKey = getTodayDateKey();
       const snap = await getDocs(query(collection(db, "sessions"), where("pin", "==", pin)));
       if (snap.empty) {
-        quizArea.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">لا توجد جلسة بهذا الرمز.</span></div>`;
+        quizArea.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">لم يتم إضافة مادة اختبار فعّالة بهذا الرمز اليوم.</span></div>`;
         return;
       }
 
       const matching = snap.docs
         .map((d) => ({ id: d.id, ...d.data() }))
-        .filter((s) => normalizeSectionName(s.sectionFull, s.grade, s.branch) === sectionFull)
+        .filter((s) => normalizeSectionName(s.sectionFull, s.grade, s.branch) === sectionFull && s.dateKey === todayKey && String(s.lectureText || "").trim().length > 0)
         .sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
 
-      const chosen = matching.find((s) => s.dateKey === todayKey) || matching[0];
+      const chosen = matching[0];
       if (!chosen) {
-        quizArea.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">لا يوجد امتحان مخصص لشعبتك بهذا الرمز اليوم.</span></div>`;
+        quizArea.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">لا توجد مادة اختبار مضافة لشعبتك بهذا الرمز اليوم (أو تم حذفها من المدرس).</span></div>`;
         return;
       }
 
@@ -2807,7 +2843,7 @@ ${scientificText.slice(0, 12000)}
       );
 
       if (!pickedQuestions.length) {
-        quizArea.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">الأسئلة الحالية في الجلسة غير صالحة؛ يرجى إعادة توليد الأسئلة من لوحة المدرس بعد مراجعة الملخص.</span></div>`;
+        quizArea.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">لا توجد أسئلة فعّالة حالياً؛ يرجى رفع ملف المادة وتوليد الأسئلة من لوحة المدرس.</span></div>`;
         return;
       }
 
