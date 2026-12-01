@@ -1,0 +1,467 @@
+إليك كود index.html الكامل والجاهز للنسخ واللصق مباشرة في GitHub، مع ربط قاعدة البيانات (attendancesystem-b8e6b) وتوليد الأسئلة حصراً من نص المحاضرة عبر Gemini API ومتابعة الحضور والدرجات وعدد الصح والخطأ وتفاصيل الأسئلة والأجوبة لحظياً.
+> ملاحظة سريعة قبل اللصق: في لقطة الشاشة السابقة لـ firebaseConfig كانت نهاية بعض القيم مثل apiKey و appId مقطوعة جزئياً بصرياً، لذلك تأكد من نسخ كامل apiKey و appId بدقة من إعدادات تطبيق الويب في Firebase (Settings > General > Your apps).
+> 
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نظام التحضير والتقييم اليومي</title>
+  <style>
+    body {
+      font-family: Tahoma, Arial, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      margin: 0;
+      padding: 14px;
+    }
+    .container {
+      max-width: 920px;
+      margin: auto;
+    }
+    .card {
+      background: #1e293b;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+      border: 1px solid #334155;
+    }
+    h1, h2, h3 {
+      margin-top: 0;
+      color: #38bdf8;
+    }
+    label {
+      display: block;
+      margin: 8px 0 4px;
+      font-weight: bold;
+    }
+    input, textarea, select, button {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 14px;
+    }
+    textarea {
+      min-height: 140px;
+      resize: vertical;
+    }
+    button {
+      background: #0284c7;
+      border: none;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    button:hover {
+      background: #0369a1;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .tabs button {
+      margin-top: 0;
+      background: #334155;
+    }
+    .tabs button.active {
+      background: #0284c7;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 13px;
+    }
+    th, td {
+      border: 1px solid #334155;
+      padding: 8px;
+      text-align: right;
+    }
+    th {
+      background: #0f172a;
+      color: #7dd3fc;
+    }
+    .q-box {
+      background: #0f172a;
+      padding: 10px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      border: 1px solid #334155;
+    }
+    .ok {
+      color: #4ade80;
+      font-weight: bold;
+    }
+    .bad {
+      color: #f87171;
+      font-weight: bold;
+    }
+    .badge {
+      display: inline-block;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #0f172a;
+      border: 1px solid #38bdf8;
+      color: #7dd3fc;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>نظام التحضير والتقييم اليومي</h1>
+
+  <div class="tabs">
+    <button id="tabTeacherBtn" class="active" onclick="switchTab('teacher')">لوحة المدرس</button>
+    <button id="tabStudentBtn" onclick="switchTab('student')">واجهة الطالب</button>
+  </div>
+
+  <!-- لوحة المدرس -->
+  <div id="teacherPanel">
+    <div class="card">
+      <h2>إعداد الجلسة وتوليد الأسئلة من المحاضرة</h2>
+
+      <label>مفتاح Gemini API</label>
+      <input type="password" id="geminiKey" placeholder="AIza..." />
+
+      <label>رمز الجلسة (PIN للطلاب)</label>
+      <input type="text" id="sessionPin" value="101" />
+
+      <label>عدد الأسئلة المطلوبة لكل طالب</label>
+      <input type="number" id="qCount" value="5" min="1" max="20" />
+
+      <label>نص المحاضرة (يتم التوليد حصراً من داخل هذا النص دون تغيير أو خروج عنه)</label>
+      <textarea id="lectureText" placeholder="الصق نص المحاضرة هنا..."></textarea>
+
+      <button id="generateBtn" onclick="createSessionFromLecture()">توليد الأسئلة وحفظ الجلسة</button>
+      <div id="teacherStatus"></div>
+    </div>
+
+    <div class="card">
+      <h2>سجل الحضور والنتائج الفورية</h2>
+      <label>رمز الجلسة لمتابعة الطلاب</label>
+      <input type="text" id="watchPin" value="101" onchange="watchAttendance()" />
+      <button onclick="watchAttendance()">تحديث المتابعة الفورية</button>
+
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>اسم الطالب</th>
+              <th>الدرجة</th>
+              <th>صحيح</th>
+              <th>خطأ</th>
+              <th>التفاصيل</th>
+            </tr>
+          </thead>
+          <tbody id="attendanceBody"></tbody>
+        </table>
+      </div>
+
+      <div id="studentDetailsBox" style="margin-top:12px;"></div>
+    </div>
+  </div>
+
+  <!-- واجهة الطالب -->
+  <div id="studentPanel" style="display:none;">
+    <div class="card">
+      <h2>دخول الطالب والاختبار</h2>
+      <label>الاسم الثلاثي</label>
+      <input type="text" id="studentName" placeholder="اكتب اسمك الكامل" />
+
+      <label>رمز الجلسة</label>
+      <input type="text" id="studentPin" placeholder="مثال: 101" />
+
+      <button onclick="loadStudentQuiz()">بدء الاختبار وتسجيل الحضور</button>
+      <div id="studentQuizArea"></div>
+      <div id="studentResultArea"></div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+  import {
+    getFirestore, collection, addDoc, getDocs, query, where, onSnapshot
+  } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBva-PVCIShNhrMNR_vYEjKqRa...",
+    authDomain: "attendancesystem-b8e6b.firebaseapp.com",
+    projectId: "attendancesystem-b8e6b",
+    storageBucket: "attendancesystem-b8e6b.firebasestorage.app",
+    messagingSenderId: "770523226341",
+    appId: "1:770523226341:web:48799db49bda77...",
+    measurementId: "G-MQGTL13MKP"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  let currentLoadedQuestions = [];
+  let currentLoadedPin = "";
+  let unsubscribeAttendance = null;
+  let latestRecords = [];
+
+  window.switchTab = function (tab) {
+    document.getElementById("teacherPanel").style.display = tab === "teacher" ? "block" : "none";
+    document.getElementById("studentPanel").style.display = tab === "student" ? "block" : "none";
+    document.getElementById("tabTeacherBtn").classList.toggle("active", tab === "teacher");
+    document.getElementById("tabStudentBtn").classList.toggle("active", tab === "student");
+  };
+
+  async function generateStrictLectureQuestions(apiKey, lectureText, count) {
+    const prompt = `
+أنت مولّد أسئلة اختبار صارم ومقيّد تماماً بنص المحاضرة أدناه.
+
+القواعد الإلزامية (يُمنع مخالفتها بأي شكل):
+1. استخرج الأسئلة والخيارات والإجابات الصحيحة حصراً ومن داخل "نص المحاضرة" فقط.
+2. يُمنع منعاً باتاً إضافة أي معلومة من خارج النص أو الاعتماد على معلومات عامة أو استنتاجات خارجية.
+3. حافظ على الكلمات والمصطلحات والعبارات الواردة في النص كما هي قدر الإمكان دون تغيير معناها أو إدخال ألفاظ أجنبية أو خارجية غير موجودة في النص.
+4. لكل سؤال، يجب أن تكون الإجابة الصحيحة مدعومة مباشرة بـ "اقتباس حرفي" من نص المحاضرة في حقل sourceQuote.
+5. إذا كان عدد الأسئلة الممكن استخراجها بدقة من النص أقل من المطلوب (${count}) دون الخروج عن النص، أنشئ فقط الأسئلة الموثوقة من النص ولا تختلق أسئلة خارجية.
+
+نص المحاضرة:
+"""
+${lectureText}
+"""
+`;
+
+    const response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            temperature: 0.1,
+            responseMimeType: "application/json",
+            responseSchema: {
+              type: "OBJECT",
+              properties: {
+                questions: {
+                  type: "ARRAY",
+                  items: {
+                    type: "OBJECT",
+                    properties: {
+                      question: { type: "STRING" },
+                      options: { type: "ARRAY", items: { type: "STRING" } },
+                      correctAnswer: { type: "STRING" },
+                      sourceQuote: { type: "STRING" }
+                    },
+                    required: ["question", "options", "correctAnswer", "sourceQuote"]
+                  }
+                }
+              },
+              required: ["questions"]
+            }
+          }
+        })
+      }
+    );
+
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.error?.message || "تعذر الاتصال بـ Gemini API");
+    }
+
+    const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '{"questions":[]}';
+    const parsed = JSON.parse(rawText);
+
+    const normalizedLecture = lectureText.replace(/\s+/g, " ").trim();
+    return (parsed.questions || []).filter((q) => {
+      const quoteClean = (q.sourceQuote || "").replace(/\s+/g, " ").trim();
+      const ansClean = (q.correctAnswer || "").replace(/\s+/g, " ").trim();
+      return (
+        Array.isArray(q.options) &&
+        q.options.length >= 2 &&
+        quoteClean.length > 0 &&
+        (normalizedLecture.includes(quoteClean) || normalizedLecture.includes(ansClean))
+      );
+    });
+  }
+
+  window.createSessionFromLecture = async function () {
+    const statusEl = document.getElementById("teacherStatus");
+    const apiKey = document.getElementById("geminiKey").value.trim();
+    const pin = document.getElementById("sessionPin").value.trim();
+    const count = Number(document.getElementById("qCount").value) || 5;
+    const lectureText = document.getElementById("lectureText").value.trim();
+
+    if (!apiKey || !pin || !lectureText) {
+      statusEl.innerHTML = `<p class="bad">يرجى إدخال مفتاح Gemini ورمز الجلسة ونص المحاضرة.</p>`;
+      return;
+    }
+
+    statusEl.innerHTML = `<p class="badge">جاري توليد الأسئلة حصراً من نص المحاضرة...</p>`;
+
+    try {
+      const questions = await generateStrictLectureQuestions(apiKey, lectureText, count);
+      if (!questions.length) {
+        statusEl.innerHTML = `<p class="bad">لم يتم العثور على أسئلة مطابقة حرفياً لنص المحاضرة.</p>`;
+        return;
+      }
+
+      await addDoc(collection(db, "sessions"), {
+        pin,
+        createdAt: new Date().toISOString(),
+        questions
+      });
+
+      document.getElementById("watchPin").value = pin;
+      window.watchAttendance();
+
+      statusEl.innerHTML = `<p class="ok">تم حفظ الجلسة (${pin}) وعدد الأسئلة المعتمدة: ${questions.length}</p>`;
+    } catch (err) {
+      statusEl.innerHTML = `<p class="bad">خطأ: ${err.message}</p>`;
+    }
+  };
+
+  window.watchAttendance = function () {
+    const pin = document.getElementById("watchPin").value.trim();
+    if (!pin) return;
+
+    if (unsubscribeAttendance) unsubscribeAttendance();
+
+    const q = query(collection(db, "attendance"), where("pin", "==", pin));
+    unsubscribeAttendance = onSnapshot(q, (snapshot) => {
+      latestRecords = [];
+      snapshot.forEach((doc) => latestRecords.push({ id: doc.id, ...doc.data() }));
+
+      const tbody = document.getElementById("attendanceBody");
+      tbody.innerHTML = latestRecords.map((r, idx) => `
+        <tr>
+          <td>${escapeHtml(r.studentName)}</td>
+          <td>${r.score} / ${r.total}</td>
+          <td class="ok">${r.correctCount}</td>
+          <td class="bad">${r.wrongCount}</td>
+          <td><button onclick="showStudentDetails(${idx})">عرض الأسئلة والأجوبة</button></td>
+        </tr>
+      `).join("");
+    });
+  };
+
+  window.showStudentDetails = function (index) {
+    const rec = latestRecords[index];
+    if (!rec) return;
+    const box = document.getElementById("studentDetailsBox");
+    box.innerHTML = `
+      <h3>تفاصيل إجابات: ${escapeHtml(rec.studentName)} (الدرجة: ${rec.score} / ${rec.total})</h3>
+      ${(rec.details || []).map((d, i) => `
+        <div class="q-box">
+          <div><strong>س${i + 1}:</strong> ${escapeHtml(d.question)}</div>
+          <div>إجابة الطالب: <span class="${d.isCorrect ? "ok" : "bad"}">${escapeHtml(d.studentAnswer || "لم يجب")}</span></div>
+          <div>الإجابة الصحيحة: <span class="ok">${escapeHtml(d.correctAnswer)}</span></div>
+        </div>
+      `).join("")}
+    `;
+  };
+
+  window.loadStudentQuiz = async function () {
+    const name = document.getElementById("studentName").value.trim();
+    const pin = document.getElementById("studentPin").value.trim();
+    const quizArea = document.getElementById("studentQuizArea");
+    const resultArea = document.getElementById("studentResultArea");
+    resultArea.innerHTML = "";
+
+    if (!name || !pin) {
+      quizArea.innerHTML = `<p class="bad">أدخل الاسم الثلاثي ورمز الجلسة.</p>`;
+      return;
+    }
+
+    const q = query(collection(db, "sessions"), where("pin", "==", pin));
+    const snap = await getDocs(q);
+    if (snap.empty) {
+      quizArea.innerHTML = `<p class="bad">لا توجد جلسة نشطة بهذا الرمز.</p>`;
+      return;
+    }
+
+    const sessionData = snap.docs[0].data();
+    const allQuestions = sessionData.questions || [];
+    currentLoadedQuestions = [...allQuestions].sort(() => Math.random() - 0.5);
+    currentLoadedPin = pin;
+
+    quizArea.innerHTML = `
+      <h3>الأسئلة</h3>
+      ${currentLoadedQuestions.map((item, idx) => `
+        <div class="q-box">
+          <div><strong>س${idx + 1}:</strong> ${escapeHtml(item.question)}</div>
+          ${(item.options || []).map((opt) => `
+            <label style="font-weight:normal;">
+              <input type="radio" name="q_${idx}" value="${escapeAttr(opt)}" style="width:auto; margin-left:6px;" />
+              ${escapeHtml(opt)}
+            </label>
+          `).join("")}
+        </div>
+      `).join("")}
+      <button onclick="submitStudentQuiz()">إرسال الإجابات وحساب النتيجة</button>
+    `;
+  };
+
+  window.submitStudentQuiz = async function () {
+    const name = document.getElementById("studentName").value.trim();
+    let correctCount = 0;
+    let wrongCount = 0;
+
+    const details = currentLoadedQuestions.map((item, idx) => {
+      const checked = document.querySelector(`input[name="q_${idx}"]:checked`);
+      const studentAnswer = checked ? checked.value : "";
+      const isCorrect = studentAnswer === item.correctAnswer;
+      if (isCorrect) correctCount++;
+      else wrongCount++;
+
+      return {
+        question: item.question,
+        studentAnswer,
+        correctAnswer: item.correctAnswer,
+        isCorrect
+      };
+    });
+
+    const total = currentLoadedQuestions.length;
+    const score = correctCount;
+
+    await addDoc(collection(db, "attendance"), {
+      pin: currentLoadedPin,
+      studentName: name,
+      score,
+      total,
+      correctCount,
+      wrongCount,
+      details,
+      submittedAt: new Date().toISOString()
+    });
+
+    document.getElementById("studentQuizArea").innerHTML = "";
+    document.getElementById("studentResultArea").innerHTML = `
+      <div class="card">
+        <h3>تم تسجيل حضورك ونتيجتك</h3>
+        <p>الدرجة: <strong>${score} / ${total}</strong></p>
+        <p class="ok">الإجابات الصحيحة: ${correctCount}</p>
+        <p class="bad">الإجابات الخاطئة: ${wrongCount}</p>
+      </div>
+    `;
+  };
+
+  function escapeHtml(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function escapeAttr(str) {
+    return escapeHtml(str).replace(/'/g, "&#39;");
+  }
+</script>
+</body>
+</html>
+
+الصق هذا الكود في index.html واضغط Commit changes...، ثم ادخل إلى More > Settings > Pages واختر main واضغط Save. أخبرني إذا احتجت مساعدة عند خطوة الحفظ أو تفعيل Pages.
