@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -9,6 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
     :root {
       --royal-950: #061838;
@@ -407,13 +409,6 @@
 
     .quick-add-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; align-items: end; }
 
-    .three-col-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 10px;
-      margin-top: 6px;
-    }
-
     .table-wrap {
       overflow-x: auto;
       border-radius: var(--radius-md);
@@ -656,8 +651,8 @@
 
         <div id="autoExtractionSummaryBox"></div>
 
-        <label>الملخص أو المتن العلمي المستخرج (يتقيد النظام حصراً بالمواضيع الواردة هنا)</label>
-        <textarea id="lectureText" placeholder="ارفع ملف المحاضرة أو الملخص وسيقوم النظام تلقائياً بتجاوز الغلاف والصفحات الأولية والرسومات واستخراج المواضيع العلمية..."></textarea>
+        <label>الملخص أو المتن العلمي المعتمد (تُصاغ الأسئلة والأجوبة النموذجية من هذا الملخص حصراً)</label>
+        <textarea id="lectureText" placeholder="ارفع ملف المحاضرة أو الملخص أو اكتب الملخص العلمي الواضح..."></textarea>
 
         <div class="row-actions">
           <button type="button" class="primary-cta" id="generateBtn" onclick="createSessionFromLecture()">▶ توليد الأسئلة والأجوبة تلقائياً وحذف الجلسة القديمة</button>
@@ -674,7 +669,7 @@
 
         <div class="info-callout">
           <span class="info-badge-circle">✓</span>
-          <span>عند رفع ملف أو توليد جلسة جديدة، يتم استبعاد الغلاف والصفحات الأولية والرسومات تلقائياً وحذف الجلسات القديمة، ويُعطى كل طالب أسئلة واضحة ومبسّطة ومختلفة من مواضيع الملخص.</span>
+          <span>يتم استبعاد الترويسات والأحرف المقطعة وصياغة أسئلة علمية نموذجية ومفهومة وسهلة من الملخص حصراً، مع توزيع أسئلة مختلفة بين الطلاب.</span>
         </div>
 
         <div class="field-row">
@@ -949,7 +944,6 @@
     /مدرسة\s*متميزة/i,
     /لجيل\s*واعد/i,
     /قسم\s*مادة\s*الحاسوب/i,
-    /مادة\s*(الحاسوب|الحاسبات|الرياضيات|الفيزياء|الكيمياء|الأحياء|الاحياء|اللغة)/i,
     /^(ال)?مادة\s*[:\-–—]/i,
     /^(ال)?صف\s*[:\-–—]?\s*(الأول|الاول|الثاني|الثالث|الرابع|الخامس|السادس)/i,
     /^(ال)?شعبة\s*[:\-–—]?\s*(أ|ا|ب|ج|د|1|2|١|٢)/i,
@@ -958,6 +952,7 @@
     /العام\s*الدراسي/i,
     /الفصل\s*الدراسي/i,
     /الكورس\s*(الأول|الاول|الثاني)/i,
+    /page\s*\d+\s*(of|من)\s*\d+/i,
     /^(الفهرس|المحتويات|قائمة\s*المحتويات|جدول\s*المحتويات|مقدمة\s*الكتاب|صفحة\s*\d+|ص\s*[\.:]?\s*\d+|\d+\s*من\s*\d+)$/i
   ];
 
@@ -1071,16 +1066,69 @@
     else localStorage.removeItem(GEMINI_KEY_STORAGE);
   };
 
+  function hasBrokenArabicFragments(text) {
+    const s = String(text || "").trim();
+    if (!s) return true;
+    const singleLetterRuns = (s.match(/(?:^|\s)[\u0600-\u06FF](?=\s|$)/g) || []).length;
+    const words = s.split(/\s+/).filter(Boolean);
+    if (words.length >= 2 && singleLetterRuns >= 2) return true;
+    return false;
+  }
+
+  function isValidScientificPhrase(text, minWords = 3) {
+    const s = repairArabicLineText(text);
+    if (!s || hasBrokenArabicFragments(s)) return false;
+    if (isCoverOrMetaLine(s) || isDrawingOrSymbolNoiseLine(s)) return false;
+    const words = s.split(/\s+/).filter(Boolean);
+    const realWords = words.filter((w) => !/^[\u0600-\u06FF]$/.test(w));
+    return realWords.length >= minWords && s.length >= 12;
+  }
+
+  function repairArabicLineText(line) {
+    let s = String(line || "")
+      .replace(/[\u064B-\u065F\u0670]/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+
+    if (!s) return "";
+
+    for (let pass = 0; pass < 16; pass++) {
+      const next = s.replace(
+        /(^|[^\u0600-\u06FF])([\u0600-\u06FF])\s+([\u0600-\u06FF])(?=\s+[\u0600-\u06FF]|$)/g,
+        (match, before, c1, c2) => {
+          if ((c1 === "و" || c1 === "ف") && (!before || !/[\u0600-\u06FF]/.test(before))) {
+            return match;
+          }
+          return `${before}${c1}${c2}`;
+        }
+      );
+      if (next === s) break;
+      s = next;
+    }
+
+    s = s
+      .replace(/([\u0600-\u06FF])([A-Za-z0-9])/g, "$1 $2")
+      .replace(/([A-Za-z0-9])([\u0600-\u06FF])/g, "$1 $2")
+      .replace(/\s+([،؛:.!؟)\]])/g, "$1")
+      .replace(/([(\[])\s+/g, "$1")
+      .replace(/\s+/g, " ")
+      .trim();
+
+    return s;
+  }
+
   function isCoverOrMetaLine(line) {
-    const trimmed = String(line || "").trim();
+    const trimmed = repairArabicLineText(line);
     if (!trimmed) return true;
     if (/^[\d\s\-–—./:()]+$/.test(trimmed)) return true;
+    if (hasBrokenArabicFragments(trimmed)) return true;
     return COVER_AND_META_PATTERNS.some((rx) => rx.test(trimmed));
   }
 
   function isDrawingOrSymbolNoiseLine(line) {
-    const trimmed = String(line || "").trim();
+    const trimmed = repairArabicLineText(line);
     if (!trimmed) return true;
+    if (hasBrokenArabicFragments(trimmed)) return true;
     const arabicLetters = (trimmed.match(/[\u0600-\u06FF]/g) || []).length;
     const latinLetters = (trimmed.match(/[a-zA-Z]/g) || []).length;
     const digits = (trimmed.match(/[0-9٠-٩]/g) || []).length;
@@ -1096,14 +1144,14 @@
   }
 
   function isScientificContentLine(line) {
-    const trimmed = String(line || "").trim();
+    const trimmed = repairArabicLineText(line);
     if (!trimmed || isCoverOrMetaLine(trimmed) || isDrawingOrSymbolNoiseLine(trimmed)) return false;
     const arabicLetters = (trimmed.match(/[\u0600-\u06FF]/g) || []).length;
     const latinLetters = (trimmed.match(/[a-zA-Z]/g) || []).length;
     const words = trimmed.split(/\s+/).filter(Boolean);
 
-    if (words.length >= 4 && (arabicLetters + latinLetters) >= 12) return true;
-    if (/[:：\-–—]/.test(trimmed) && words.length >= 3 && (arabicLetters + latinLetters) >= 9) return true;
+    if (words.length >= 4 && (arabicLetters + latinLetters) >= 14) return true;
+    if (/[:：\-–—]/.test(trimmed) && words.length >= 3 && (arabicLetters + latinLetters) >= 10) return true;
     if (/(تعريف|يقصد|يُقصد|عبارة\s*عن|وظيفة|أنواع|انواع|مكونات|خصائص|مزايا|فوائد|خطوات|نظام|برنامج|ذاكرة|معالج|شبكة|بيانات|معلومات)/i.test(trimmed) && words.length >= 3) {
       return true;
     }
@@ -1127,20 +1175,17 @@
 
       scientificLines.push(repaired);
 
-      const colonMatch = repaired.match(/^([\u0600-\u06FFa-zA-Z0-9\s]{3,42}?)[:：\-–—]/);
-      if (colonMatch && !isCoverOrMetaLine(colonMatch[1])) {
+      const colonMatch = repaired.match(/^([\u0600-\u06FFa-zA-Z0-9\s]{3,38}?)[:：\-–—]/);
+      if (colonMatch && !isCoverOrMetaLine(colonMatch[1]) && !hasBrokenArabicFragments(colonMatch[1])) {
         topicsSet.add(colonMatch[1].trim());
-      } else if (repaired.split(/\s+/).length <= 6 && !/[.،؛؟!]/.test(repaired)) {
-        topicsSet.add(repaired.trim());
       }
     }
 
     const cleanedText = scientificLines.join("\n\n").trim();
-    const fallbackText = cleanedText || cleanExtractedDocumentText(rawText);
     const topics = Array.from(topicsSet).slice(0, 8);
 
     return {
-      cleanedText: fallbackText,
+      cleanedText,
       topics,
       skippedLines: skippedCoverOrNoiseLines,
       keptLines: scientificLines.length,
@@ -1153,7 +1198,7 @@
     const box = document.getElementById("autoExtractionSummaryBox");
     if (!box || !summary) return;
     const topicsHtml = summary.topics?.length
-      ? `<div>المواضيع المعتمدة من الملخص/المحاضرة: <strong>${escapeHtml(summary.topics.join(" • "))}</strong></div>`
+      ? `<div>المواضيع العلمية المعتمدة من الملخص: <strong>${escapeHtml(summary.topics.join(" • "))}</strong></div>`
       : "";
     const pagesHtml = (summary.keptPages || summary.skippedPages)
       ? ` • الصفحات العلمية المعتمدة: <strong>${summary.keptPages}</strong> (تم تجاوز <strong>${summary.skippedPages}</strong> صفحة غلاف/رسوم/قليلة النص)`
@@ -1163,7 +1208,7 @@
       <div class="info-callout" style="flex-direction:column; align-items:flex-start; gap:4px;">
         <div>
           <span class="info-badge-circle">✓</span>
-          <span>تم استخراج المحتوى المقيد بالمواضيع العلمية: تم الاحتفاظ بـ <strong>${summary.keptLines}</strong> سطراً واستبعاد <strong>${summary.skippedLines}</strong> سطر/شائبة (غلاف، مقدمات، رسومات أو رموز)${pagesHtml}.</span>
+          <span>تم استخراج المحتوى العلمي المقيد بالملخص: تم الاحتفاظ بـ <strong>${summary.keptLines}</strong> سطراً واستبعاد <strong>${summary.skippedLines}</strong> سطر/شائبة${pagesHtml}.</span>
         </div>
         ${topicsHtml}
       </div>
@@ -1283,7 +1328,7 @@
 
     const cleanExpected = normalizeArabicText(expected);
     if (cleanExpected && (cleanStudent === cleanExpected || cleanExpected.includes(cleanStudent) || cleanStudent.includes(cleanExpected))) {
-      return { isCorrect: true, aiFeedback: "إجابة صحيحة ومطابقة للمعنى المطلوب." };
+      return { isCorrect: true, aiFeedback: "إجابة صحيحة ومطابقة للمعنى المطلوب في الملخص." };
     }
 
     const studentConcepts = expandConceptSet(cleanStudent);
@@ -1311,13 +1356,13 @@
     if (ratio >= 0.34 || overlap >= 1) {
       return {
         isCorrect: true,
-        aiFeedback: "تم قبول الإجابة بمرونة لأنها توصل الفكرة الصحيحة بأسلوب الطالب."
+        aiFeedback: "إجابة صحيحة لأنها توصل الفكرة العلمية المطلوبة من الملخص."
       };
     }
 
     return {
       isCorrect: false,
-      aiFeedback: "الإجابة لم توصل الفكرة المطلوبة في الملخص."
+      aiFeedback: "الإجابة لم توصل الفكرة العلمية المطلوبة في الملخص."
     };
   }
 
@@ -1586,35 +1631,6 @@
     `;
   };
 
-  function repairArabicLineText(line) {
-    let s = String(line || "")
-      .replace(/[\u064B-\u065F\u0670]/g, "")
-      .replace(/\s+/g, " ")
-      .trim();
-
-    if (!s) return "";
-
-    for (let pass = 0; pass < 12; pass++) {
-      const next = s.replace(
-        /(^|[^\u0600-\u06FF])([\u0600-\u06FF])\s+([\u0600-\u06FF])(?=\s+[\u0600-\u06FF]|$)/g,
-        (match, before, c1, c2) => {
-          if ((c1 === "و" || c1 === "ف") && (!before || !/[\u0600-\u06FF]/.test(before))) {
-            return match;
-          }
-          return `${before}${c1}${c2}`;
-        }
-      );
-      if (next === s) break;
-      s = next;
-    }
-
-    return s
-      .replace(/\s+([،؛:.!؟)\]])/g, "$1")
-      .replace(/([(\[])\s+/g, "$1")
-      .replace(/\s+/g, " ")
-      .trim();
-  }
-
   function sanitizeSentenceForQuestion(raw) {
     return repairArabicLineText(String(raw || ""))
       .replace(/مجموعة\s*أسئلة[^،.؛\n]*/g, "")
@@ -1624,18 +1640,19 @@
       .trim();
   }
 
-  function cleanExtractedDocumentText(input) {
-    if (!input) return "";
-    return String(input)
-      .split(/\r?\n+/)
-      .map((line) => repairArabicLineText(line))
-      .filter(Boolean)
-      .join("\n\n")
-      .replace(/\n{3,}/g, "\n\n")
-      .trim();
+  async function runOcrOnPdfPage(page) {
+    if (!window.Tesseract) return "";
+    const viewport = page.getViewport({ scale: 1.8 });
+    const canvas = document.createElement("canvas");
+    canvas.width = viewport.width;
+    canvas.height = viewport.height;
+    const ctx = canvas.getContext("2d");
+    await page.render({ canvasContext: ctx, viewport }).promise;
+    const { data } = await window.Tesseract.recognize(canvas, "ara+eng");
+    return data?.text || "";
   }
 
-  async function extractTextFromUploadedFile(file) {
+  async function extractTextFromUploadedFile(file, statusEl = null) {
     const ext = file.name.split(".").pop().toLowerCase();
     if (ext === "pdf") {
       if (window.pdfjsLib) {
@@ -1663,7 +1680,7 @@
         }
 
         const sortedYs = Array.from(linesMap.keys()).sort((a, b) => b - a);
-        const pageLines = sortedYs.map((y) => {
+        let pageLines = sortedYs.map((y) => {
           const lineItems = linesMap.get(y);
           const hasArabic = lineItems.some((it) => /[\u0600-\u06FF]/.test(it.str));
           lineItems.sort((a, b) => (hasArabic ? b.x - a.x : a.x - b.x));
@@ -1677,7 +1694,7 @@
               built = chunk;
             } else {
               const gap = prevItem ? Math.abs(prevItem.x - it.x) : 0;
-              const needsSpace = gap > 7 || /\s$/.test(prevItem?.str || "") || /^\s/.test(it.str);
+              const needsSpace = gap > 8 || /\s$/.test(prevItem?.str || "") || /^\s/.test(it.str);
               built += (needsSpace ? " " : "") + chunk;
             }
             prevItem = it;
@@ -1685,10 +1702,27 @@
           return repairArabicLineText(built);
         }).filter(Boolean);
 
-        const joinedPage = pageLines.join("\n");
-        const scientificCount = pageLines.filter((ln) => isScientificContentLine(ln)).length;
-        const totalChars = joinedPage.replace(/\s+/g, "").length;
+        let scientificCount = pageLines.filter((ln) => isScientificContentLine(ln)).length;
+        const brokenCount = pageLines.filter((ln) => hasBrokenArabicFragments(ln)).length;
 
+        if ((scientificCount === 0 || brokenCount >= 2) && p <= 6) {
+          if (statusEl) {
+            statusEl.innerHTML = `<div class="info-callout"><span class="info-badge-circle">🔍</span><span>جاري قراءة صفحة (${p} من ${pdf.numPages}) عبر التعرف الضوئي OCR لضمان وضوح الحروف...</span></div>`;
+          }
+          const ocrRaw = await runOcrOnPdfPage(page);
+          const ocrLines = String(ocrRaw || "")
+            .split(/\r?\n+/)
+            .map((l) => repairArabicLineText(l))
+            .filter((l) => l && !isCoverOrMetaLine(l) && !isDrawingOrSymbolNoiseLine(l));
+          const ocrSci = ocrLines.filter((ln) => isScientificContentLine(ln));
+          if (ocrSci.length > scientificCount) {
+            pageLines = ocrLines;
+            scientificCount = ocrSci.length;
+          }
+        }
+
+        const joinedPage = pageLines.join("\n");
+        const totalChars = joinedPage.replace(/\s+/g, "").length;
         const isLikelyCoverPage = p <= 2 && (scientificCount < 2 || totalChars < 140);
         const isMostlyDrawingOrSparsePage = scientificCount === 0 && totalChars < 90;
 
@@ -1725,19 +1759,19 @@
     if (!file) return;
 
     resetActiveQuizState();
-    statusEl.innerHTML = `<div class="info-callout"><span class="info-badge-circle">⏳</span><span>جاري قراءة الملف (${escapeHtml(file.name)}) واستبعاد الغلاف والرسومات واستخراج المواضيع العلمية تلقائياً...</span></div>`;
+    statusEl.innerHTML = `<div class="info-callout"><span class="info-badge-circle">⏳</span><span>جاري قراءة الملف (${escapeHtml(file.name)}) واستبعاد الترويسات والأحرف المقطعة واستخراج المواضيع العلمية...</span></div>`;
 
     try {
-      const { text, summary } = await extractTextFromUploadedFile(file);
+      const { text, summary } = await extractTextFromUploadedFile(file, statusEl);
       if (!text) {
-        statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">لم يتم العثور على محتوى علمي نصي داخل الملف.</span></div>`;
+        statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">لم يتم العثور على سطور علمية واضحة داخل الملف؛ يمكنك لصق الملخص العلمي الواضح مباشرة في مربع النص.</span></div>`;
         return;
       }
 
       textareaEl.value = text;
       renderAutoExtractionSummary(summary);
 
-      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم استخراج المحتوى المقيد بالملخص/المحاضرة (${text.length} حرف) وتصفير الأسئلة القديمة.</span></div>`;
+      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم استخراج المحتوى العلمي (${text.length} حرف) وتصفير الأسئلة القديمة.</span></div>`;
     } catch (err) {
       statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">تعذر قراءة الملف: ${escapeHtml(err.message)}</span></div>`;
     }
@@ -1753,9 +1787,9 @@
     statusEl.innerHTML = `<div class="info-callout"><span class="info-badge-circle">⏳</span><span>جاري استخراج المتن العلمي من الملف (${escapeHtml(file.name)}) للبنك...</span></div>`;
 
     try {
-      const { text, summary } = await extractTextFromUploadedFile(file);
+      const { text, summary } = await extractTextFromUploadedFile(file, statusEl);
       if (!text) {
-        statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">لم يتم العثور على محتوى علمي نصي داخل الملف.</span></div>`;
+        statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">لم يتم العثور على محتوى علمي واضح داخل الملف.</span></div>`;
         return;
       }
 
@@ -1783,7 +1817,7 @@
           body: JSON.stringify({
             contents: [{ parts: [{ text: promptText }] }],
             generationConfig: {
-              temperature: 0.3,
+              temperature: 0.2,
               responseMimeType: "application/json"
             }
           })
@@ -1798,8 +1832,9 @@
     return null;
   }
 
-  function shortenSimplePhrase(text, maxWords = 14) {
-    const words = String(text || "").trim().split(/\s+/).filter(Boolean);
+  function shortenSimplePhrase(text, maxWords = 12) {
+    const clean = repairArabicLineText(text);
+    const words = clean.split(/\s+/).filter((w) => w && !/^[\u0600-\u06FF]$/.test(w));
     if (words.length <= maxWords) return words.join(" ");
     return words.slice(0, maxWords).join(" ");
   }
@@ -1807,25 +1842,24 @@
   function buildClearTopicQuestions(summaryText, count, mode) {
     if (!count || count <= 0) return [];
     const extracted = extractScientificContentAutomatically(summaryText);
-    const rawParts = extracted.cleanedText
+    const sourceText = extracted.cleanedText || repairArabicLineText(summaryText);
+
+    const rawParts = sourceText
       .split(/[\n\r.،؛:!؟]+/)
       .map((s) => sanitizeSentenceForQuestion(s))
-      .filter((s) => {
-        if (s.length < 14 || isCoverOrMetaLine(s) || isDrawingOrSymbolNoiseLine(s)) return false;
-        const words = s.split(/\s+/);
-        return words.length >= 3 && words.length <= 26;
-      });
+      .filter((s) => isValidScientificPhrase(s, 4) && s.split(/\s+/).length <= 24);
 
     const uniquePool = Array.from(new Set(rawParts));
     if (!uniquePool.length) {
-      const fallback = shortenSimplePhrase(sanitizeSentenceForQuestion(extracted.cleanedText) || "الموضوع المحدد في الملخص", 12);
+      const cleanFallback = shortenSimplePhrase(sourceText, 12);
+      if (!isValidScientificPhrase(cleanFallback, 3)) return [];
       return [
         {
           id: "q_0",
           type: "def",
-          question: `ما الفكرة البسيطة المذكورة في الملخص حول: ${fallback}؟`,
+          question: "ما المفهوم العلمي الأساسي الوارد في الملخص؟",
           options: [],
-          correctAnswer: fallback
+          correctAnswer: cleanFallback
         }
       ];
     }
@@ -1837,11 +1871,18 @@
     for (let variant = 0; variant < modeCycle.length && questions.length < count; variant++) {
       for (let i = 0; i < uniquePool.length && questions.length < count; i++) {
         const sentence = uniquePool[(i + variant) % uniquePool.length];
-        const simpleSentence = shortenSimplePhrase(sentence, 18);
-        const qType = modeCycle[(i + variant) % modeCycle.length];
+        const simpleSentence = shortenSimplePhrase(sentence, 15);
+        if (!isValidScientificPhrase(simpleSentence, 4)) continue;
 
+        const qType = modeCycle[(i + variant) % modeCycle.length];
         const colonParts = simpleSentence.split(/[:：\-–—]/);
-        const hasTopicPrefix = colonParts.length >= 2 && colonParts[0].trim().length >= 3 && colonParts[0].trim().length <= 36;
+        const hasTopicPrefix =
+          colonParts.length >= 2 &&
+          colonParts[0].trim().length >= 3 &&
+          colonParts[0].trim().length <= 30 &&
+          !hasBrokenArabicFragments(colonParts[0]) &&
+          !isCoverOrMetaLine(colonParts[0]);
+
         const topicName = hasTopicPrefix ? colonParts[0].trim() : "";
         const topicBody = hasTopicPrefix ? colonParts.slice(1).join(" - ").trim() : simpleSentence;
 
@@ -1851,69 +1892,71 @@
           const words = simpleSentence.split(/\s+/);
           const candidates = words.filter((w) => {
             const cleanW = normalizeArabicText(w);
-            return cleanW.length >= 4 && !ARABIC_STOPWORDS.has(cleanW);
+            return cleanW.length >= 4 && !ARABIC_STOPWORDS.has(cleanW) && !hasBrokenArabicFragments(w);
           });
           if (candidates.length > 0) {
-            const pickIdx = (i + variant) % candidates.length;
-            const targetWord = candidates[pickIdx];
+            const targetWord = candidates[(i + variant) % candidates.length];
             const maskedSentence = simpleSentence.replace(targetWord, "______");
-            qObj = {
-              type: "fill",
-              question: `أكمل الفراغ: ${maskedSentence}`,
-              options: [],
-              correctAnswer: targetWord
-            };
+            if (isValidScientificPhrase(maskedSentence.replace("______", targetWord), 4)) {
+              qObj = {
+                type: "fill",
+                question: `أكمل الفراغ العلمي بحسب الملخص: ${maskedSentence}`,
+                options: [],
+                correctAnswer: targetWord
+              };
+            }
           }
         } else if (qType === "mcq" && uniquePool.length >= 4) {
-          const qText = topicName
-            ? `ما المعلومة الصحيحة عن (${topicName}) بحسب الملخص؟`
-            : `اختر العبارة الصحيحة بحسب الملخص:`;
-
-          const correctOpt = shortenSimplePhrase(topicName && topicBody ? topicBody : simpleSentence, 12);
+          const correctOpt = shortenSimplePhrase(topicName && isValidScientificPhrase(topicBody, 3) ? topicBody : simpleSentence, 10);
           const wrongPool = uniquePool
             .filter((u) => u !== sentence)
             .map((u) => {
-              const p = shortenSimplePhrase(u, 12).split(/[:：\-–—]/);
-              return p.length >= 2 && p[0].trim().length <= 36 ? p.slice(1).join(" - ").trim() : shortenSimplePhrase(u, 12);
+              const p = shortenSimplePhrase(u, 10).split(/[:：\-–—]/);
+              return p.length >= 2 && p[0].trim().length <= 30 ? p.slice(1).join(" - ").trim() : shortenSimplePhrase(u, 10);
             })
-            .filter((x) => x && x !== correctOpt);
+            .filter((x) => isValidScientificPhrase(x, 3) && x !== correctOpt);
 
           const distractors = Array.from(new Set(wrongPool)).slice(0, 3);
-          while (distractors.length < 3) {
-            distractors.push(`نقطة أخرى من الملخص (${distractors.length + 1})`);
+          if (distractors.length === 3 && isValidScientificPhrase(correctOpt, 3)) {
+            const qText = topicName
+              ? `اختر العبارة العلمية الصحيحة حول (${topicName}) بحسب الملخص:`
+              : "اختر العبارة العلمية الصحيحة بحسب الملخص:";
+            qObj = {
+              type: "mcq",
+              question: qText,
+              options: [correctOpt, ...distractors].sort(() => Math.random() - 0.5),
+              correctAnswer: correctOpt
+            };
           }
-
-          qObj = {
-            type: "mcq",
-            question: qText,
-            options: [correctOpt, ...distractors].sort(() => Math.random() - 0.5),
-            correctAnswer: correctOpt
-          };
         } else if (qType === "enum") {
-          const qText = topicName
-            ? `اذكر باختصار ما ورد في الملخص عن (${topicName}):`
-            : `اذكر باختصار ما ورد في الملخص عن: ${shortenSimplePhrase(simpleSentence, 12)}`;
-
-          qObj = {
-            type: "enum",
-            question: qText,
-            options: [],
-            correctAnswer: topicBody || simpleSentence
-          };
+          const ans = shortenSimplePhrase(topicBody || simpleSentence, 14);
+          if (isValidScientificPhrase(ans, 3)) {
+            const qText = topicName
+              ? `اذكر العناصر أو النقاط العلمية المذكورة في الملخص حول (${topicName}):`
+              : `اذكر النقاط العلمية المذكورة في الملخص حول: ${shortenSimplePhrase(simpleSentence, 9)}`;
+            qObj = {
+              type: "enum",
+              question: qText,
+              options: [],
+              correctAnswer: ans
+            };
+          }
         } else {
-          const qText = topicName
-            ? `ما المقصود بـ (${topicName}) بحسب الملخص؟`
-            : `وضّح باختصار بحسب الملخص: ${shortenSimplePhrase(simpleSentence, 12)}`;
-
-          qObj = {
-            type: "def",
-            question: qText,
-            options: [],
-            correctAnswer: topicBody || simpleSentence
-          };
+          const ans = shortenSimplePhrase(topicBody || simpleSentence, 14);
+          if (isValidScientificPhrase(ans, 3)) {
+            const qText = topicName
+              ? `ما المقصود علمياً بـ (${topicName}) بحسب الملخص؟`
+              : `وضّح المفهوم العلمي الوارد في الملخص حول: ${shortenSimplePhrase(simpleSentence, 9)}`;
+            qObj = {
+              type: "def",
+              question: qText,
+              options: [],
+              correctAnswer: ans
+            };
+          }
         }
 
-        if (qObj) {
+        if (qObj && isValidScientificPhrase(qObj.correctAnswer, 2)) {
           const dedupKey = normalizeArabicText(`${qObj.type}__${qObj.question}`);
           if (!seenKeys.has(dedupKey)) {
             seenKeys.add(dedupKey);
@@ -1932,10 +1975,10 @@
   async function generateQuestionsEmbeddedAi(summaryText, count, sectionFull, mode, targetPoolSize = null) {
     if (!count || count <= 0) return [];
     const desiredCount = Math.min(25, Math.max(count, targetPoolSize || count));
-    const scientificText = extractScientificContentAutomatically(summaryText).cleanedText;
+    const scientificText = extractScientificContentAutomatically(summaryText).cleanedText || repairArabicLineText(summaryText);
     const prompt = `
-التزم التزاماً صارماً بالمواضيع والمعلومات الموجودة في الملخص التالي فقط، ولا تخرج خارج موضوعاته أو تضيف معلومات غير موجودة فيه.
-صغ (${desiredCount}) أسئلة سهلة وواضحة ومبسّطة جداً ومباشرة (ليست صعبة أو معقدة أو ملتوية) لطلاب (${sectionFull}) مع أجوبتها النموذجية المبسّطة من الملخص نفسه لتوزيع أسئلة مختلفة بين الطلاب.
+التزم التزاماً صارماً بالموضوع والمعلومات العلمية الموجودة في الملخص التالي فقط، ولا تخرج خارج موضوعاته أو تضيف معلومات غير موجودة فيه.
+صغ (${desiredCount}) أسئلة نموذجية ومفهومة وسهلة وواضحة وعلمية ومكتملة الحروف والكلمات لطلاب (${sectionFull}) مع أجوبتها النموذجية من الملخص نفسه لتوزيع أسئلة مختلفة بين الطلاب.
 أعد JSON Array فقط:
 [{"type":"def","question":"...","options":[],"correctAnswer":"..."}]
 نوع الأسئلة المطلوب: ${mode}.
@@ -1946,14 +1989,19 @@ ${scientificText.slice(0, 12000)}
 `;
     const geminiList = await tryOptionalGeminiJson(prompt);
     if (Array.isArray(geminiList) && geminiList.length > 0) {
-      const normalized = geminiList.slice(0, desiredCount).map((q, idx) => ({
-        id: `q_${idx}`,
-        type: ["open", "fill", "mcq", "tf", "enum", "def"].includes(q.type) ? q.type : "def",
-        question: sanitizeSentenceForQuestion(String(q.question || `سؤال ${idx + 1}`)),
-        options: Array.isArray(q.options) ? q.options.map((o) => sanitizeSentenceForQuestion(String(o))).filter(Boolean) : [],
-        correctAnswer: sanitizeSentenceForQuestion(String(q.correctAnswer || ""))
-      }));
-      if (normalized.length >= count) return normalized;
+      const normalized = geminiList
+        .map((q, idx) => ({
+          id: `q_${idx}`,
+          type: ["open", "fill", "mcq", "tf", "enum", "def"].includes(q.type) ? q.type : "def",
+          question: sanitizeSentenceForQuestion(String(q.question || "")),
+          options: Array.isArray(q.options)
+            ? q.options.map((o) => sanitizeSentenceForQuestion(String(o))).filter((o) => o && !hasBrokenArabicFragments(o) && !isCoverOrMetaLine(o))
+            : [],
+          correctAnswer: sanitizeSentenceForQuestion(String(q.correctAnswer || ""))
+        }))
+        .filter((q) => isValidScientificPhrase(q.question, 3) && isValidScientificPhrase(q.correctAnswer, 1));
+
+      if (normalized.length >= count) return normalized.slice(0, desiredCount);
       const extra = buildClearTopicQuestions(scientificText, desiredCount, mode);
       return [...normalized, ...extra].slice(0, desiredCount).map((q, i) => ({ ...q, id: `q_${i}` }));
     }
@@ -2008,12 +2056,12 @@ ${scientificText.slice(0, 12000)}
       const ok = normalizeArabicText(cleanAnswer) === normalizeArabicText(expected);
       return {
         isCorrect: ok,
-        aiFeedback: ok ? "اختيار صحيح." : "الاختيار غير مطابق للإجابة الصحيحة."
+        aiFeedback: ok ? "اختيار علمي صحيح مطابق للملخص." : "الاختيار غير مطابق للإجابة الصحيحة في الملخص."
       };
     }
 
     const prompt = `
-قيّم إجابة الطالب بمرونة عالية: إذا أوصل الطالب الفكرة أو المعنى الصحيح بأي صياغة أو تعبير من عنده (حتى لو اختلف ترتيب الكلمات أو استخدم مرادفات)، اعتبر الإجابة صحيحة (isCorrect = true).
+قيّم إجابة الطالب بمرونة عالية بناءً على الملخص المرجعي: إذا أوصل الطالب الفكرة أو المعنى العلمي الصحيح بأي صياغة واضحة، اعتبر الإجابة صحيحة (isCorrect = true).
 أعد JSON فقط: {"isCorrect": true_or_false, "aiFeedback": "ملاحظة مختصرة بالعربية"}
 السؤال: ${item.question}
 الإجابة النموذجية من الملخص: ${expected}
@@ -2024,7 +2072,7 @@ ${scientificText.slice(0, 12000)}
     if (geminiGrade && typeof geminiGrade.isCorrect === "boolean") {
       return {
         isCorrect: geminiGrade.isCorrect,
-        aiFeedback: repairArabicLineText(String(geminiGrade.aiFeedback || (geminiGrade.isCorrect ? "إجابة صحيحة وموصلة للفكرة." : "إجابة غير واضحة أو بعيدة عن الفكرة.")))
+        aiFeedback: repairArabicLineText(String(geminiGrade.aiFeedback || (geminiGrade.isCorrect ? "إجابة صحيحة وموصلة للفكرة العلمية." : "إجابة غير واضحة أو بعيدة عن الفكرة العلمية.")))
       };
     }
 
@@ -2066,11 +2114,11 @@ ${scientificText.slice(0, 12000)}
     resetActiveQuizState();
 
     const extraction = extractScientificContentAutomatically(rawLectureText);
-    const lectureText = extraction.cleanedText;
+    const lectureText = extraction.cleanedText || repairArabicLineText(rawLectureText);
     renderAutoExtractionSummary(extraction);
 
     const poolTarget = Math.min(25, Math.max(count * 3, count + 6));
-    statusEl.innerHTML = `<div class="info-callout"><span class="info-badge-circle">⏳</span><span>جاري حذف الجلسة القديمة وصياغة (${count}) أسئلة واضحة ومبسّطة ومختلفة لكل طالب من الملخص...</span></div>`;
+    statusEl.innerHTML = `<div class="info-callout"><span class="info-badge-circle">⏳</span><span>جاري حذف الجلسة القديمة وصياغة (${count}) أسئلة نموذجية ومفهومة وعلمية من الملخص حصراً...</span></div>`;
 
     try {
       const dateKey = getTodayDateKey();
@@ -2102,7 +2150,7 @@ ${scientificText.slice(0, 12000)}
       updateSelectedDayBanner();
       window.watchAttendance();
 
-      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم حذف الجلسة القديمة وتوليد (${questionsPool.length}) سؤالاً واضحاً ومبسّطاً من الملخص، ليحصل كل طالب في (${escapeHtml(sectionFull)}) على (${count}) أسئلة مختلفة برمز (${escapeHtml(pin)}).</span></div>`;
+      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم حذف الجلسة القديمة وتوليد (${questionsPool.length}) سؤالاً نموذجياً وعلمياً من الملخص حصراً، ليحصل كل طالب في (${escapeHtml(sectionFull)}) على (${count}) أسئلة مختلفة برمز (${escapeHtml(pin)}).</span></div>`;
     } catch (err) {
       statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">خطأ: ${escapeHtml(err.message)}</span></div>`;
     }
@@ -2124,12 +2172,12 @@ ${scientificText.slice(0, 12000)}
     }
 
     const extraction = extractScientificContentAutomatically(rawLectureText);
-    const cleanedText = extraction.cleanedText;
+    const cleanedText = extraction.cleanedText || repairArabicLineText(rawLectureText);
     const title = (titleInput.value || "").trim() ||
       extraction.topics?.[0] ||
       `محاضرة محفوظة (${getTodayDateKey()})`;
 
-    statusEl.innerHTML = `<div class="info-callout"><span class="info-badge-circle">⏳</span><span>جاري استبعاد الغلاف والرسومات وتوليد (${count}) أسئلة وأجوبة مبسّطة ومقيدة بالملخص وحفظ (${escapeHtml(title)}) دائماً...</span></div>`;
+    statusEl.innerHTML = `<div class="info-callout"><span class="info-badge-circle">⏳</span><span>جاري توليد (${count}) أسئلة نموذجية وعلمية مقيدة بالملخص حصراً وحفظ (${escapeHtml(title)}) دائماً...</span></div>`;
 
     try {
       const questions = await generateQuestionsEmbeddedAi(cleanedText, count, sectionFull, "mixed", count);
@@ -2146,7 +2194,7 @@ ${scientificText.slice(0, 12000)}
         createdAt: nowIso
       });
 
-      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم توليد (${questions.length}) أسئلة وأجوبة مبسّطة ومقيدة بالملخص وحفظ (${escapeHtml(title)}) دائماً في البنك.</span></div>`;
+      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم توليد (${questions.length}) أسئلة نموذجية وعلمية مقيدة بالملخص حصراً وحفظ (${escapeHtml(title)}) دائماً في البنك.</span></div>`;
     } catch (err) {
       statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">${escapeHtml(err.message)}</span></div>`;
     }
@@ -2770,7 +2818,7 @@ ${scientificText.slice(0, 12000)}
           }
 
           const placeholderTxt = item.type === "enum"
-            ? "اكتب النقاط بأسلوبك أو كما وردت..."
+            ? "اكتب النقاط بأسلوبك أو كما وردت في الملخص..."
             : item.type === "def"
               ? "اكتب المعنى أو الفكرة بأسلوبك..."
               : "اكتب إجابتك...";
