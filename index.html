@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>نظام التحضير والتقييم اليومي</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
   <style>
     body {
       font-family: Tahoma, Arial, sans-serif;
@@ -43,7 +45,7 @@
       font-size: 14px;
     }
     textarea {
-      min-height: 140px;
+      min-height: 160px;
       resize: vertical;
     }
     button {
@@ -55,6 +57,21 @@
     }
     button:hover {
       background: #0369a1;
+    }
+    button.secondary {
+      background: #334155;
+    }
+    button.secondary:hover {
+      background: #475569;
+    }
+    .row-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .row-actions button {
+      flex: 1;
+      min-width: 140px;
     }
     .tabs {
       display: flex;
@@ -107,6 +124,11 @@
       color: #7dd3fc;
       margin-top: 8px;
     }
+    .hint {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-top: 4px;
+    }
   </style>
 </head>
 <body>
@@ -132,10 +154,17 @@
       <label>عدد الأسئلة المطلوبة لكل طالب</label>
       <input type="number" id="qCount" value="5" min="1" max="20" />
 
-      <label>نص المحاضرة (يتم التوليد حصراً من داخل هذا النص دون تغيير أو خروج عنه)</label>
-      <textarea id="lectureText" placeholder="الصق نص المحاضرة هنا..."></textarea>
+      <label>رفع ملف المحاضرة (PDF أو Word .docx أو TXT)</label>
+      <input type="file" id="lectureFile" accept=".pdf,.docx,.txt" onchange="handleLectureFileUpload(event)" />
+      <div class="hint">يتم استخراج النص من الملف وإضافته تلقائياً إلى مربع المحاضرة أدناه، ويمكنك الكتابة أو التعديل أو الإضافة يدوياً في أي وقت.</div>
 
-      <button id="generateBtn" onclick="createSessionFromLecture()">توليد الأسئلة وحفظ الجلسة</button>
+      <label>نص المحاضرة (ملف مرفوع + نص إضافي مكتوب)</label>
+      <textarea id="lectureText" placeholder="يمكنك رفع ملف PDF أو Word، أو كتابة/لصق نص المحاضرة هنا، أو إضافة ملاحظات/نصوص إضافية للمحاضرة..."></textarea>
+
+      <div class="row-actions">
+        <button id="generateBtn" onclick="createSessionFromLecture()">توليد الأسئلة وحفظ الجلسة</button>
+        <button type="button" class="secondary" onclick="clearLectureText()">مسح نص المحاضرة</button>
+      </div>
       <div id="teacherStatus"></div>
     </div>
 
@@ -188,12 +217,12 @@
   } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
   const firebaseConfig = {
-    apiKey: "AIzaSyBva-PVCIShNhrMNR_vYEjKqRa...",
+    apiKey: "AIzaSyBva-PVCIShNhrMNR_vYEjKqRaJgO9dnXc",
     authDomain: "attendancesystem-b8e6b.firebaseapp.com",
     projectId: "attendancesystem-b8e6b",
     storageBucket: "attendancesystem-b8e6b.firebasestorage.app",
     messagingSenderId: "770523226341",
-    appId: "1:770523226341:web:48799db49bda77...",
+    appId: "1:770523226341:web:48799db49bda77473ff40c",
     measurementId: "G-MQGTL13MKP"
   };
 
@@ -212,6 +241,62 @@
     document.getElementById("tabStudentBtn").classList.toggle("active", tab === "student");
   };
 
+  window.clearLectureText = function () {
+    document.getElementById("lectureText").value = "";
+    document.getElementById("lectureFile").value = "";
+    document.getElementById("teacherStatus").innerHTML = `<p class="badge">تم مسح نص المحاضرة.</p>`;
+  };
+
+  window.handleLectureFileUpload = async function (event) {
+    const file = event.target.files?.[0];
+    const statusEl = document.getElementById("teacherStatus");
+    const textareaEl = document.getElementById("lectureText");
+    if (!file) return;
+
+    statusEl.innerHTML = `<p class="badge">جاري قراءة واستخراج نص الملف: ${escapeHtml(file.name)}...</p>`;
+
+    try {
+      const ext = file.name.split(".").pop().toLowerCase();
+      let extractedText = "";
+
+      if (ext === "pdf") {
+        if (window.pdfjsLib) {
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+            "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+        }
+        const buffer = await file.arrayBuffer();
+        const pdf = await window.pdfjsLib.getDocument({ data: buffer }).promise;
+        const pagesText = [];
+        for (let p = 1; p <= pdf.numPages; p++) {
+          const page = await pdf.getPage(p);
+          const content = await page.getTextContent();
+          const pageStr = content.items.map((item) => item.str).join(" ");
+          pagesText.push(pageStr);
+        }
+        extractedText = pagesText.join("\n\n");
+      } else if (ext === "docx") {
+        const buffer = await file.arrayBuffer();
+        const result = await window.mammoth.extractRawText({ arrayBuffer: buffer });
+        extractedText = result.value || "";
+      } else {
+        extractedText = await file.text();
+      }
+
+      extractedText = extractedText.replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim();
+      if (!extractedText) {
+        statusEl.innerHTML = `<p class="bad">لم يتم العثور على نص مقروء داخل الملف (قد يكون ملف PDF مصوراً بدون نص).</p>`;
+        return;
+      }
+
+      const existing = textareaEl.value.trim();
+      textareaEl.value = existing ? `${existing}\n\n${extractedText}` : extractedText;
+
+      statusEl.innerHTML = `<p class="ok">تم استخراج نص الملف (${extractedText.length} حرف) وإضافته إلى نص المحاضرة بنجاح. يمكنك إضافة نص آخر أو التوليد مباشرة.</p>`;
+    } catch (err) {
+      statusEl.innerHTML = `<p class="bad">تعذر قراءة الملف: ${escapeHtml(err.message)}</p>`;
+    }
+  };
+
   async function generateStrictLectureQuestions(apiKey, lectureText, count) {
     const prompt = `
 أنت مولّد أسئلة اختبار صارم ومقيّد تماماً بنص المحاضرة أدناه.
@@ -219,7 +304,7 @@
 القواعد الإلزامية (يُمنع مخالفتها بأي شكل):
 1. استخرج الأسئلة والخيارات والإجابات الصحيحة حصراً ومن داخل "نص المحاضرة" فقط.
 2. يُمنع منعاً باتاً إضافة أي معلومة من خارج النص أو الاعتماد على معلومات عامة أو استنتاجات خارجية.
-3. حافظ على الكلمات والمصطلحات والعبارات الواردة في النص كما هي قدر الإمكان دون تغيير معناها أو إدخال ألفاظ أجنبية أو خارجية غير موجودة في النص.
+3. اجعل صياغة كل سؤال وخياراته واضحة ومفهومة ومباشرة للطالب، مع الحفاظ على الكلمات والمصطلحات والعبارات الواردة في النص كما هي قدر الإمكان دون تغيير معناها أو إدخال ألفاظ أجنبية أو خارجية غير موجودة في النص.
 4. لكل سؤال، يجب أن تكون الإجابة الصحيحة مدعومة مباشرة بـ "اقتباس حرفي" من نص المحاضرة في حقل sourceQuote.
 5. إذا كان عدد الأسئلة الممكن استخراجها بدقة من النص أقل من المطلوب (${count}) دون الخروج عن النص، أنشئ فقط الأسئلة الموثوقة من النص ولا تختلق أسئلة خارجية.
 
@@ -292,11 +377,11 @@ ${lectureText}
     const lectureText = document.getElementById("lectureText").value.trim();
 
     if (!apiKey || !pin || !lectureText) {
-      statusEl.innerHTML = `<p class="bad">يرجى إدخال مفتاح Gemini ورمز الجلسة ونص المحاضرة.</p>`;
+      statusEl.innerHTML = `<p class="bad">يرجى إدخال مفتاح Gemini ورمز الجلسة ونص المحاضرة (أو رفع ملف المحاضرة).</p>`;
       return;
     }
 
-    statusEl.innerHTML = `<p class="badge">جاري توليد الأسئلة حصراً من نص المحاضرة...</p>`;
+    statusEl.innerHTML = `<p class="badge">جاري توليد الأسئلة الواضحة حصراً من نص المحاضرة...</p>`;
 
     try {
       const questions = await generateStrictLectureQuestions(apiKey, lectureText, count);
@@ -316,7 +401,7 @@ ${lectureText}
 
       statusEl.innerHTML = `<p class="ok">تم حفظ الجلسة (${pin}) وعدد الأسئلة المعتمدة: ${questions.length}</p>`;
     } catch (err) {
-      statusEl.innerHTML = `<p class="bad">خطأ: ${err.message}</p>`;
+      statusEl.innerHTML = `<p class="bad">خطأ: ${escapeHtml(err.message)}</p>`;
     }
   };
 
