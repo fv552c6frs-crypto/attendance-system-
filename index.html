@@ -674,7 +674,7 @@
 
         <div class="info-callout">
           <span class="info-badge-circle">✓</span>
-          <span>عند رفع ملف أو توليد جلسة جديدة، يتم استبعاد الغلاف والصفحات الأولية والرسومات تلقائياً وحذف الجلسات القديمة لكي يبدأ الطالب بالمحاضرة الجديدة مباشرة.</span>
+          <span>عند رفع ملف أو توليد جلسة جديدة، يتم استبعاد الغلاف والصفحات الأولية والرسومات تلقائياً وحذف الجلسات القديمة، ويُعطى كل طالب أسئلة واضحة ومبسّطة ومختلفة من مواضيع الملخص.</span>
         </div>
 
         <div class="field-row">
@@ -967,6 +967,7 @@
   let isTeacherUnlocked = false;
   let currentLoadedQuestions = [];
   let currentLoadedPin = "";
+  let currentLoadedSessionDocId = "";
   let currentLoadedSessionDateKey = "";
   let currentLoadedLectureContext = "";
   let currentAttendanceDocId = "";
@@ -1021,6 +1022,7 @@
   function resetActiveQuizState() {
     currentLoadedQuestions = [];
     currentLoadedLectureContext = "";
+    currentLoadedSessionDocId = "";
     const quizArea = document.getElementById("studentQuizArea");
     const resultArea = document.getElementById("studentResultArea");
     const detailsBox = document.getElementById("studentDetailsBox");
@@ -1796,6 +1798,12 @@
     return null;
   }
 
+  function shortenSimplePhrase(text, maxWords = 14) {
+    const words = String(text || "").trim().split(/\s+/).filter(Boolean);
+    if (words.length <= maxWords) return words.join(" ");
+    return words.slice(0, maxWords).join(" ");
+  }
+
   function buildClearTopicQuestions(summaryText, count, mode) {
     if (!count || count <= 0) return [];
     const extracted = extractScientificContentAutomatically(summaryText);
@@ -1803,112 +1811,131 @@
       .split(/[\n\r.،؛:!؟]+/)
       .map((s) => sanitizeSentenceForQuestion(s))
       .filter((s) => {
-        if (s.length < 18 || isCoverOrMetaLine(s) || isDrawingOrSymbolNoiseLine(s)) return false;
+        if (s.length < 14 || isCoverOrMetaLine(s) || isDrawingOrSymbolNoiseLine(s)) return false;
         const words = s.split(/\s+/);
-        return words.length >= 4 && words.length <= 36;
+        return words.length >= 3 && words.length <= 26;
       });
 
     const uniquePool = Array.from(new Set(rawParts));
     if (!uniquePool.length) {
-      const fallback = sanitizeSentenceForQuestion(extracted.cleanedText) || "الموضوع المحدد في الملخص";
+      const fallback = shortenSimplePhrase(sanitizeSentenceForQuestion(extracted.cleanedText) || "الموضوع المحدد في الملخص", 12);
       return [
         {
+          id: "q_0",
           type: "def",
-          question: `ما الفكرة الرئيسية المذكورة في الملخص حول: ${fallback}؟`,
+          question: `ما الفكرة البسيطة المذكورة في الملخص حول: ${fallback}؟`,
           options: [],
           correctAnswer: fallback
         }
       ];
     }
 
+    const modeCycle = mode === "mixed" ? ["def", "enum", "fill", "mcq"] : [mode];
     const questions = [];
-    for (let i = 0; i < count; i++) {
-      const sentence = uniquePool[i % uniquePool.length];
-      let qType = mode;
-      if (mode === "mixed") {
-        const order = ["def", "enum", "fill", "mcq"];
-        qType = order[i % order.length];
-      }
+    const seenKeys = new Set();
 
-      const colonParts = sentence.split(/[:：\-–—]/);
-      const hasTopicPrefix = colonParts.length >= 2 && colonParts[0].trim().length >= 3 && colonParts[0].trim().length <= 42;
-      const topicName = hasTopicPrefix ? colonParts[0].trim() : "";
-      const topicBody = hasTopicPrefix ? colonParts.slice(1).join(" - ").trim() : sentence;
+    for (let variant = 0; variant < modeCycle.length && questions.length < count; variant++) {
+      for (let i = 0; i < uniquePool.length && questions.length < count; i++) {
+        const sentence = uniquePool[(i + variant) % uniquePool.length];
+        const simpleSentence = shortenSimplePhrase(sentence, 18);
+        const qType = modeCycle[(i + variant) % modeCycle.length];
 
-      if (qType === "fill") {
-        const words = sentence.split(/\s+/);
-        const candidates = words.filter((w) => {
-          const cleanW = normalizeArabicText(w);
-          return cleanW.length >= 4 && !ARABIC_STOPWORDS.has(cleanW);
-        });
-        const targetWord = candidates[Math.floor(candidates.length / 2)] || words[words.length - 1];
-        const maskedSentence = sentence.replace(targetWord, "______");
+        const colonParts = simpleSentence.split(/[:：\-–—]/);
+        const hasTopicPrefix = colonParts.length >= 2 && colonParts[0].trim().length >= 3 && colonParts[0].trim().length <= 36;
+        const topicName = hasTopicPrefix ? colonParts[0].trim() : "";
+        const topicBody = hasTopicPrefix ? colonParts.slice(1).join(" - ").trim() : simpleSentence;
 
-        questions.push({
-          type: "fill",
-          question: `أكمل الفراغ بحسب الملخص: ${maskedSentence}`,
-          options: [],
-          correctAnswer: targetWord
-        });
-      } else if (qType === "mcq" && uniquePool.length >= 4) {
-        const qText = topicName
-          ? `بحسب الملخص، ما الصحيح عن (${topicName})؟`
-          : `بحسب الملخص، اختر العبارة الصحيحة:`;
+        let qObj = null;
 
-        const correctOpt = topicName && topicBody ? topicBody : sentence;
-        const wrongPool = uniquePool
-          .filter((u) => u !== sentence)
-          .map((u) => {
-            const p = u.split(/[:：\-–—]/);
-            return p.length >= 2 && p[0].trim().length <= 42 ? p.slice(1).join(" - ").trim() : u;
-          })
-          .filter((x) => x && x !== correctOpt);
+        if (qType === "fill") {
+          const words = simpleSentence.split(/\s+/);
+          const candidates = words.filter((w) => {
+            const cleanW = normalizeArabicText(w);
+            return cleanW.length >= 4 && !ARABIC_STOPWORDS.has(cleanW);
+          });
+          if (candidates.length > 0) {
+            const pickIdx = (i + variant) % candidates.length;
+            const targetWord = candidates[pickIdx];
+            const maskedSentence = simpleSentence.replace(targetWord, "______");
+            qObj = {
+              type: "fill",
+              question: `أكمل الفراغ: ${maskedSentence}`,
+              options: [],
+              correctAnswer: targetWord
+            };
+          }
+        } else if (qType === "mcq" && uniquePool.length >= 4) {
+          const qText = topicName
+            ? `ما المعلومة الصحيحة عن (${topicName}) بحسب الملخص؟`
+            : `اختر العبارة الصحيحة بحسب الملخص:`;
 
-        const distractors = Array.from(new Set(wrongPool)).slice(0, 3);
-        while (distractors.length < 3) {
-          distractors.push(`عبارة أخرى من الملخص (${distractors.length + 1})`);
+          const correctOpt = shortenSimplePhrase(topicName && topicBody ? topicBody : simpleSentence, 12);
+          const wrongPool = uniquePool
+            .filter((u) => u !== sentence)
+            .map((u) => {
+              const p = shortenSimplePhrase(u, 12).split(/[:：\-–—]/);
+              return p.length >= 2 && p[0].trim().length <= 36 ? p.slice(1).join(" - ").trim() : shortenSimplePhrase(u, 12);
+            })
+            .filter((x) => x && x !== correctOpt);
+
+          const distractors = Array.from(new Set(wrongPool)).slice(0, 3);
+          while (distractors.length < 3) {
+            distractors.push(`نقطة أخرى من الملخص (${distractors.length + 1})`);
+          }
+
+          qObj = {
+            type: "mcq",
+            question: qText,
+            options: [correctOpt, ...distractors].sort(() => Math.random() - 0.5),
+            correctAnswer: correctOpt
+          };
+        } else if (qType === "enum") {
+          const qText = topicName
+            ? `اذكر باختصار ما ورد في الملخص عن (${topicName}):`
+            : `اذكر باختصار ما ورد في الملخص عن: ${shortenSimplePhrase(simpleSentence, 12)}`;
+
+          qObj = {
+            type: "enum",
+            question: qText,
+            options: [],
+            correctAnswer: topicBody || simpleSentence
+          };
+        } else {
+          const qText = topicName
+            ? `ما المقصود بـ (${topicName}) بحسب الملخص؟`
+            : `وضّح باختصار بحسب الملخص: ${shortenSimplePhrase(simpleSentence, 12)}`;
+
+          qObj = {
+            type: "def",
+            question: qText,
+            options: [],
+            correctAnswer: topicBody || simpleSentence
+          };
         }
 
-        questions.push({
-          type: "mcq",
-          question: qText,
-          options: [correctOpt, ...distractors].sort(() => Math.random() - 0.5),
-          correctAnswer: correctOpt
-        });
-      } else if (qType === "enum") {
-        const qText = topicName
-          ? `اذكر ما ورد في الملخص حول (${topicName}):`
-          : `اذكر النقاط أو المعلومات الواردة في الملخص عن: ${sentence}`;
-
-        questions.push({
-          type: "enum",
-          question: qText,
-          options: [],
-          correctAnswer: topicBody || sentence
-        });
-      } else {
-        const qText = topicName
-          ? `ما المقصود بـ (${topicName}) بحسب الملخص؟`
-          : `وضّح المفهوم الوارد في الملخص: ${sentence}`;
-
-        questions.push({
-          type: "def",
-          question: qText,
-          options: [],
-          correctAnswer: topicBody || sentence
-        });
+        if (qObj) {
+          const dedupKey = normalizeArabicText(`${qObj.type}__${qObj.question}`);
+          if (!seenKeys.has(dedupKey)) {
+            seenKeys.add(dedupKey);
+            questions.push({
+              id: `q_${questions.length}`,
+              ...qObj
+            });
+          }
+        }
       }
     }
 
     return questions;
   }
 
-  async function generateQuestionsEmbeddedAi(summaryText, count, sectionFull, mode) {
+  async function generateQuestionsEmbeddedAi(summaryText, count, sectionFull, mode, targetPoolSize = null) {
     if (!count || count <= 0) return [];
+    const desiredCount = Math.min(25, Math.max(count, targetPoolSize || count));
     const scientificText = extractScientificContentAutomatically(summaryText).cleanedText;
     const prompt = `
 التزم التزاماً صارماً بالمواضيع والمعلومات الموجودة في الملخص التالي فقط، ولا تخرج خارج موضوعاته أو تضيف معلومات غير موجودة فيه.
-صغ (${count}) أسئلة واضحة ومباشرة ومفهومة لطلاب (${sectionFull}) مع أجوبتها النموذجية من الملخص نفسه.
+صغ (${desiredCount}) أسئلة سهلة وواضحة ومبسّطة جداً ومباشرة (ليست صعبة أو معقدة أو ملتوية) لطلاب (${sectionFull}) مع أجوبتها النموذجية المبسّطة من الملخص نفسه لتوزيع أسئلة مختلفة بين الطلاب.
 أعد JSON Array فقط:
 [{"type":"def","question":"...","options":[],"correctAnswer":"..."}]
 نوع الأسئلة المطلوب: ${mode}.
@@ -1919,15 +1946,51 @@ ${scientificText.slice(0, 12000)}
 `;
     const geminiList = await tryOptionalGeminiJson(prompt);
     if (Array.isArray(geminiList) && geminiList.length > 0) {
-      return geminiList.slice(0, count).map((q, idx) => ({
+      const normalized = geminiList.slice(0, desiredCount).map((q, idx) => ({
+        id: `q_${idx}`,
         type: ["open", "fill", "mcq", "tf", "enum", "def"].includes(q.type) ? q.type : "def",
         question: sanitizeSentenceForQuestion(String(q.question || `سؤال ${idx + 1}`)),
         options: Array.isArray(q.options) ? q.options.map((o) => sanitizeSentenceForQuestion(String(o))).filter(Boolean) : [],
         correctAnswer: sanitizeSentenceForQuestion(String(q.correctAnswer || ""))
       }));
+      if (normalized.length >= count) return normalized;
+      const extra = buildClearTopicQuestions(scientificText, desiredCount, mode);
+      return [...normalized, ...extra].slice(0, desiredCount).map((q, i) => ({ ...q, id: `q_${i}` }));
     }
 
-    return buildClearTopicQuestions(scientificText, count, mode);
+    return buildClearTopicQuestions(scientificText, desiredCount, mode);
+  }
+
+  function pickDistinctQuestionsForStudent(sessionQuestions, requestedCount, assignedCountsMap = {}, studentCode = "", studentName = "") {
+    const pool = Array.isArray(sessionQuestions) ? sessionQuestions : [];
+    const takeCount = Math.min(pool.length, Math.max(1, requestedCount || 1));
+    if (!pool.length) return [];
+
+    const studentSeedStr = `${studentCode}__${studentName}`;
+    let seed = 0;
+    for (let i = 0; i < studentSeedStr.length; i++) {
+      seed = (seed * 31 + studentSeedStr.charCodeAt(i)) % 100000;
+    }
+
+    const scored = pool.map((q, idx) => {
+      const qKey = q.id || normalizeArabicText(q.question);
+      const usage = Number(assignedCountsMap?.[qKey] || 0);
+      const jitter = ((seed + idx * 17 + Math.floor(Math.random() * 29)) % 100) / 100;
+      return {
+        q,
+        qKey,
+        priority: usage * 10 + jitter
+      };
+    });
+
+    scored.sort((a, b) => a.priority - b.priority);
+    const chosen = scored.slice(0, takeCount).map((entry) => ({
+      ...entry.q,
+      _poolKey: entry.qKey,
+      options: Array.isArray(entry.q.options) ? [...entry.q.options].sort(() => Math.random() - 0.5) : []
+    }));
+
+    return chosen.sort(() => Math.random() - 0.5);
   }
 
   async function gradeSingleAnswerEmbeddedAi(item, studentAnswer, lectureText) {
@@ -2006,7 +2069,8 @@ ${scientificText.slice(0, 12000)}
     const lectureText = extraction.cleanedText;
     renderAutoExtractionSummary(extraction);
 
-    statusEl.innerHTML = `<div class="info-callout"><span class="info-badge-circle">⏳</span><span>جاري حذف الجلسة القديمة وصياغة (${count}) أسئلة واضحة مقيدة بالملخص مع تصحيح مرن...</span></div>`;
+    const poolTarget = Math.min(25, Math.max(count * 3, count + 6));
+    statusEl.innerHTML = `<div class="info-callout"><span class="info-badge-circle">⏳</span><span>جاري حذف الجلسة القديمة وصياغة (${count}) أسئلة واضحة ومبسّطة ومختلفة لكل طالب من الملخص...</span></div>`;
 
     try {
       const dateKey = getTodayDateKey();
@@ -2014,7 +2078,7 @@ ${scientificText.slice(0, 12000)}
 
       await purgeOldSessionsForSectionAndPin(sectionFull, pin, dateKey);
 
-      const questions = await generateQuestionsEmbeddedAi(lectureText, count, sectionFull, mode);
+      const questionsPool = await generateQuestionsEmbeddedAi(lectureText, count, sectionFull, mode, poolTarget);
       const sessionDocId = buildSessionDocId(dateKey, sectionFull, pin);
       const sessionKey = `${dateKey}__${sectionFull}__${pin}`;
 
@@ -2025,8 +2089,10 @@ ${scientificText.slice(0, 12000)}
         dayName: dayInfo.dayName,
         sessionKey,
         lectureText,
+        studentQuestionCount: count,
+        assignedCounts: {},
         createdAt: new Date().toISOString(),
-        questions
+        questions: questionsPool
       });
 
       selectedDateKey = dateKey;
@@ -2036,7 +2102,7 @@ ${scientificText.slice(0, 12000)}
       updateSelectedDayBanner();
       window.watchAttendance();
 
-      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم حذف الجلسة القديمة وتوليد (${questions.length}) سؤالاً واضحاً مقيداً بالملخص لشعبة (${escapeHtml(sectionFull)}) برمز (${escapeHtml(pin)}).</span></div>`;
+      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم حذف الجلسة القديمة وتوليد (${questionsPool.length}) سؤالاً واضحاً ومبسّطاً من الملخص، ليحصل كل طالب في (${escapeHtml(sectionFull)}) على (${count}) أسئلة مختلفة برمز (${escapeHtml(pin)}).</span></div>`;
     } catch (err) {
       statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">خطأ: ${escapeHtml(err.message)}</span></div>`;
     }
@@ -2063,10 +2129,10 @@ ${scientificText.slice(0, 12000)}
       extraction.topics?.[0] ||
       `محاضرة محفوظة (${getTodayDateKey()})`;
 
-    statusEl.innerHTML = `<div class="info-callout"><span class="info-badge-circle">⏳</span><span>جاري استبعاد الغلاف والرسومات وتوليد (${count}) أسئلة وأجوبة مقيدة بالملخص وحفظ (${escapeHtml(title)}) دائماً...</span></div>`;
+    statusEl.innerHTML = `<div class="info-callout"><span class="info-badge-circle">⏳</span><span>جاري استبعاد الغلاف والرسومات وتوليد (${count}) أسئلة وأجوبة مبسّطة ومقيدة بالملخص وحفظ (${escapeHtml(title)}) دائماً...</span></div>`;
 
     try {
-      const questions = await generateQuestionsEmbeddedAi(cleanedText, count, sectionFull, "mixed");
+      const questions = await generateQuestionsEmbeddedAi(cleanedText, count, sectionFull, "mixed", count);
       const nowIso = new Date().toISOString();
       const dateKey = getTodayDateKey();
 
@@ -2080,7 +2146,7 @@ ${scientificText.slice(0, 12000)}
         createdAt: nowIso
       });
 
-      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم توليد (${questions.length}) أسئلة وأجوبة مقيدة بالملخص وحفظ (${escapeHtml(title)}) دائماً في البنك.</span></div>`;
+      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم توليد (${questions.length}) أسئلة وأجوبة مبسّطة ومقيدة بالملخص وحفظ (${escapeHtml(title)}) دائماً في البنك.</span></div>`;
     } catch (err) {
       statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">${escapeHtml(err.message)}</span></div>`;
     }
@@ -2656,15 +2722,36 @@ ${scientificText.slice(0, 12000)}
         return;
       }
 
-      currentLoadedQuestions = [...(chosen.questions || [])].sort(() => Math.random() - 0.5);
+      const pool = Array.isArray(chosen.questions) ? chosen.questions : [];
+      const requestedPerStudent = Number(chosen.studentQuestionCount) || Math.min(5, pool.length || 1);
+      const assignedCounts = { ...(chosen.assignedCounts || {}) };
+
+      const pickedQuestions = pickDistinctQuestionsForStudent(
+        pool,
+        requestedPerStudent,
+        assignedCounts,
+        personalCode,
+        name
+      );
+
+      pickedQuestions.forEach((pq) => {
+        if (pq._poolKey) {
+          assignedCounts[pq._poolKey] = (Number(assignedCounts[pq._poolKey]) || 0) + 1;
+        }
+      });
+
+      await setDoc(doc(db, "sessions", chosen.id), { assignedCounts }, { merge: true }).catch(() => {});
+
+      currentLoadedQuestions = pickedQuestions;
       currentLoadedPin = pin;
+      currentLoadedSessionDocId = chosen.id;
       currentLoadedSessionDateKey = chosen.dateKey || todayKey;
       currentLoadedLectureContext = chosen.lectureText || "";
       currentStudentProfile = authCheck.profile;
       currentAttendanceDocId = buildAttendanceDocId(currentLoadedSessionDateKey, sectionFull, personalCode, name);
 
       quizArea.innerHTML = `
-        <h3 style="margin-top:16px;">أسئلة الاختبار اليومي (${escapeHtml(currentLoadedSessionDateKey)}) — ${escapeHtml(authCheck.profile.sectionFull)}</h3>
+        <h3 style="margin-top:16px;">أسئلة الاختبار اليومي الخاصة بك (${escapeHtml(currentLoadedSessionDateKey)}) — ${escapeHtml(authCheck.profile.sectionFull)}</h3>
         ${currentLoadedQuestions.map((item, idx) => {
           const displayedQuestion = formatQuestionForStudentDisplay(item);
           if (isChoiceQuestion(item)) {
@@ -2790,3 +2877,4 @@ ${scientificText.slice(0, 12000)}
 </script>
 </body>
 </html>
+
