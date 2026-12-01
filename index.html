@@ -443,6 +443,8 @@
 
     .option-label input[type="radio"] { width: auto; margin: 0; }
 
+    .fill-answer-input { margin-top: 10px; }
+
     .ok { color: var(--success); font-weight: 800; }
     .bad { color: var(--danger); font-weight: 800; }
     .warn { color: var(--warning); font-weight: 800; }
@@ -585,6 +587,20 @@
           </div>
           <div class="field-control-group">
             <input type="number" id="qCount" value="5" min="1" max="20" />
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field-row-label-group">
+            <span class="field-icon">📝</span>
+            <span class="field-label-text">نمط الأسئلة المطلوب</span>
+          </div>
+          <div class="field-control-group">
+            <select id="questionMode">
+              <option value="mixed">مختلط (اختيارات + فراغات فارغة)</option>
+              <option value="fill">فراغات فارغة للإجابة الكتابية</option>
+              <option value="mcq">اختيارات من متعدد</option>
+            </select>
           </div>
         </div>
 
@@ -891,6 +907,17 @@
     if (pct >= 60) return "جيد";
     if (pct >= 50) return "مقبول";
     return "يحتاج متابعة";
+  }
+
+  function normalizeArabicAnswer(str) {
+    return String(str ?? "")
+      .replace(/[\u064B-\u065F\u0670]/g, "")
+      .replace(/[أإآ]/g, "ا")
+      .replace(/ى/g, "ي")
+      .replace(/ة/g, "ه")
+      .replace(/\s+/g, " ")
+      .trim()
+      .toLowerCase();
   }
 
   function parseGradeAndBranch(sectionFull) {
@@ -1222,40 +1249,80 @@
     }
   };
 
-  function generateLocalQuestionsFromLecture(lectureText, count, sectionFull) {
+  function buildFillBlankFromUnit(unit) {
+    const words = unit.split(/\s+/).filter(Boolean);
+    if (words.length < 4) return null;
+
+    const candidates = words
+      .map((w, idx) => ({ w: w.replace(/^[^\u0600-\u06FFA-Za-z0-9]+|[^\u0600-\u06FFA-Za-z0-9]+$/g, ""), idx }))
+      .filter((item) => item.w.length >= 4 && !["الذي", "التي", "الذين", "هذا", "هذه", "ذلك", "تلك", "يكون", "تكون", "يمكن", "حيث", "بين"].includes(item.w));
+
+    const chosen = candidates.length
+      ? candidates[Math.floor(candidates.length / 2)]
+      : { w: words[words.length - 1], idx: words.length - 1 };
+
+    if (!chosen.w) return null;
+
+    const blankWords = [...words];
+    blankWords[chosen.idx] = "______";
+
+    return {
+      type: "fill",
+      question: `أكمل الفراغ في العبارة التالية: "${blankWords.join(" ")}"`,
+      options: [],
+      correctAnswer: chosen.w,
+      sourceQuote: unit
+    };
+  }
+
+  function buildMcqFromUnit(unit, distractorsPool, sectionFull) {
+    const words = unit.split(/\s+/).filter((w) => w.length >= 2);
+    const snippet = words.length > 9 ? words.slice(0, 9).join(" ") + "..." : unit;
+
+    const others = distractorsPool
+      .filter((d) => d !== unit)
+      .sort(() => Math.random() - 0.5)
+      .slice(0, 3);
+
+    while (others.length < 3) {
+      others.push(`عبارة غير واردة في جزء (${others.length + 1}) من محاضرة ${sectionFull}`);
+    }
+
+    const options = [unit, ...others.slice(0, 3)].sort(() => Math.random() - 0.5);
+
+    return {
+      type: "mcq",
+      question: `أي من العبارات التالية وردت في محاضرة (${sectionFull}) حول: "${snippet}"؟`,
+      options,
+      correctAnswer: unit,
+      sourceQuote: unit
+    };
+  }
+
+  function generateQuestionsFromLecture(lectureText, count, sectionFull, mode) {
     const rawUnits = lectureText
       .split(/[\n\r.،؛:!؟]+/)
       .map((s) => s.replace(/\s+/g, " ").trim())
-      .filter((s) => s.length >= 18);
+      .filter((s) => s.length >= 16);
 
     const uniqueUnits = Array.from(new Set(rawUnits));
     if (!uniqueUnits.length) return [];
 
-    const distractorsPool = uniqueUnits.filter((u) => u.length >= 14);
     const questions = [];
 
     for (let i = 0; i < count; i++) {
       const unit = uniqueUnits[i % uniqueUnits.length];
-      const words = unit.split(" ").filter((w) => w.length >= 2);
-      const snippet = words.length > 9 ? words.slice(0, 9).join(" ") + "..." : unit;
-
-      const others = distractorsPool
-        .filter((d) => d !== unit)
-        .sort(() => Math.random() - 0.5)
-        .slice(0, 3);
-
-      while (others.length < 3) {
-        others.push(`عبارة غير واردة في جزء (${others.length + 1}) من محاضرة ${sectionFull}`);
+      let qType = mode;
+      if (mode === "mixed") {
+        qType = i % 2 === 0 ? "fill" : "mcq";
       }
 
-      const options = [unit, ...others.slice(0, 3)].sort(() => Math.random() - 0.5);
-
-      questions.push({
-        question: `أي من العبارات التالية وردت في محاضرة (${sectionFull}) حول: "${snippet}"؟`,
-        options,
-        correctAnswer: unit,
-        sourceQuote: unit
-      });
+      if (qType === "fill") {
+        const fillQ = buildFillBlankFromUnit(unit);
+        questions.push(fillQ || buildMcqFromUnit(unit, uniqueUnits, sectionFull));
+      } else {
+        questions.push(buildMcqFromUnit(unit, uniqueUnits, sectionFull));
+      }
     }
 
     return questions;
@@ -1266,6 +1333,7 @@
     const sectionFull = document.getElementById("sessionSection").value;
     const pin = document.getElementById("sessionPin").value.trim();
     const count = Number(document.getElementById("qCount").value) || 5;
+    const mode = document.getElementById("questionMode").value;
     const lectureText = document.getElementById("lectureText").value.trim();
 
     if (!pin || !lectureText) {
@@ -1273,10 +1341,10 @@
       return;
     }
 
-    statusEl.innerHTML = `<div class="info-callout"><span class="info-badge-circle">⏳</span><span>جاري توليد الأسئلة محلياً من نص المحاضرة وحفظ الجلسة...</span></div>`;
+    statusEl.innerHTML = `<div class="info-callout"><span class="info-badge-circle">⏳</span><span>جاري توليد الأسئلة وحفظ الجلسة...</span></div>`;
 
     try {
-      const questions = generateLocalQuestionsFromLecture(lectureText, count, sectionFull);
+      const questions = generateQuestionsFromLecture(lectureText, count, sectionFull, mode);
       if (!questions.length) {
         statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">النص قصير جداً ولا يحتوي على عبارات كافية لتوليد الأسئلة.</span></div>`;
         return;
@@ -1303,7 +1371,7 @@
       updateSelectedDayBanner();
       window.watchAttendance();
 
-      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم توليد وحفظ الامتحان اليومي (${pin}) محلياً لشعبة (${escapeHtml(sectionFull)}) بعدد (${questions.length}) أسئلة.</span></div>`;
+      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم توليد وحفظ الامتحان اليومي (${pin}) لشعبة (${escapeHtml(sectionFull)}) بعدد (${questions.length}) أسئلة.</span></div>`;
     } catch (err) {
       statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">خطأ: ${escapeHtml(err.message)}</span></div>`;
     }
@@ -1774,17 +1842,28 @@
 
       quizArea.innerHTML = `
         <h3 style="margin-top:16px;">أسئلة الاختبار اليومي (${escapeHtml(currentLoadedSessionDateKey)}) — ${escapeHtml(authCheck.profile.sectionFull)}</h3>
-        ${currentLoadedQuestions.map((item, idx) => `
-          <div class="q-box">
-            <div><strong>س${idx + 1}:</strong> ${escapeHtml(item.question)}</div>
-            ${(item.options || []).map((opt) => `
-              <label class="option-label">
-                <input type="radio" name="q_${idx}" value="${escapeAttr(opt)}" />
-                <span>${escapeHtml(opt)}</span>
-              </label>
-            `).join("")}
-          </div>
-        `).join("")}
+        ${currentLoadedQuestions.map((item, idx) => {
+          const isFill = item.type === "fill" || !Array.isArray(item.options) || item.options.length === 0;
+          if (isFill) {
+            return `
+              <div class="q-box">
+                <div><strong>س${idx + 1} (فراغ):</strong> ${escapeHtml(item.question)}</div>
+                <input type="text" class="fill-answer-input" id="q_fill_${idx}" placeholder="اكتب إجابتك في الفراغ هنا..." />
+              </div>
+            `;
+          }
+          return `
+            <div class="q-box">
+              <div><strong>س${idx + 1} (اختيارات):</strong> ${escapeHtml(item.question)}</div>
+              ${(item.options || []).map((opt) => `
+                <label class="option-label">
+                  <input type="radio" name="q_${idx}" value="${escapeAttr(opt)}" />
+                  <span>${escapeHtml(opt)}</span>
+                </label>
+              `).join("")}
+            </div>
+          `;
+        }).join("")}
         <button type="button" class="primary-cta" onclick="submitStudentQuiz()">✓ إرسال إجابات الاختبار وحساب النتيجة</button>
       `;
     } catch (err) {
@@ -1798,9 +1877,20 @@
     let wrongCount = 0;
 
     const details = currentLoadedQuestions.map((item, idx) => {
-      const checked = document.querySelector(`input[name="q_${idx}"]:checked`);
-      const studentAnswer = checked ? checked.value : "";
-      const isCorrect = studentAnswer === item.correctAnswer;
+      const isFill = item.type === "fill" || !Array.isArray(item.options) || item.options.length === 0;
+      let studentAnswer = "";
+      let isCorrect = false;
+
+      if (isFill) {
+        const fillEl = document.getElementById(`q_fill_${idx}`);
+        studentAnswer = fillEl ? fillEl.value.trim() : "";
+        isCorrect = Boolean(studentAnswer) && normalizeArabicAnswer(studentAnswer) === normalizeArabicAnswer(item.correctAnswer);
+      } else {
+        const checked = document.querySelector(`input[name="q_${idx}"]:checked`);
+        studentAnswer = checked ? checked.value : "";
+        isCorrect = studentAnswer === item.correctAnswer;
+      }
+
       if (isCorrect) correctCount++;
       else wrongCount++;
       return { question: item.question, studentAnswer, correctAnswer: item.correctAnswer, isCorrect };
