@@ -286,6 +286,32 @@
       box-shadow: var(--shadow-card);
     }
 
+    .sub-stage-card {
+      background: #ffffff;
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 15px;
+      margin-top: 14px;
+      box-shadow: 0 8px 18px -14px rgba(10, 40, 94, 0.3);
+    }
+
+    .sub-stage-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      border-bottom: 1.5px solid #e2ecfa;
+    }
+
+    .sub-stage-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--royal-900);
+    }
+
     .section-header-bar {
       background: linear-gradient(135deg, #0b2d6b 0%, #1556b8 65%, #1d70eb 100%);
       color: #ffffff;
@@ -983,6 +1009,7 @@
       <div class="export-toolbar">
         <button type="button" class="success-soft" onclick="exportSectionExcel()">📊 تصدير سجل الشعبة والنتائج إلى Excel (.csv)</button>
         <button type="button" class="secondary-soft" onclick="printSectionReport()">🖨️ طباعة سجل الشعبة والنتائج مباشرة</button>
+        <button type="button" class="secondary-soft" onclick="recoverAndSyncAllStudents()">🔄 استرجاع ومزامنة كل الأسماء المسجلة</button>
       </div>
 
       <div class="quick-add-box">
@@ -1029,71 +1056,97 @@
   <div id="studentPanel" style="display:none;">
     <section class="panel-card">
       <div class="section-header-bar">
-        <h2 class="section-header-title">تسجيل الطالب والاختبار — مادة الحاسوب</h2>
+        <h2 class="section-header-title">واجهة الطالب — التسجيل والحضور والاختبار منفصلة</h2>
         <span>🧑‍🎓</span>
       </div>
 
       <div id="savedStudentBanner"></div>
 
-      <div class="field-row">
-        <div class="field-row-label-group">
-          <span class="field-icon">👤</span>
-          <span class="field-label-text">الاسم الثلاثي للطالب</span>
+      <div class="sub-stage-card">
+        <div class="sub-stage-header">
+          <h3 class="sub-stage-title">أولاً: تسجيل بيانات الطالب الدائمة (مستقل)</h3>
+          <span class="chip chip-eval">الخطوة 1</span>
         </div>
-        <div class="field-control-group">
-          <input type="text" id="studentName" placeholder="اكتب اسمك الكامل" />
+
+        <div class="field-row">
+          <div class="field-row-label-group">
+            <span class="field-icon">👤</span>
+            <span class="field-label-text">الاسم الثلاثي للطالب</span>
+          </div>
+          <div class="field-control-group">
+            <input type="text" id="studentName" placeholder="اكتب اسمك الكامل" />
+          </div>
         </div>
+
+        <div class="field-row">
+          <div class="field-row-label-group">
+            <span class="field-icon">🏫</span>
+            <span class="field-label-text">الصف والشعبة الخاصة بالطالب</span>
+          </div>
+          <div class="field-control-group" style="display:flex; gap:8px; flex-wrap:wrap;">
+            <select id="studentGrade" onchange="updateStudentSectionOptions()" style="flex:1 1 130px;">
+              <option value="الرابع">الصف الرابع</option>
+              <option value="الخامس">الصف الخامس</option>
+            </select>
+            <select id="studentBranch" style="flex:1 1 130px;">
+              <option value="أ">شعبة أ</option>
+              <option value="ب">شعبة ب</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field-row-label-group">
+            <span class="field-icon">🆔</span>
+            <span class="field-label-text">الرمز الخاص بالطالب (يُحفظ دائماً في شعبتك)</span>
+          </div>
+          <div class="field-control-group">
+            <input type="text" id="studentPersonalCode" placeholder="مثال: CS-401" />
+          </div>
+        </div>
+
+        <div class="row-actions">
+          <button type="button" class="secondary-soft" onclick="saveStudentRegistrationOnly()">💾 حفظ التسجيل في الشعبة فقط</button>
+          <button type="button" class="secondary-soft" onclick="clearSavedStudentProfile()">تغيير بيانات الطالب المحفوظة</button>
+        </div>
+        <div id="registrationStatusArea"></div>
       </div>
 
-      <div class="field-row">
-        <div class="field-row-label-group">
-          <span class="field-icon">🏫</span>
-          <span class="field-label-text">الصف والشعبة الخاصة بالطالب</span>
+      <div class="sub-stage-card">
+        <div class="sub-stage-header">
+          <h3 class="sub-stage-title">ثانياً: تسجيل الحضور اليومي (مستقل عن الاختبار)</h3>
+          <span class="chip chip-ok">الخطوة 2</span>
         </div>
-        <div class="field-control-group" style="display:flex; gap:8px; flex-wrap:wrap;">
-          <select id="studentGrade" onchange="updateStudentSectionOptions()" style="flex:1 1 130px;">
-            <option value="الرابع">الصف الرابع</option>
-            <option value="الخامس">الصف الخامس</option>
-          </select>
-          <select id="studentBranch" style="flex:1 1 130px;">
-            <option value="أ">شعبة أ</option>
-            <option value="ب">شعبة ب</option>
-          </select>
+
+        <div class="field-row">
+          <div class="field-row-label-group">
+            <span class="field-icon">🔐</span>
+            <span class="field-label-text">رمز الجلسة اليومية</span>
+          </div>
+          <div class="field-control-group">
+            <input type="text" id="studentPin" placeholder="مثال: 101" />
+          </div>
         </div>
+
+        <div class="row-actions">
+          <button type="button" class="success-soft" onclick="recordStudentAttendanceOnly()">✅ تسجيل الحضور فقط</button>
+        </div>
+        <div id="attendanceOnlyStatusArea"></div>
       </div>
 
-      <div class="field-row">
-        <div class="field-row-label-group">
-          <span class="field-icon">🆔</span>
-          <span class="field-label-text">الرمز الخاص بالطالب (يُحفظ دائماً في شعبتك)</span>
+      <div class="sub-stage-card">
+        <div class="sub-stage-header">
+          <h3 class="sub-stage-title">ثالثاً: بدء الاختبار وإرسال الإجابات (مستقل)</h3>
+          <span class="chip chip-eval">الخطوة 3</span>
         </div>
-        <div class="field-control-group">
-          <input type="text" id="studentPersonalCode" placeholder="مثال: CS-401" />
+
+        <div class="row-actions">
+          <button type="button" class="primary-cta" onclick="loadStudentQuiz()">▶ بدء الاختبار فقط</button>
         </div>
-      </div>
 
-      <div class="field-row">
-        <div class="field-row-label-group">
-          <span class="field-icon">🔐</span>
-          <span class="field-label-text">رمز الجلسة اليومية</span>
-        </div>
-        <div class="field-control-group">
-          <input type="text" id="studentPin" placeholder="مثال: 101" />
-        </div>
+        <div id="studentQuizArea"></div>
+        <div id="studentResultArea"></div>
       </div>
-
-      <div class="info-callout">
-        <span class="info-badge-circle">i</span>
-        <span>يتم حفظ اسمك وصفك وشعبتك ورمزك الخاص تلقائياً بشكل دائم في شعبتك لتكون الأسماء جاهزة في كل امتحان قادم من أي جهاز.</span>
-      </div>
-
-      <div class="row-actions">
-        <button type="button" class="primary-cta" onclick="loadStudentQuiz()">▶ بدء الاختبار وتسجيل الحضور</button>
-        <button type="button" class="secondary-soft" onclick="clearSavedStudentProfile()">تغيير بيانات الطالب المحفوظة</button>
-      </div>
-
-      <div id="studentQuizArea"></div>
-      <div id="studentResultArea"></div>
     </section>
   </div>
 
@@ -1127,11 +1180,13 @@
 
   let currentLoadedQuestions = [];
   let currentLoadedPin = "";
+  let currentAttendanceDocId = "";
   let currentStudentProfile = { name: "", grade: "الرابع", branch: "أ", sectionFull: "الرابع - أ", personalCode: "" };
   let activeTeacherSection = "الرابع - أ";
   let selectedDateKey = getTodayDateKey();
   let unsubscribeAttendance = null;
   let unsubscribeStudents = null;
+  let allAttendanceEver = [];
   let allAttendanceForDate = [];
   let registeredStudentsBySection = {
     "الرابع - أ": [],
@@ -1158,7 +1213,7 @@
   }
 
   function computeEvaluationLabel(score, total) {
-    if (!total || total <= 0) return "غير مقيّم";
+    if (!total || total <= 0) return "حاضر فقط";
     const pct = (score / total) * 100;
     if (pct >= 90) return "ممتاز";
     if (pct >= 75) return "جيد جداً";
@@ -1175,11 +1230,15 @@
   }
 
   function normalizeSectionName(rawSection, rawGrade, rawBranch) {
-    const combined = (rawSection || `${rawGrade || ""} - ${rawBranch || ""}`).trim();
-    if (SECTIONS_LIST.includes(combined)) return combined;
-    if (combined.includes("رابع") && combined.includes("ب")) return "الرابع - ب";
+    const combined = `${rawSection || ""} ${rawGrade || ""} ${rawBranch || ""}`.trim();
+    if (SECTIONS_LIST.includes((rawSection || "").trim())) return (rawSection || "").trim();
+    if (combined.includes("رابع") && (combined.includes("ب") || combined.includes("باء") || combined.includes("2") || combined.includes("٢"))) {
+      return "الرابع - ب";
+    }
     if (combined.includes("رابع")) return "الرابع - أ";
-    if (combined.includes("خامس") && combined.includes("ب")) return "الخامس - ب";
+    if (combined.includes("خامس") && (combined.includes("ب") || combined.includes("باء") || combined.includes("2") || combined.includes("٢"))) {
+      return "الخامس - ب";
+    }
     if (combined.includes("خامس")) return "الخامس - أ";
     return "الرابع - أ";
   }
@@ -1189,6 +1248,142 @@
     if (cleanCode) return encodeURIComponent(`${sectionFull}__${cleanCode}`);
     return encodeURIComponent(`${sectionFull}__${(name || "").trim()}`);
   }
+
+  function buildAttendanceDocId(dateKey, sectionFull, personalCode, name) {
+    const cleanId = (personalCode || name || "").trim();
+    return encodeURIComponent(`${dateKey}__${sectionFull}__${cleanId}`);
+  }
+
+  function extractStudentCandidate(rawObj, fallbackSection = "") {
+    if (!rawObj || typeof rawObj !== "object") return null;
+    const name = (
+      rawObj.name ||
+      rawObj.studentName ||
+      rawObj.fullName ||
+      rawObj.student_name ||
+      rawObj.الاسم ||
+      rawObj.اسم_الطالب ||
+      ""
+    ).toString().trim();
+
+    if (!name) return null;
+
+    const personalCode = (
+      rawObj.personalCode ||
+      rawObj.studentCode ||
+      rawObj.code ||
+      rawObj.student_code ||
+      rawObj.الرمز ||
+      rawObj.الرمز_الخاص ||
+      ""
+    ).toString().trim();
+
+    const sectionFull = normalizeSectionName(
+      rawObj.sectionFull || rawObj.section || fallbackSection,
+      rawObj.grade || rawObj.stage || rawObj.الصف,
+      rawObj.branch || rawObj.group || rawObj.الشعبة
+    );
+    const parsed = parseGradeAndBranch(sectionFull);
+
+    return {
+      name,
+      personalCode,
+      grade: (rawObj.grade || rawObj.stage || rawObj.الصف || parsed.grade).toString().trim() || parsed.grade,
+      branch: (rawObj.branch || rawObj.group || rawObj.الشعبة || parsed.branch).toString().trim() || parsed.branch,
+      sectionFull,
+      createdAt: rawObj.createdAt || rawObj.submittedAt || rawObj.attendedAt || ""
+    };
+  }
+
+  function collectLocalSavedStudents() {
+    const found = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k) continue;
+      try {
+        const parsed = JSON.parse(localStorage.getItem(k) || "null");
+        if (!parsed) continue;
+        if (Array.isArray(parsed)) {
+          parsed.forEach((item) => {
+            const c = extractStudentCandidate(item);
+            if (c) found.push(c);
+          });
+        } else if (typeof parsed === "object") {
+          const c = extractStudentCandidate(parsed);
+          if (c) found.push(c);
+          if (parsed.students && typeof parsed.students === "object") {
+            Object.values(parsed.students).forEach((s) => {
+              const sc = extractStudentCandidate(s);
+              if (sc) found.push(sc);
+            });
+          }
+        }
+      } catch (_) {}
+    }
+    return found;
+  }
+
+  window.recoverAndSyncAllStudents = async function () {
+    const statusEl = document.getElementById("manualAddStatus");
+    statusEl.innerHTML = `<span class="hint">جاري استرجاع ومزامنة كافة الأسماء المسجلة سابقاً...</span>`;
+
+    try {
+      const candidates = new Map();
+      const addCandidate = (c) => {
+        if (!c || !c.name) return;
+        const key = `${c.sectionFull}__${(c.personalCode || c.name).trim()}`;
+        if (!candidates.has(key)) {
+          candidates.set(key, c);
+        }
+      };
+
+      collectLocalSavedStudents().forEach(addCandidate);
+
+      const studentsSnap = await getDocs(collection(db, "students"));
+      studentsSnap.forEach((d) => {
+        const c = extractStudentCandidate(d.data());
+        if (c) addCandidate(c);
+      });
+
+      const attSnap = await getDocs(collection(db, "attendance"));
+      attSnap.forEach((d) => {
+        const c = extractStudentCandidate(d.data());
+        if (c) addCandidate(c);
+      });
+
+      const sessionsSnap = await getDocs(collection(db, "sessions"));
+      sessionsSnap.forEach((sDoc) => {
+        const sData = sDoc.data() || {};
+        const sec = normalizeSectionName(sData.sectionFull, sData.grade, sData.branch);
+        if (Array.isArray(sData.students)) {
+          sData.students.forEach((st) => {
+            const c = extractStudentCandidate(st, sec);
+            if (c) addCandidate(c);
+          });
+        }
+      });
+
+      let syncedCount = 0;
+      for (const [, st] of candidates.entries()) {
+        const docId = buildStudentDocId(st.personalCode, st.sectionFull, st.name);
+        await setDoc(doc(db, "students", docId), {
+          name: st.name,
+          personalCode: st.personalCode,
+          grade: st.grade,
+          branch: st.branch,
+          sectionFull: st.sectionFull,
+          createdAt: st.createdAt || new Date().toISOString(),
+          lastSeenAt: new Date().toISOString()
+        }, { merge: true });
+        syncedCount++;
+      }
+
+      statusEl.innerHTML = `<span class="ok">✓ تم استرجاع ومزامنة (${syncedCount}) طالباً/طالبة في السجل الدائم للشعب.</span>`;
+      renderSectionTableAndStats();
+    } catch (err) {
+      statusEl.innerHTML = `<span class="bad">تعذر الاسترجاع: ${escapeHtml(err.message)}</span>`;
+    }
+  };
 
   window.syncSectionSelection = function (sectionFull) {
     activeTeacherSection = sectionFull;
@@ -1235,7 +1430,8 @@
     if (!val) return;
     selectedDateKey = val;
     updateSelectedDayBanner();
-    window.watchAttendance();
+    rebuildDateFilteredAttendance();
+    renderSectionTableAndStats();
   };
 
   function loadSavedSettingsOnStart() {
@@ -1256,6 +1452,7 @@
           document.getElementById("studentGrade").value = parsed.grade || "الرابع";
           document.getElementById("studentBranch").value = parsed.branch || "أ";
           document.getElementById("studentPersonalCode").value = parsed.personalCode;
+          currentStudentProfile = parsed;
           document.getElementById("savedStudentBanner").innerHTML = `
             <div class="info-callout" style="margin-top:0;">
               <span class="info-badge-circle">✓</span>
@@ -1290,6 +1487,7 @@
 
   window.clearSavedStudentProfile = function () {
     localStorage.removeItem(STUDENT_STORAGE_KEY);
+    currentStudentProfile = { name: "", grade: "الرابع", branch: "أ", sectionFull: "الرابع - أ", personalCode: "" };
     document.getElementById("studentName").value = "";
     document.getElementById("studentPersonalCode").value = "";
     document.getElementById("savedStudentBanner").innerHTML = `
@@ -1601,8 +1799,8 @@ ${lectureText}
       selectedDateKey,
       r.present ? "حاضر" : "غائب",
       r.present && typeof r.score === "number" ? `${r.score} من ${r.total}` : "—",
-      r.present ? (r.correctCount ?? 0) : "—",
-      r.present ? (r.wrongCount ?? 0) : "—",
+      r.present && typeof r.score === "number" ? (r.correctCount ?? 0) : "—",
+      r.present && typeof r.score === "number" ? (r.wrongCount ?? 0) : "—",
       r.evaluation || "لم يحضر"
     ]);
 
@@ -1644,16 +1842,11 @@ ${lectureText}
       };
       snapshot.forEach((docSnap) => {
         const d = docSnap.data();
-        const sec = normalizeSectionName(d.sectionFull, d.grade, d.branch);
-        const parsed = parseGradeAndBranch(sec);
-        grouped[sec].push({
+        const candidate = extractStudentCandidate(d);
+        if (!candidate) return;
+        grouped[candidate.sectionFull].push({
           id: docSnap.id,
-          name: d.name || "",
-          personalCode: d.personalCode || "",
-          grade: d.grade || parsed.grade,
-          branch: d.branch || parsed.branch,
-          sectionFull: sec,
-          createdAt: d.createdAt || ""
+          ...candidate
         });
       });
 
@@ -1666,6 +1859,22 @@ ${lectureText}
     });
   }
 
+  function rebuildDateFilteredAttendance() {
+    const daysSet = new Set([getTodayDateKey(), selectedDateKey]);
+    const filtered = [];
+
+    allAttendanceEver.forEach((data) => {
+      const recDate = data.dateKey || (data.submittedAt ? data.submittedAt.slice(0, 10) : (data.attendedAt ? data.attendedAt.slice(0, 10) : getTodayDateKey()));
+      if (recDate) daysSet.add(recDate);
+      if (recDate === selectedDateKey) {
+        filtered.push({ ...data, dateKey: recDate });
+      }
+    });
+
+    allAttendanceForDate = filtered;
+    renderSavedDaysButtons(Array.from(daysSet).sort().reverse());
+  }
+
   window.watchAttendance = function () {
     const pin = document.getElementById("watchPin").value.trim();
     if (unsubscribeAttendance) unsubscribeAttendance();
@@ -1675,20 +1884,12 @@ ${lectureText}
       : collection(db, "attendance");
 
     unsubscribeAttendance = onSnapshot(q, (snapshot) => {
-      const records = [];
-      const daysSet = new Set([getTodayDateKey(), selectedDateKey]);
-
+      const allRecords = [];
       snapshot.forEach((docSnap) => {
-        const data = docSnap.data();
-        const recDate = data.dateKey || (data.submittedAt ? data.submittedAt.slice(0, 10) : getTodayDateKey());
-        if (recDate) daysSet.add(recDate);
-        if (recDate === selectedDateKey) {
-          records.push({ id: docSnap.id, ...data, dateKey: recDate });
-        }
+        allRecords.push({ id: docSnap.id, ...docSnap.data() });
       });
-
-      allAttendanceForDate = records;
-      renderSavedDaysButtons(Array.from(daysSet).sort().reverse());
+      allAttendanceEver = allRecords;
+      rebuildDateFilteredAttendance();
       renderSectionTableAndStats();
     });
   };
@@ -1710,7 +1911,8 @@ ${lectureText}
     selectedDateKey = dKey;
     document.getElementById("archiveDatePicker").value = dKey;
     updateSelectedDayBanner();
-    window.watchAttendance();
+    rebuildDateFilteredAttendance();
+    renderSectionTableAndStats();
   };
 
   function renderSectionTableAndStats() {
@@ -1718,25 +1920,60 @@ ${lectureText}
     const secInfo = parseGradeAndBranch(activeTeacherSection);
     const roster = registeredStudentsBySection[activeTeacherSection] || [];
     const daySectionAttendance = allAttendanceForDate.filter((r) => {
-      const rSec = normalizeSectionName(r.sectionFull, r.grade, r.branch);
+      const rSec = normalizeSectionName(r.sectionFull || r.section, r.grade || r.stage, r.branch || r.group);
       return rSec === activeTeacherSection;
+    });
+
+    const historicalBySection = new Map();
+    allAttendanceEver.forEach((rec) => {
+      const cand = extractStudentCandidate(rec);
+      if (!cand || cand.sectionFull !== activeTeacherSection) return;
+      const key = (cand.personalCode || cand.name).trim();
+      if (!historicalBySection.has(key)) {
+        historicalBySection.set(key, {
+          id: buildStudentDocId(cand.personalCode, activeTeacherSection, cand.name),
+          ...cand
+        });
+      }
+    });
+
+    collectLocalSavedStudents().forEach((cand) => {
+      if (cand.sectionFull !== activeTeacherSection) return;
+      const key = (cand.personalCode || cand.name).trim();
+      if (!historicalBySection.has(key)) {
+        historicalBySection.set(key, {
+          id: buildStudentDocId(cand.personalCode, activeTeacherSection, cand.name),
+          ...cand
+        });
+      }
+    });
+
+    const combinedRoster = [...roster];
+    const existingKeys = new Set(roster.map((s) => (s.personalCode || s.name).trim()));
+    historicalBySection.forEach((histSt, key) => {
+      if (!existingKeys.has(key)) {
+        combinedRoster.push(histSt);
+        existingKeys.add(key);
+      }
     });
 
     const attByCode = new Map();
     const attByName = new Map();
     daySectionAttendance.forEach((rec) => {
-      if (rec.studentCode) attByCode.set(rec.studentCode.trim(), rec);
-      if (rec.studentName) attByName.set(rec.studentName.trim(), rec);
+      const rName = (rec.studentName || rec.name || "").trim();
+      const rCode = (rec.studentCode || rec.personalCode || "").trim();
+      if (rCode) attByCode.set(rCode, rec);
+      if (rName) attByName.set(rName, rec);
     });
 
     const mergedMap = new Map();
 
-    roster.forEach((st) => {
+    combinedRoster.forEach((st) => {
       const match = (st.personalCode && attByCode.get(st.personalCode.trim())) || attByName.get(st.name.trim()) || null;
       const mapKey = (st.personalCode || st.name).trim();
       mergedMap.set(mapKey, {
         rosterDocId: st.id,
-        studentCode: st.personalCode || (match?.studentCode || "-"),
+        studentCode: st.personalCode || (match?.studentCode || match?.personalCode || "-"),
         studentName: st.name,
         grade: st.grade || secInfo.grade,
         branch: st.branch || secInfo.branch,
@@ -1752,12 +1989,15 @@ ${lectureText}
     });
 
     daySectionAttendance.forEach((rec) => {
-      const mapKey = (rec.studentCode || rec.studentName).trim();
+      const rName = (rec.studentName || rec.name || "").trim();
+      const rCode = (rec.studentCode || rec.personalCode || "").trim();
+      const mapKey = (rCode || rName).trim();
+      if (!mapKey) return;
       if (!mergedMap.has(mapKey)) {
         mergedMap.set(mapKey, {
-          rosterDocId: buildStudentDocId(rec.studentCode, activeTeacherSection, rec.studentName),
-          studentCode: rec.studentCode || "-",
-          studentName: rec.studentName,
+          rosterDocId: buildStudentDocId(rCode, activeTeacherSection, rName),
+          studentCode: rCode || "-",
+          studentName: rName,
           grade: rec.grade || secInfo.grade,
           branch: rec.branch || secInfo.branch,
           sectionFull: activeTeacherSection,
@@ -1810,7 +2050,7 @@ ${lectureText}
       tbody.innerHTML = `
         <tr>
           <td colspan="10" style="text-align:center; color:#56739e; padding:18px; font-weight:700;">
-            لا يوجد طلاب محفوظون بعد في شعبة (${escapeHtml(activeTeacherSection)}). أي طالب يسجل من واجهة الطالب أو يُضاف أعلاه سيُحفظ هنا بشكل دائم.
+            لا يوجد طلاب محفوظون بعد في شعبة (${escapeHtml(activeTeacherSection)}). اضغط زر "استرجاع ومزامنة كل الأسماء المسجلة" أو أضف طالباً جديداً.
           </td>
         </tr>
       `;
@@ -1818,8 +2058,9 @@ ${lectureText}
     }
 
     tbody.innerHTML = currentDisplayedRows.map((r, idx) => {
-      const scoreText = r.present && typeof r.score === "number" ? `${r.score} / ${r.total}` : "—";
-      const صحخطأText = r.present ? `<span class="ok">${r.correctCount}</span> / <span class="bad">${r.wrongCount}</span>` : "—";
+      const hasScore = r.present && typeof r.score === "number" && typeof r.total === "number" && r.total > 0;
+      const scoreText = hasScore ? `${r.score} / ${r.total}` : (r.present ? "حاضر فقط" : "—");
+      const صحخطأText = hasScore ? `<span class="ok">${r.correctCount}</span> / <span class="bad">${r.wrongCount}</span>` : "—";
       const statusBadge = r.present
         ? `<span class="chip chip-ok">حاضر</span>`
         : `<span class="chip chip-bad">غائب</span>`;
@@ -1836,9 +2077,9 @@ ${lectureText}
           <td>${صحخطأText}</td>
           <td><span class="chip chip-eval">${escapeHtml(r.evaluation)}</span></td>
           <td style="display:flex; gap:6px; flex-wrap:wrap;">
-            ${r.present
+            ${hasScore
               ? `<button type="button" class="small-btn" onclick="showStudentDetails(${idx})">عرض الإجابات</button>`
-              : `<span class="hint" style="align-self:center;">بانتظار الامتحان</span>`}
+              : `<span class="hint" style="align-self:center;">${r.present ? "لم يؤدِّ الاختبار" : "بانتظار الحضور"}</span>`}
             <button type="button" class="small-btn danger-soft" onclick="deleteStudentFromRoster('${escapeAttr(r.rosterDocId)}', '${escapeAttr(r.studentName)}')">حذف</button>
           </td>
         </tr>
@@ -1908,34 +2149,130 @@ ${lectureText}
       personalCode: personalCode.trim()
     };
 
+    currentStudentProfile = profileObj;
     localStorage.setItem(STUDENT_STORAGE_KEY, JSON.stringify(profileObj));
 
     document.getElementById("savedStudentBanner").innerHTML = `
       <div class="info-callout" style="margin-top:0; background:var(--success-bg); border-color:#86efac;">
         <span class="ok">✓</span>
-        <span class="ok">تم حفظ بياناتك بشكل دائم في شعبة (${escapeHtml(sectionFull)}): ${escapeHtml(name.trim())} (${escapeHtml(personalCode.trim())}) — ستبقى محفوظة في كل امتحان.</span>
+        <span class="ok">تم حفظ بياناتك بشكل دائم في شعبة (${escapeHtml(sectionFull)}): ${escapeHtml(name.trim())} (${escapeHtml(personalCode.trim())}).</span>
       </div>
     `;
 
     return { ok: true, profile: profileObj };
   }
 
-  window.loadStudentQuiz = async function () {
+  function readStudentFormData() {
     const name = document.getElementById("studentName").value.trim();
     const grade = document.getElementById("studentGrade").value;
     const branch = document.getElementById("studentBranch").value;
     const personalCode = document.getElementById("studentPersonalCode").value.trim();
     const pin = document.getElementById("studentPin").value.trim();
+    return { name, grade, branch, sectionFull: `${grade} - ${branch}`, personalCode, pin };
+  }
+
+  window.saveStudentRegistrationOnly = async function () {
+    const statusEl = document.getElementById("registrationStatusArea");
+    const { name, grade, branch, sectionFull, personalCode } = readStudentFormData();
+
+    if (!name || !personalCode) {
+      statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">يرجى إدخال الاسم الثلاثي والرمز الخاص بالطالب لإتمام التسجيل.</span></div>`;
+      return;
+    }
+
+    statusEl.innerHTML = `<div class="info-callout"><span class="info-badge-circle">⏳</span><span>جاري حفظ التسجيل الدائم في شعبة (${escapeHtml(sectionFull)})...</span></div>`;
+
+    try {
+      const authCheck = await registerOrVerifyStudentProfile(name, grade, branch, personalCode);
+      if (!authCheck.ok) {
+        statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">${escapeHtml(authCheck.message)}</span></div>`;
+        return;
+      }
+
+      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم تسجيل الطالب (${escapeHtml(name)}) في شعبة (${escapeHtml(sectionFull)}) بشكل دائم. يمكنك الآن تسجيل الحضور أو بدء الاختبار كلٌ على حدة.</span></div>`;
+    } catch (err) {
+      statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">تعذر التسجيل: ${escapeHtml(err.message)}</span></div>`;
+    }
+  };
+
+  window.recordStudentAttendanceOnly = async function () {
+    const statusEl = document.getElementById("attendanceOnlyStatusArea");
+    const { name, grade, branch, sectionFull, personalCode, pin } = readStudentFormData();
+
+    if (!name || !personalCode) {
+      statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">يرجى إدخال الاسم الثلاثي والرمز الخاص بالطالب أولاً.</span></div>`;
+      return;
+    }
+
+    statusEl.innerHTML = `<div class="info-callout"><span class="info-badge-circle">⏳</span><span>جاري تسجيل حضورك اليومي...</span></div>`;
+
+    try {
+      const authCheck = await registerOrVerifyStudentProfile(name, grade, branch, personalCode);
+      if (!authCheck.ok) {
+        statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">${escapeHtml(authCheck.message)}</span></div>`;
+        return;
+      }
+
+      const dateKey = getTodayDateKey();
+      const dayInfo = formatArabicDayAndDate(dateKey);
+      const attDocId = buildAttendanceDocId(dateKey, sectionFull, personalCode, name);
+      const attRef = doc(db, "attendance", attDocId);
+      const existingAtt = await getDoc(attRef);
+
+      if (existingAtt.exists()) {
+        await setDoc(attRef, {
+          present: true,
+          pin: pin || existingAtt.data().pin || "",
+          dateKey,
+          dayName: dayInfo.dayName,
+          studentCode: personalCode,
+          studentName: name,
+          grade,
+          branch,
+          sectionFull,
+          attendedAt: new Date().toISOString()
+        }, { merge: true });
+      } else {
+        await setDoc(attRef, {
+          pin: pin || "",
+          dateKey,
+          dayName: dayInfo.dayName,
+          studentCode: personalCode,
+          studentName: name,
+          grade,
+          branch,
+          sectionFull,
+          present: true,
+          score: null,
+          total: null,
+          correctCount: 0,
+          wrongCount: 0,
+          evaluation: "حاضر فقط",
+          details: [],
+          attendedAt: new Date().toISOString()
+        });
+      }
+
+      currentAttendanceDocId = attDocId;
+      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم تسجيل حضورك بنجاح ليوم (${escapeHtml(dayInfo.dayName)} — ${dateKey}) في شعبة (${escapeHtml(sectionFull)}).</span></div>`;
+    } catch (err) {
+      statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">تعذر تسجيل الحضور: ${escapeHtml(err.message)}</span></div>`;
+    }
+  };
+
+  window.loadStudentQuiz = async function () {
     const quizArea = document.getElementById("studentQuizArea");
     const resultArea = document.getElementById("studentResultArea");
     resultArea.innerHTML = "";
 
+    const { name, grade, branch, sectionFull, personalCode, pin } = readStudentFormData();
+
     if (!name || !personalCode || !pin) {
-      quizArea.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">يرجى إدخال الاسم الثلاثي والرمز الخاص بالطالب ورمز الجلسة.</span></div>`;
+      quizArea.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">يرجى إدخال الاسم الثلاثي والرمز الخاص بالطالب ورمز الجلسة لبدء الاختبار.</span></div>`;
       return;
     }
 
-    quizArea.innerHTML = `<div class="info-callout"><span class="info-badge-circle">⏳</span><span>جاري حفظ بياناتك في الشعبة وتحميل أسئلة المحاضرة...</span></div>`;
+    quizArea.innerHTML = `<div class="info-callout"><span class="info-badge-circle">⏳</span><span>جاري تحميل أسئلة الاختبار...</span></div>`;
 
     try {
       const authCheck = await registerOrVerifyStudentProfile(name, grade, branch, personalCode);
@@ -1956,9 +2293,10 @@ ${lectureText}
       currentLoadedQuestions = [...allQuestions].sort(() => Math.random() - 0.5);
       currentLoadedPin = pin;
       currentStudentProfile = authCheck.profile;
+      currentAttendanceDocId = buildAttendanceDocId(getTodayDateKey(), sectionFull, personalCode, name);
 
       quizArea.innerHTML = `
-        <h3 style="margin-top:16px;">أسئلة الاختبار اليومي — ${escapeHtml(authCheck.profile.sectionFull)}</h3>
+        <h3 style="margin-top:16px;">أسئلة الاختبار — ${escapeHtml(authCheck.profile.sectionFull)}</h3>
         ${currentLoadedQuestions.map((item, idx) => `
           <div class="q-box">
             <div><strong>س${idx + 1}:</strong> ${escapeHtml(item.question)}</div>
@@ -1970,7 +2308,7 @@ ${lectureText}
             `).join("")}
           </div>
         `).join("")}
-        <button type="button" class="primary-cta" onclick="submitStudentQuiz()">✓ إرسال الإجابات وحساب النتيجة والتقييم</button>
+        <button type="button" class="primary-cta" onclick="submitStudentQuiz()">✓ إرسال إجابات الاختبار وحساب النتيجة</button>
       `;
     } catch (err) {
       quizArea.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">تعذر بدء الاختبار: ${escapeHtml(err.message)}</span></div>`;
@@ -2011,8 +2349,9 @@ ${lectureText}
     const evaluation = computeEvaluationLabel(score, total);
     const dateKey = getTodayDateKey();
     const dayInfo = formatArabicDayAndDate(dateKey);
+    const attDocId = currentAttendanceDocId || buildAttendanceDocId(dateKey, profile.sectionFull, profile.personalCode, profile.name);
 
-    await addDoc(collection(db, "attendance"), {
+    await setDoc(doc(db, "attendance", attDocId), {
       pin: currentLoadedPin,
       dateKey,
       dayName: dayInfo.dayName,
@@ -2029,12 +2368,12 @@ ${lectureText}
       evaluation,
       details,
       submittedAt: new Date().toISOString()
-    });
+    }, { merge: true });
 
     document.getElementById("studentQuizArea").innerHTML = "";
     document.getElementById("studentResultArea").innerHTML = `
       <div class="q-box" style="margin-top:14px; background:#f5f9ff;">
-        <h3>تم تسجيل حضورك وتقييمك بنجاح</h3>
+        <h3>تم حفظ نتيجة الاختبار والتقييم بنجاح</h3>
         <p>الطالب: <strong>${escapeHtml(profile.name)}</strong> • الشعبة: <strong>${escapeHtml(profile.sectionFull)}</strong> • الرمز: <strong>${escapeHtml(profile.personalCode)}</strong></p>
         <p>اليوم والتاريخ: <strong>${escapeHtml(dayInfo.dayName)} — ${dateKey}</strong></p>
         <p>الدرجة: <strong>${score} / ${total}</strong> • التقييم: <span class="ok">${escapeHtml(evaluation)}</span></p>
