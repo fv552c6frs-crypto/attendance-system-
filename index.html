@@ -1,3 +1,6 @@
+تمت إضافة تصدير ملف Excel (.csv متوافق مع Excel بترميز UTF-8 ودعم كامل للعربية) والطباعة المباشرة لسجل الشعبة الدائم والنتائج اليومية بحسب الشعبة والتاريخ المختارين.
+ * تصدير Excel (.csv): يحفظ جدول الشعبة كاملاً (التسلسل، الرمز الخاص، اسم الطالب، الصف، الشعبة، الحضور، الدرجة، صح/خطأ، التقييم) مع اسم ملف واضح يتضمن اسم الشعبة والتاريخ.
+ * طباعة مباشرة: يفتح نافذة طباعة مرتبة ومنسقة لجدول الشعبة والنتائج اليومية للتاريخ المحدد بدون عناصر التحكم غير الضرورية.
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -471,9 +474,17 @@
       box-shadow: 0 6px 14px -8px rgba(15, 61, 138, 0.25);
     }
 
+    button.success-soft {
+      background: linear-gradient(180deg, #dcfce7 0%, #bbf7d0 100%);
+      color: #14532d;
+      border: 1.5px solid #4ade80;
+      box-shadow: 0 6px 14px -8px rgba(21, 128, 61, 0.35);
+      font-weight: 800;
+    }
+
     button.small-btn {
       width: auto;
-      padding: 6px 11px;
+      padding: 6px 10px;
       font-size: 12px;
       border-radius: 8px;
     }
@@ -488,6 +499,19 @@
     .row-actions button {
       flex: 1;
       min-width: 150px;
+    }
+
+    .export-toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .export-toolbar button {
+      flex: 1 1 200px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
     }
 
     .section-pills {
@@ -543,6 +567,21 @@
       margin-top: 2px;
     }
 
+    .quick-add-box {
+      background: #f5f9ff;
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .quick-add-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 8px;
+      align-items: end;
+    }
+
     .table-wrap {
       overflow-x: auto;
       border-radius: var(--radius-md);
@@ -555,7 +594,7 @@
       width: 100%;
       border-collapse: collapse;
       font-size: 13px;
-      min-width: 820px;
+      min-width: 840px;
     }
 
     th, td {
@@ -700,6 +739,50 @@
 
     .school-footer span.gold {
       color: var(--gold-300);
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        padding: 0 !important;
+        color: #000000 !important;
+      }
+      .tabs,
+      .quick-add-box,
+      .export-toolbar,
+      .section-pills,
+      #studentDetailsBox,
+      #teacherPanel > section:first-child,
+      .school-footer {
+        display: none !important;
+      }
+      .panel-card,
+      .school-header,
+      .hero-banner,
+      .table-wrap {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        background: #ffffff !important;
+      }
+      .school-header,
+      .hero-banner,
+      .section-header-bar {
+        color: #0b224a !important;
+      }
+      .school-name,
+      .hero-title,
+      .section-header-title {
+        color: #0b224a !important;
+        text-shadow: none !important;
+      }
+      th {
+        background: #e2e8f0 !important;
+        color: #000000 !important;
+      }
+      th:last-child,
+      td:last-child {
+        display: none !important;
+      }
     }
 
     @media (max-width: 720px) {
@@ -862,7 +945,7 @@
 
     <section class="panel-card">
       <div class="section-header-bar">
-        <h2 class="section-header-title">سجل الحضور والتقييم والأرشيف اليومي حسب التاريخ</h2>
+        <h2 class="section-header-title">سجل الأسماء الدائم والحضور والتقييم حسب الشعبة والتاريخ</h2>
         <span>📅</span>
       </div>
 
@@ -879,10 +962,10 @@
       <div class="field-row">
         <div class="field-row-label-group">
           <span class="field-icon">🔢</span>
-          <span class="field-label-text">رمز الجلسة لمتابعة الطلاب</span>
+          <span class="field-label-text">رمز الجلسة لمتابعة الطلاب (اتركه فارغاً لعرض كل طلاب اليوم)</span>
         </div>
         <div class="field-control-group" style="display:flex; gap:8px; flex-wrap:wrap;">
-          <input type="text" id="watchPin" value="101" onchange="watchAttendance()" style="flex:1 1 130px;" />
+          <input type="text" id="watchPin" value="" placeholder="الكل (أو اكتب رمز الجلسة)" onchange="watchAttendance()" style="flex:1 1 130px;" />
           <button type="button" class="secondary-soft" onclick="watchAttendance()" style="flex:0 0 auto; width:auto;">تحديث السجل</button>
         </div>
       </div>
@@ -892,12 +975,27 @@
         <span id="selectedDayBanner">سجل اليوم الحالي قيد التحميل...</span>
       </div>
 
-      <label>اختر الشعبة لعرض جدولها المستقل على حدة (الرابع أ، الرابع ب، الخامس أ، الخامس ب)</label>
+      <label>اختر الشعبة لعرض قائمتها الدائمة وسجلها المستقل (الرابع أ، الرابع ب، الخامس أ، الخامس ب)</label>
       <div class="section-pills" id="sectionPills">
         <button type="button" class="section-pill active" data-section="الرابع - أ" onclick="selectTeacherSection('الرابع - أ')">الصف الرابع — شعبة أ</button>
         <button type="button" class="section-pill" data-section="الرابع - ب" onclick="selectTeacherSection('الرابع - ب')">الصف الرابع — شعبة ب</button>
         <button type="button" class="section-pill" data-section="الخامس - أ" onclick="selectTeacherSection('الخامس - أ')">الصف الخامس — شعبة أ</button>
         <button type="button" class="section-pill" data-section="الخامس - ب" onclick="selectTeacherSection('الخامس - ب')">الصف الخامس — شعبة ب</button>
+      </div>
+
+      <div class="export-toolbar">
+        <button type="button" class="success-soft" onclick="exportSectionExcel()">📊 تصدير سجل الشعبة والنتائج إلى Excel (.csv)</button>
+        <button type="button" class="secondary-soft" onclick="printSectionReport()">🖨️ طباعة سجل الشعبة والنتائج مباشرة</button>
+      </div>
+
+      <div class="quick-add-box">
+        <label style="margin-top:0;">إضافة طالب إلى السجل الدائم للشعبة الحالية (يظهر في كل امتحان من أي جهاز)</label>
+        <div class="quick-add-grid">
+          <input type="text" id="manualStudentName" placeholder="الاسم الثلاثي للطالب" />
+          <input type="text" id="manualStudentCode" placeholder="الرمز الخاص (مثال: CS-402)" />
+          <button type="button" class="secondary-soft" onclick="addManualStudentToSection()" style="margin-top:0;">+ حفظ دائم في الشعبة</button>
+        </div>
+        <div id="manualAddStatus" class="hint"></div>
       </div>
 
       <div class="stats-strip" id="sectionStatsStrip"></div>
@@ -915,7 +1013,7 @@
               <th>الدرجة</th>
               <th>صح / خطأ</th>
               <th>التقييم</th>
-              <th>التفاصيل</th>
+              <th>التفاصيل والإدارة</th>
             </tr>
           </thead>
           <tbody id="attendanceBody"></tbody>
@@ -970,7 +1068,7 @@
       <div class="field-row">
         <div class="field-row-label-group">
           <span class="field-icon">🆔</span>
-          <span class="field-label-text">الرمز الخاص بالطالب (يُحفظ في كل تحضير)</span>
+          <span class="field-label-text">الرمز الخاص بالطالب (يُحفظ دائماً في شعبتك)</span>
         </div>
         <div class="field-control-group">
           <input type="text" id="studentPersonalCode" placeholder="مثال: CS-401" />
@@ -989,7 +1087,7 @@
 
       <div class="info-callout">
         <span class="info-badge-circle">i</span>
-        <span>يتم حفظ اسمك وصفك وشعبتك ورمزك الخاص تلقائياً في شعبتك لتظهر جاهزة في كل تحضير قادم، وتُولد الأسئلة حصراً من محاضرة الحاسوب المرفقة.</span>
+        <span>يتم حفظ اسمك وصفك وشعبتك ورمزك الخاص تلقائياً بشكل دائم في شعبتك لتكون الأسماء جاهزة في كل امتحان قادم من أي جهاز.</span>
       </div>
 
       <div class="row-actions">
@@ -1010,7 +1108,7 @@
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
   import {
-    getFirestore, collection, addDoc, getDocs, doc, setDoc, getDoc, query, where, onSnapshot
+    getFirestore, collection, addDoc, getDocs, doc, setDoc, getDoc, deleteDoc, query, where, onSnapshot
   } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
   const firebaseConfig = {
@@ -1079,6 +1177,22 @@
     return { grade: "الرابع", branch: "أ", sectionFull: "الرابع - أ" };
   }
 
+  function normalizeSectionName(rawSection, rawGrade, rawBranch) {
+    const combined = (rawSection || `${rawGrade || ""} - ${rawBranch || ""}`).trim();
+    if (SECTIONS_LIST.includes(combined)) return combined;
+    if (combined.includes("رابع") && combined.includes("ب")) return "الرابع - ب";
+    if (combined.includes("رابع")) return "الرابع - أ";
+    if (combined.includes("خامس") && combined.includes("ب")) return "الخامس - ب";
+    if (combined.includes("خامس")) return "الخامس - أ";
+    return "الرابع - أ";
+  }
+
+  function buildStudentDocId(personalCode, sectionFull, name) {
+    const cleanCode = (personalCode || "").trim();
+    if (cleanCode) return encodeURIComponent(`${sectionFull}__${cleanCode}`);
+    return encodeURIComponent(`${sectionFull}__${(name || "").trim()}`);
+  }
+
   window.syncSectionSelection = function (sectionFull) {
     activeTeacherSection = sectionFull;
     highlightSectionPill(sectionFull);
@@ -1116,7 +1230,7 @@
   function updateSelectedDayBanner() {
     const info = formatArabicDayAndDate(selectedDateKey);
     document.getElementById("selectedDayBanner").textContent =
-      `سجل اليوم المختار: ${info.dayName} — ${info.formattedDate} (${selectedDateKey}) • الشعبة: ${activeTeacherSection}`;
+      `سجل اليوم المختار: ${info.dayName} — ${info.formattedDate} (${selectedDateKey}) • الشعبة الدائمة: ${activeTeacherSection}`;
   }
 
   window.onArchiveDateChange = function () {
@@ -1184,7 +1298,7 @@
     document.getElementById("savedStudentBanner").innerHTML = `
       <div class="info-callout" style="margin-top:0;">
         <span class="info-badge-circle">i</span>
-        <span>يمكنك الآن إدخال اسم طالب جديد وصفه وشعبته ورمزه الخاص ليتم حفظهم تلقائياً.</span>
+        <span>يمكنك الآن إدخال اسم طالب جديد وصفه وشعبته ورمزه الخاص ليتم حفظهم تلقائياً في الشعبة.</span>
       </div>
     `;
   };
@@ -1404,7 +1518,6 @@ ${lectureText}
       selectedDateKey = dateKey;
       activeTeacherSection = sectionFull;
       document.getElementById("archiveDatePicker").value = dateKey;
-      document.getElementById("watchPin").value = pin;
       highlightSectionPill(sectionFull);
       updateSelectedDayBanner();
       window.watchAttendance();
@@ -1413,6 +1526,114 @@ ${lectureText}
     } catch (err) {
       statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">خطأ: ${escapeHtml(err.message)}</span></div>`;
     }
+  };
+
+  window.addManualStudentToSection = async function () {
+    const nameInput = document.getElementById("manualStudentName");
+    const codeInput = document.getElementById("manualStudentCode");
+    const statusEl = document.getElementById("manualAddStatus");
+
+    const name = nameInput.value.trim();
+    const personalCode = codeInput.value.trim();
+    const secInfo = parseGradeAndBranch(activeTeacherSection);
+
+    if (!name || !personalCode) {
+      statusEl.innerHTML = `<span class="bad">يرجى إدخال اسم الطالب والرمز الخاص به.</span>`;
+      return;
+    }
+
+    try {
+      const docId = buildStudentDocId(personalCode, secInfo.sectionFull, name);
+      await setDoc(doc(db, "students", docId), {
+        name,
+        grade: secInfo.grade,
+        branch: secInfo.branch,
+        sectionFull: secInfo.sectionFull,
+        personalCode,
+        createdAt: new Date().toISOString(),
+        lastSeenAt: new Date().toISOString()
+      }, { merge: true });
+
+      nameInput.value = "";
+      codeInput.value = "";
+      statusEl.innerHTML = `<span class="ok">✓ تم حفظ الطالب (${escapeHtml(name)}) بشكل دائم في شعبة (${escapeHtml(secInfo.sectionFull)}).</span>`;
+    } catch (err) {
+      statusEl.innerHTML = `<span class="bad">تعذر الحفظ: ${escapeHtml(err.message)}</span>`;
+    }
+  };
+
+  window.deleteStudentFromRoster = async function (docId, studentName) {
+    if (!docId) return;
+    try {
+      await deleteDoc(doc(db, "students", docId));
+      document.getElementById("manualAddStatus").innerHTML =
+        `<span class="hint">تمت إزالة الطالب (${escapeHtml(studentName)}) من قائمة الشعبة الدائمة.</span>`;
+    } catch (err) {
+      document.getElementById("manualAddStatus").innerHTML =
+        `<span class="bad">تعذر الحذف: ${escapeHtml(err.message)}</span>`;
+    }
+  };
+
+  window.exportSectionExcel = function () {
+    const statusEl = document.getElementById("manualAddStatus");
+    if (!currentDisplayedRows.length) {
+      statusEl.innerHTML = `<span class="bad">لا توجد بيانات لتصديرها في شعبة (${escapeHtml(activeTeacherSection)}) بتاريخ ${escapeHtml(selectedDateKey)}.</span>`;
+      return;
+    }
+
+    const headers = [
+      "التسلسل",
+      "الرمز الخاص",
+      "اسم الطالب",
+      "الصف",
+      "الشعبة",
+      "التاريخ",
+      "الحضور",
+      "الدرجة",
+      "الإجابات الصحيحة",
+      "الإجابات الخاطئة",
+      "التقييم"
+    ];
+
+    const rows = currentDisplayedRows.map((r, idx) => [
+      idx + 1,
+      r.studentCode || "-",
+      r.studentName || "",
+      r.grade || "",
+      r.branch || "",
+      selectedDateKey,
+      r.present ? "حاضر" : "غائب",
+      r.present && typeof r.score === "number" ? `${r.score} من ${r.total}` : "—",
+      r.present ? (r.correctCount ?? 0) : "—",
+      r.present ? (r.wrongCount ?? 0) : "—",
+      r.evaluation || "لم يحضر"
+    ]);
+
+    const csvLines = [headers, ...rows]
+      .map((row) =>
+        row
+          .map((cell) => `"${String(cell ?? "").replace(/"/g, '""')}"`)
+          .join(",")
+      )
+      .join("\r\n");
+
+    const bom = "\uFEFF";
+    const blob = new Blob([bom + csvLines], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    const safeSection = activeTeacherSection.replace(/\s+/g, "_");
+    link.href = url;
+    link.download = `سجل_${safeSection}_${selectedDateKey}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+
+    statusEl.innerHTML = `<span class="ok">✓ تم تصدير سجل شعبة (${escapeHtml(activeTeacherSection)}) ليوم ${escapeHtml(selectedDateKey)} إلى ملف Excel (.csv).</span>`;
+  };
+
+  window.printSectionReport = function () {
+    window.print();
   };
 
   function watchRegisteredStudents() {
@@ -1426,13 +1647,14 @@ ${lectureText}
       };
       snapshot.forEach((docSnap) => {
         const d = docSnap.data();
-        const sec = SECTIONS_LIST.includes(d.sectionFull) ? d.sectionFull : "الرابع - أ";
+        const sec = normalizeSectionName(d.sectionFull, d.grade, d.branch);
+        const parsed = parseGradeAndBranch(sec);
         grouped[sec].push({
           id: docSnap.id,
           name: d.name || "",
           personalCode: d.personalCode || "",
-          grade: d.grade || parseGradeAndBranch(sec).grade,
-          branch: d.branch || parseGradeAndBranch(sec).branch,
+          grade: d.grade || parsed.grade,
+          branch: d.branch || parsed.branch,
           sectionFull: sec,
           createdAt: d.createdAt || ""
         });
@@ -1499,7 +1721,7 @@ ${lectureText}
     const secInfo = parseGradeAndBranch(activeTeacherSection);
     const roster = registeredStudentsBySection[activeTeacherSection] || [];
     const daySectionAttendance = allAttendanceForDate.filter((r) => {
-      const rSec = r.sectionFull || `${r.grade || "الرابع"} - ${r.branch || "أ"}`;
+      const rSec = normalizeSectionName(r.sectionFull, r.grade, r.branch);
       return rSec === activeTeacherSection;
     });
 
@@ -1514,7 +1736,9 @@ ${lectureText}
 
     roster.forEach((st) => {
       const match = (st.personalCode && attByCode.get(st.personalCode.trim())) || attByName.get(st.name.trim()) || null;
-      mergedMap.set(st.personalCode || st.name, {
+      const mapKey = (st.personalCode || st.name).trim();
+      mergedMap.set(mapKey, {
+        rosterDocId: st.id,
         studentCode: st.personalCode || (match?.studentCode || "-"),
         studentName: st.name,
         grade: st.grade || secInfo.grade,
@@ -1531,9 +1755,10 @@ ${lectureText}
     });
 
     daySectionAttendance.forEach((rec) => {
-      const key = rec.studentCode || rec.studentName;
-      if (!mergedMap.has(key)) {
-        mergedMap.set(key, {
+      const mapKey = (rec.studentCode || rec.studentName).trim();
+      if (!mergedMap.has(mapKey)) {
+        mergedMap.set(mapKey, {
+          rosterDocId: buildStudentDocId(rec.studentCode, activeTeacherSection, rec.studentName),
           studentCode: rec.studentCode || "-",
           studentName: rec.studentName,
           grade: rec.grade || secInfo.grade,
@@ -1566,15 +1791,15 @@ ${lectureText}
         <div class="stat-val" style="font-size:16px; color:#0f3d8a;">${escapeHtml(activeTeacherSection)}</div>
       </div>
       <div class="stat-box">
-        <div class="stat-label">عدد طلاب الشعبة</div>
+        <div class="stat-label">طلاب الشعبة الدائمون</div>
         <div class="stat-val">${totalStudents}</div>
       </div>
       <div class="stat-box">
-        <div class="stat-label">الحاضرون</div>
+        <div class="stat-label">الحاضرون في اليوم</div>
         <div class="stat-val ok">${presentCount}</div>
       </div>
       <div class="stat-box">
-        <div class="stat-label">الغائبون</div>
+        <div class="stat-label">الغائبون في اليوم</div>
         <div class="stat-val bad">${absentCount}</div>
       </div>
       <div class="stat-box">
@@ -1588,7 +1813,7 @@ ${lectureText}
       tbody.innerHTML = `
         <tr>
           <td colspan="10" style="text-align:center; color:#56739e; padding:18px; font-weight:700;">
-            لا يوجد طلاب مسجلون أو مشاركون في شعبة (${escapeHtml(activeTeacherSection)}) بتاريخ ${escapeHtml(selectedDateKey)}.
+            لا يوجد طلاب محفوظون بعد في شعبة (${escapeHtml(activeTeacherSection)}). أي طالب يسجل من واجهة الطالب أو يُضاف أعلاه سيُحفظ هنا بشكل دائم.
           </td>
         </tr>
       `;
@@ -1613,10 +1838,11 @@ ${lectureText}
           <td><strong>${scoreText}</strong></td>
           <td>${صحخطأText}</td>
           <td><span class="chip chip-eval">${escapeHtml(r.evaluation)}</span></td>
-          <td>
+          <td style="display:flex; gap:6px; flex-wrap:wrap;">
             ${r.present
               ? `<button type="button" class="small-btn" onclick="showStudentDetails(${idx})">عرض الإجابات</button>`
-              : `<span class="hint">—</span>`}
+              : `<span class="hint" style="align-self:center;">بانتظار الامتحان</span>`}
+            <button type="button" class="small-btn danger-soft" onclick="deleteStudentFromRoster('${escapeAttr(r.rosterDocId)}', '${escapeAttr(r.studentName)}')">حذف</button>
           </td>
         </tr>
       `;
@@ -1644,8 +1870,8 @@ ${lectureText}
 
   async function registerOrVerifyStudentProfile(name, grade, branch, personalCode) {
     const sectionFull = `${grade} - ${branch}`;
-    const safeDocId = encodeURIComponent(personalCode.trim());
-    const studentRef = doc(db, "students", safeDocId);
+    const docId = buildStudentDocId(personalCode.trim(), sectionFull, name.trim());
+    const studentRef = doc(db, "students", docId);
     const snap = await getDoc(studentRef);
 
     if (snap.exists()) {
@@ -1654,7 +1880,7 @@ ${lectureText}
       if (registeredName && registeredName !== name.trim()) {
         return {
           ok: false,
-          message: `هذا الرمز الخاص (${personalCode}) مسجل مسبقاً باسم طالب آخر. يرجى التحقق من رمزك الخاص.`
+          message: `هذا الرمز الخاص (${personalCode}) مسجل مسبقاً في هذه الشعبة باسم طالب آخر. يرجى التحقق من رمزك الخاص.`
         };
       }
       await setDoc(studentRef, {
@@ -1690,7 +1916,7 @@ ${lectureText}
     document.getElementById("savedStudentBanner").innerHTML = `
       <div class="info-callout" style="margin-top:0; background:var(--success-bg); border-color:#86efac;">
         <span class="ok">✓</span>
-        <span class="ok">تم حفظ بياناتك في شعبة (${escapeHtml(sectionFull)}): ${escapeHtml(name.trim())} (${escapeHtml(personalCode.trim())}) — ستظهر تلقائياً في كل تحضير.</span>
+        <span class="ok">تم حفظ بياناتك بشكل دائم في شعبة (${escapeHtml(sectionFull)}): ${escapeHtml(name.trim())} (${escapeHtml(personalCode.trim())}) — ستبقى محفوظة في كل امتحان.</span>
       </div>
     `;
 
