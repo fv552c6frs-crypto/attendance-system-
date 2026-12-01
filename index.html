@@ -580,7 +580,7 @@
         <div class="field-row">
           <div class="field-row-label-group">
             <span class="field-icon">🤖</span>
-            <span class="field-label-text">مفتاح Gemini API (اختياري — يعمل الكود تلقائياً بالذكاء المضمّن بدون مفتاح أو رابط)</span>
+            <span class="field-label-text">مفتاح Gemini API (اختياري — يعمل الكود تلقائياً بالذكاء المضمّن بدون مفتاح)</span>
           </div>
           <div class="field-control-group">
             <input type="password" id="geminiApiKeyInput" placeholder="اختياري: مفتاح Gemini API" onchange="saveGeminiApiKey()" />
@@ -650,24 +650,23 @@
         <div class="field-row">
           <div class="field-row-label-group">
             <span class="field-icon">☁️</span>
-            <span class="field-label-text">رفع ملف المحاضرة (PDF أو Word .docx أو TXT)</span>
+            <span class="field-label-text">رفع ملف المحاضرة (PDF أو Word .docx أو TXT — يستبدل النص القديم)</span>
           </div>
           <div class="field-control-group">
             <input type="file" id="lectureFile" accept=".pdf,.docx,.txt" onchange="handleLectureFileUpload(event)" />
           </div>
         </div>
 
-        <label>نص محاضرة الحاسوب (ملف مرفوع + نص إضافي مكتوب)</label>
+        <label>نص محاضرة الحاسوب (يُحدَّث تلقائياً عند رفع ملف جديد أو إدخال نص جديد)</label>
         <textarea id="lectureText" placeholder="ارفع ملف المحاضرة أو اكتب/الصق نص مادة الحاسوب هنا..."></textarea>
 
         <div class="row-actions">
-          <button type="button" class="primary-cta" id="generateBtn" onclick="createSessionFromLecture()">▶ توليد الأسئلة والأجوبة وحفظ الجلسة</button>
-          <button type="button" class="secondary-soft" onclick="clearLectureText()">مسح نص المحاضرة</button>
+          <button type="button" class="primary-cta" id="generateBtn" onclick="createSessionFromLecture()">▶ توليد الأسئلة والأجوبة وحذف الجلسة القديمة</button>
+          <button type="button" class="secondary-soft" onclick="clearLectureText()">مسح نص المحاضرة والأسئلة القديمة</button>
         </div>
         <div id="teacherStatus"></div>
       </section>
 
-      <!-- قسم بنك المحاضرات والأسئلة المحفوظة -->
       <section class="panel-card" id="lectureBankSection">
         <div class="section-header-bar">
           <h2 class="section-header-title">📚 بنك المحاضرات والأسئلة المحفوظة (حفظ دائم حتى الحذف اليدوي)</h2>
@@ -676,7 +675,7 @@
 
         <div class="info-callout">
           <span class="info-badge-circle">✓</span>
-          <span>يعمل التوليد والتصحيح بالذكاء المضمّن داخل الكود مباشرة دون أي رابط وسيط؛ ويتم استبعاد الغلاف وترويسات الملف تلقائياً.</span>
+          <span>عند توليد جلسة جديدة من ملف أو نص جديد، يتم حذف الأسئلة والجلسات القديمة تلقائياً لكي يبدأ الطالب بالمحاضرة الجديدة مباشرة.</span>
         </div>
 
         <div class="field-row">
@@ -1030,6 +1029,17 @@
     "كل", "بعض", "غير", "بين", "حول", "عند", "منذ", "حتى", "اي", "أي", "اية", "آية", "جدا", "جداً"
   ]);
 
+  function resetActiveQuizState() {
+    currentLoadedQuestions = [];
+    currentLoadedLectureContext = "";
+    const quizArea = document.getElementById("studentQuizArea");
+    const resultArea = document.getElementById("studentResultArea");
+    const detailsBox = document.getElementById("studentDetailsBox");
+    if (quizArea) quizArea.innerHTML = "";
+    if (resultArea) resultArea.innerHTML = "";
+    if (detailsBox) detailsBox.innerHTML = "";
+  }
+
   function getGeminiApiKey() {
     const inputVal = (document.getElementById("geminiApiKeyInput")?.value || "").trim();
     if (inputVal) return inputVal;
@@ -1276,6 +1286,10 @@
     return encodeURIComponent(`${dateKey}__${sectionFull}__${cleanId}`);
   }
 
+  function buildSessionDocId(dateKey, sectionFull, pin) {
+    return encodeURIComponent(`${dateKey}__${sectionFull}__${pin}`);
+  }
+
   function extractStudentCandidate(rawObj, fallbackSection = "") {
     if (!rawObj || typeof rawObj !== "object") return null;
     const name = (
@@ -1469,6 +1483,7 @@
     currentStudentProfile = { name: "", grade: "الرابع", branch: "أ", sectionFull: "الرابع - أ", personalCode: "" };
     document.getElementById("studentName").value = "";
     document.getElementById("studentPersonalCode").value = "";
+    resetActiveQuizState();
     document.getElementById("savedStudentBanner").innerHTML = `
       <div class="info-callout" style="margin-top:0;">
         <span class="info-badge-circle">i</span>
@@ -1488,8 +1503,9 @@
     document.getElementById("lectureText").value = "";
     document.getElementById("lectureFile").value = "";
     document.getElementById("sessionTopicStart").value = "";
+    resetActiveQuizState();
     document.getElementById("teacherStatus").innerHTML = `
-      <div class="info-callout"><span class="info-badge-circle">i</span><span>تم مسح نص المحاضرة وحقل الملف.</span></div>
+      <div class="info-callout"><span class="info-badge-circle">i</span><span>تم مسح نص المحاضرة وحقل الملف والأسئلة القديمة.</span></div>
     `;
   };
 
@@ -1498,6 +1514,7 @@
     document.getElementById("bankTopicStart").value = "";
     document.getElementById("bankLectureText").value = "";
     document.getElementById("bankLectureFile").value = "";
+    document.getElementById("bankQuestionsViewer").innerHTML = "";
     document.getElementById("bankStatus").innerHTML = `
       <div class="info-callout"><span class="info-badge-circle">i</span><span>تم تفريغ حقول إدخال المحاضرة للبنك.</span></div>
     `;
@@ -1611,7 +1628,8 @@
     const textareaEl = document.getElementById("lectureText");
     if (!file) return;
 
-    statusEl.innerHTML = `<div class="info-callout"><span class="info-badge-circle">⏳</span><span>جاري قراءة واستخراج نص الملف: <strong>${escapeHtml(file.name)}</strong>...</span></div>`;
+    resetActiveQuizState();
+    statusEl.innerHTML = `<div class="info-callout"><span class="info-badge-circle">⏳</span><span>جاري قراءة واستخراج نص الملف الجديد: <strong>${escapeHtml(file.name)}</strong> وحذف النص القديم...</span></div>`;
 
     try {
       const extractedText = await extractTextFromUploadedFile(file);
@@ -1620,10 +1638,10 @@
         return;
       }
 
-      const existing = textareaEl.value.trim();
-      textareaEl.value = existing ? `${existing}\n\n${extractedText}` : extractedText;
+      // استبدال النص القديم بالكامل بالنص الجديد
+      textareaEl.value = extractedText;
 
-      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم استخراج نص الملف (${extractedText.length} حرف) وتنسيق الكلمات؛ وسيتم استبعاد الغلاف عند التوليد.</span></div>`;
+      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم استبدال المحاضرة القديمة بنص الملف الجديد (${extractedText.length} حرف) وتصفير الأسئلة القديمة.</span></div>`;
     } catch (err) {
       statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">تعذر قراءة الملف: ${escapeHtml(err.message)}</span></div>`;
     }
@@ -1645,12 +1663,8 @@
         return;
       }
 
-      if (!titleEl.value.trim()) {
-        titleEl.value = file.name.replace(/\.[^.]+$/, "");
-      }
-
-      const existing = textareaEl.value.trim();
-      textareaEl.value = existing ? `${existing}\n\n${extractedText}` : extractedText;
+      titleEl.value = file.name.replace(/\.[^.]+$/, "");
+      textareaEl.value = extractedText;
 
       statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم استخراج نص المحاضرة (${extractedText.length} حرف) للبنك.</span></div>`;
     } catch (err) {
@@ -1782,6 +1796,19 @@ ${scientificText.slice(0, 12000)}
     return buildBuiltInAiQuestions(scientificText, count, sectionFull, mode);
   }
 
+  async function purgeOldSessionsForSectionAndPin(sectionFull, pin, dateKey) {
+    const existingSnap = await getDocs(collection(db, "sessions"));
+    for (const sDoc of existingSnap.docs) {
+      const data = sDoc.data() || {};
+      const samePin = String(data.pin || "").trim() === String(pin || "").trim();
+      const sameSection = normalizeSectionName(data.sectionFull, data.grade, data.branch) === sectionFull;
+      const sameDate = !data.dateKey || data.dateKey === dateKey;
+      if (samePin && sameSection && sameDate) {
+        await deleteDoc(doc(db, "sessions", sDoc.id)).catch(() => {});
+      }
+    }
+  }
+
   window.generateAndSaveLectureBank = async function () {
     const statusEl = document.getElementById("bankStatus");
     const titleInput = document.getElementById("bankLectureTitle");
@@ -1905,6 +1932,7 @@ ${scientificText.slice(0, 12000)}
   window.loadBankLectureIntoSession = function (idx) {
     const item = savedLectureBankItems[idx];
     if (!item) return;
+    resetActiveQuizState();
     document.getElementById("lectureText").value = item.lectureText || "";
     if (item.questions?.length) {
       document.getElementById("qCount").value = String(item.questions.length);
@@ -1912,7 +1940,7 @@ ${scientificText.slice(0, 12000)}
     document.getElementById("teacherStatus").innerHTML = `
       <div class="info-callout" style="background:var(--success-bg); border-color:#86efac;">
         <span class="ok">✓</span>
-        <span class="ok">تم نقل متن المحاضرة (${escapeHtml(item.title)}) إلى حقل الجلسة؛ اضغط على زر توليد وحفظ الجلسة لبدء اختبار الطلاب.</span>
+        <span class="ok">تم استبدال نص الجلسة بمحاضرة (${escapeHtml(item.title)}) وتصفير الأسئلة القديمة؛ اضغط على زر توليد وحذف الجلسة القديمة لتحديث اختبار الطلاب.</span>
       </div>
     `;
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1978,16 +2006,22 @@ ${scientificText.slice(0, 12000)}
       return;
     }
 
+    resetActiveQuizState();
+
     const lectureText = stripCoverAndBoilerplate(rawLectureText, topicStart);
-    statusEl.innerHTML = `<div class="info-callout"><span class="info-badge-circle">⏳</span><span>جاري استبعاد الغلاف وتوليد الأسئلة والأجوبة بالذكاء المضمّن...</span></div>`;
+    statusEl.innerHTML = `<div class="info-callout"><span class="info-badge-circle">⏳</span><span>جاري حذف الجلسات والأسئلة القديمة وتوليد الأسئلة الجديدة بالذكاء المضمّن...</span></div>`;
 
     try {
-      const questions = await generateQuestionsEmbeddedAi(lectureText, count, sectionFull, mode, topicStart);
       const dateKey = getTodayDateKey();
       const dayInfo = formatArabicDayAndDate(dateKey);
+
+      await purgeOldSessionsForSectionAndPin(sectionFull, pin, dateKey);
+
+      const questions = await generateQuestionsEmbeddedAi(lectureText, count, sectionFull, mode, topicStart);
+      const sessionDocId = buildSessionDocId(dateKey, sectionFull, pin);
       const sessionKey = `${dateKey}__${sectionFull}__${pin}`;
 
-      await addDoc(collection(db, "sessions"), {
+      await setDoc(doc(db, "sessions", sessionDocId), {
         pin,
         sectionFull,
         dateKey,
@@ -2005,7 +2039,7 @@ ${scientificText.slice(0, 12000)}
       updateSelectedDayBanner();
       window.watchAttendance();
 
-      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم توليد (${questions.length}) أسئلة وأجوبة بالذكاء المضمّن وحفظ الجلسة لشعبة (${escapeHtml(sectionFull)}) بنجاح.</span></div>`;
+      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم حذف الجلسة القديمة وتوليد (${questions.length}) أسئلة جديدة لشعبة (${escapeHtml(sectionFull)}) برمز (${escapeHtml(pin)}).</span></div>`;
     } catch (err) {
       statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">خطأ: ${escapeHtml(err.message)}</span></div>`;
     }
@@ -2437,7 +2471,8 @@ ${scientificText.slice(0, 12000)}
 
   window.loadStudentQuiz = async function () {
     const quizArea = document.getElementById("studentQuizArea");
-    document.getElementById("studentResultArea").innerHTML = "";
+    resetActiveQuizState();
+
     const pinInputEl = document.getElementById("studentPin");
     if (!pinInputEl.value.trim() && currentLoadedPin) {
       pinInputEl.value = currentLoadedPin;
@@ -2603,3 +2638,5 @@ ${scientificText.slice(0, 12000)}
 </script>
 </body>
 </html>
+
+ 
