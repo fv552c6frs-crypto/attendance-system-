@@ -669,7 +669,7 @@
 
         <div class="info-callout">
           <span class="info-badge-circle">✓</span>
-          <span>يتم استبعاد الترويسات والأحرف المقطعة وصياغة أسئلة علمية نموذجية ومفهومة وسهلة من الملخص حصراً، مع توزيع أسئلة مختلفة بين الطلاب.</span>
+          <span>يتم استبعاد الترويسات والأحرف المقطعة وصياغة أسئلة علمية نموذجية ومفهومة ومنطقية من الملخص حصراً، مع توزيع أسئلة مختلفة بين الطلاب.</span>
         </div>
 
         <div class="field-row">
@@ -1867,12 +1867,12 @@
     return null;
   }
 
-  function cleanCompletePhrase(text, maxWords = 13) {
+  function cleanCompletePhrase(text, maxWords = 16) {
     const clean = repairArabicLineText(text);
     const words = clean.split(/\s+/).filter((w) => w && !/^[\u0600-\u06FFa-zA-Z0-9]$/.test(w));
     if (!words.length) return "";
     const sliced = words.slice(0, maxWords);
-    while (sliced.length > 2 && /^(في|من|الى|إلى|على|عن|مع|هو|هي|الذي|التي|و|ف|ب|ل|ك|بين|حول|عند|حتى|او|أو)$/i.test(sliced[sliced.length - 1])) {
+    while (sliced.length > 3 && /^(في|من|الى|إلى|على|عن|مع|هو|هي|الذي|التي|و|ف|ب|ل|ك|بين|حول|عند|حتى|او|أو|ان|أن)$/i.test(sliced[sliced.length - 1])) {
       sliced.pop();
     }
     return sliced.join(" ").trim();
@@ -1886,11 +1886,11 @@
     const rawParts = sourceText
       .split(/[\n\r.،؛:!؟]+/)
       .map((s) => sanitizeSentenceForQuestion(s))
-      .filter((s) => isValidScientificPhrase(s, 5) && s.split(/\s+/).length <= 24);
+      .filter((s) => isValidScientificPhrase(s, 5) && s.split(/\s+/).length <= 28);
 
     const uniquePool = Array.from(new Set(rawParts));
     if (!uniquePool.length) {
-      const cleanFallback = cleanCompletePhrase(sourceText, 12);
+      const cleanFallback = cleanCompletePhrase(sourceText, 14);
       if (!isValidScientificPhrase(cleanFallback, 4)) return [];
       return [
         {
@@ -1903,62 +1903,73 @@
       ];
     }
 
-    const modeCycle = mode === "mixed" ? ["def", "enum", "fill", "mcq"] : [mode];
+    const modeCycle = mode === "mixed" ? ["def", "fill", "mcq", "enum"] : [mode];
     const questions = [];
     const seenKeys = new Set();
 
     for (let variant = 0; variant < modeCycle.length && questions.length < count; variant++) {
       for (let i = 0; i < uniquePool.length && questions.length < count; i++) {
         const sentence = uniquePool[(i + variant) % uniquePool.length];
-        const simpleSentence = cleanCompletePhrase(sentence, 15);
-        if (!isValidScientificPhrase(simpleSentence, 5)) continue;
+        const fullSentence = cleanCompletePhrase(sentence, 18);
+        if (!isValidScientificPhrase(fullSentence, 5)) continue;
 
         const qType = modeCycle[(i + variant) % modeCycle.length];
-        const colonParts = simpleSentence.split(/[:：\-–—]/);
+        const colonMatch = fullSentence.match(/^([\u0600-\u06FFa-zA-Z0-9\s]{3,34}?)\s*[:：\-–—]\s*(.+)$/);
         const hasTopicPrefix =
-          colonParts.length >= 2 &&
-          colonParts[0].trim().length >= 4 &&
-          colonParts[0].trim().length <= 28 &&
-          !hasBrokenArabicFragments(colonParts[0]) &&
-          !isCoverOrMetaLine(colonParts[0]);
+          Boolean(colonMatch) &&
+          !hasBrokenArabicFragments(colonMatch[1]) &&
+          !isCoverOrMetaLine(colonMatch[1]) &&
+          isValidScientificPhrase(colonMatch[2], 3);
 
-        const topicName = hasTopicPrefix ? cleanCompletePhrase(colonParts[0], 5) : "";
-        const topicBody = hasTopicPrefix ? cleanCompletePhrase(colonParts.slice(1).join(" - "), 13) : simpleSentence;
+        const topicName = hasTopicPrefix ? cleanCompletePhrase(colonMatch[1], 5) : "";
+        const topicBody = hasTopicPrefix ? cleanCompletePhrase(colonMatch[2], 16) : fullSentence;
 
         let qObj = null;
 
         if (qType === "fill") {
-          const words = simpleSentence.split(/\s+/);
-          const candidates = words.filter((w) => {
-            const cleanW = normalizeArabicText(w);
-            return cleanW.length >= 4 && !ARABIC_STOPWORDS.has(cleanW) && !hasBrokenArabicFragments(w);
-          });
-          if (candidates.length > 0) {
-            const targetWord = candidates[(i + variant) % candidates.length];
-            const maskedSentence = simpleSentence.replace(targetWord, "______");
-            if (isValidScientificPhrase(maskedSentence.replace("______", targetWord), 4)) {
+          const words = fullSentence.split(/\s+/);
+          const candidateIndices = words
+            .map((w, idx) => ({ w, idx }))
+            .filter(({ w }) => {
+              const cleanW = normalizeArabicText(w);
+              return (
+                cleanW.length >= 4 &&
+                !ARABIC_STOPWORDS.has(cleanW) &&
+                !hasBrokenArabicFragments(w) &&
+                !/^[\d٠-٩]+$/.test(cleanW)
+              );
+            });
+
+          if (candidateIndices.length > 0) {
+            const picked = candidateIndices[(i + variant) % candidateIndices.length];
+            const targetWord = picked.w;
+            const maskedWords = [...words];
+            maskedWords[picked.idx] = "______";
+            const maskedSentence = maskedWords.join(" ");
+            if (isValidScientificPhrase(fullSentence, 5) && targetWord.length >= 3) {
               qObj = {
                 type: "fill",
-                question: `أكمل الفراغ التالي من الملف المرفوع: ${maskedSentence}`,
+                question: `أكمل الفراغ التالي بما يناسب الملف المرفوع: ${maskedSentence}`,
                 options: [],
                 correctAnswer: targetWord
               };
             }
           }
-        } else if (qType === "mcq" && uniquePool.length >= 4) {
-          const correctOpt = cleanCompletePhrase(topicName && isValidScientificPhrase(topicBody, 4) ? topicBody : simpleSentence, 10);
+        } else if (qType === "mcq") {
+          const correctOpt = cleanCompletePhrase(topicBody, 13);
           const wrongPool = uniquePool
             .filter((u) => u !== sentence)
             .map((u) => {
-              const p = cleanCompletePhrase(u, 10).split(/[:：\-–—]/);
-              return p.length >= 2 && p[0].trim().length <= 28 ? cleanCompletePhrase(p.slice(1).join(" - "), 10) : cleanCompletePhrase(u, 10);
+              const cleanU = cleanCompletePhrase(u, 15);
+              const m = cleanU.match(/^([\u0600-\u06FFa-zA-Z0-9\s]{3,34}?)\s*[:：\-–—]\s*(.+)$/);
+              return m && isValidScientificPhrase(m[2], 3) ? cleanCompletePhrase(m[2], 13) : cleanCompletePhrase(cleanU, 13);
             })
-            .filter((x) => isValidScientificPhrase(x, 4) && x !== correctOpt);
+            .filter((x) => isValidScientificPhrase(x, 4) && normalizeArabicText(x) !== normalizeArabicText(correctOpt));
 
           const distractors = Array.from(new Set(wrongPool)).slice(0, 3);
           if (distractors.length === 3 && isValidScientificPhrase(correctOpt, 4)) {
-            const qText = topicName && isValidScientificPhrase(topicName, 2)
-              ? `اختر العبارة الصحيحة المتعلقة بـ (${topicName}) بحسب الملف المرفوع:`
+            const qText = topicName
+              ? `ما المقصود أو المعلومة الصحيحة حول (${topicName}) بحسب الملف المرفوع؟`
               : "اختر العبارة العلمية الصحيحة بحسب الملف المرفوع:";
             qObj = {
               type: "mcq",
@@ -1968,11 +1979,11 @@
             };
           }
         } else if (qType === "enum") {
-          const ans = cleanCompletePhrase(topicBody || simpleSentence, 13);
+          const ans = cleanCompletePhrase(topicBody, 16);
           if (isValidScientificPhrase(ans, 4)) {
-            const qText = topicName && isValidScientificPhrase(topicName, 2)
-              ? `اذكر النقاط الواردة في الملف المرفوع حول (${topicName}):`
-              : `اذكر النقاط العلمية المذكورة في الملف المرفوع حول (${cleanCompletePhrase(simpleSentence, 6)}):`;
+            const qText = topicName
+              ? `ما النقاط أو الخصائص الواردة في الملف المرفوع حول (${topicName})؟`
+              : `ما النقاط العلمية الواردة في العبارة التالية من الملف المرفوع: (${fullSentence})؟`;
             qObj = {
               type: "enum",
               question: qText,
@@ -1981,11 +1992,11 @@
             };
           }
         } else {
-          const ans = cleanCompletePhrase(topicBody || simpleSentence, 13);
+          const ans = cleanCompletePhrase(topicBody, 16);
           if (isValidScientificPhrase(ans, 4)) {
-            const qText = topicName && isValidScientificPhrase(topicName, 2)
+            const qText = topicName
               ? `ما المقصود بـ (${topicName}) بحسب الملف المرفوع؟`
-              : `ما الفكرة العلمية الواردة في الملف المرفوع حول (${cleanCompletePhrase(simpleSentence, 6)})؟`;
+              : `اشرح الفكرة العلمية الواردة في الملف المرفوع: (${fullSentence})`;
             qObj = {
               type: "def",
               question: qText,
@@ -2017,7 +2028,8 @@
     const scientificText = extractScientificContentAutomatically(summaryText).cleanedText || repairArabicLineText(summaryText);
     const prompt = `
 التزم التزاماً صارماً بالموضوع والمعلومات العلمية الموجودة في النص التالي فقط، ولا تخرج خارج موضوعاته أو تضيف معلومات غير موجودة فيه أو تذكر أسماء أشخاص أو عناوين أغلفة أو أرقام صفحات.
-صغ (${desiredCount}) أسئلة نموذجية ومفهومة وسهلة وواضحة وعلمية ومكتملة الحروف والكلمات لطلاب (${sectionFull}) مع أجوبتها النموذجية من النص نفسه لتوزيع أسئلة مختلفة بين الطلاب.
+صغ (${desiredCount}) أسئلة مدرسية واضحة ومباشرة ومنطقية ومفهومة بلغة عربية فصيحة سليمة لطلاب (${sectionFull}) مع أجوبتها النموذجية من النص نفسه لتوزيع أسئلة مختلفة بين الطلاب.
+تأكد أن كل سؤال يطرح فكرة واضحة ومحددة (مثلاً: "ما المقصود بـ ...؟" أو "ما خصائص ...؟" أو "أكمل الفراغ: ..." أو سؤال اختيار من متعدد بـ 4 خيارات واضحة ومتقاربة)، وأن تكون الإجابة النموذجية مطابقة للسؤال.
 أعد JSON Array فقط:
 [{"type":"def","question":"...","options":[],"correctAnswer":"..."}]
 نوع الأسئلة المطلوب: ${mode}.
@@ -2173,7 +2185,7 @@ ${scientificText.slice(0, 12000)}
     renderAutoExtractionSummary(extraction);
 
     const poolTarget = Math.min(25, Math.max(count * 3, count + 6));
-    statusEl.innerHTML = `<div class="info-callout"><span class="info-badge-circle">⏳</span><span>جاري حذف الجلسة القديمة وتوليد (${count}) أسئلة نموذجية ومفهومة وعلمية من المادة المرفوعة حصراً...</span></div>`;
+    statusEl.innerHTML = `<div class="info-callout"><span class="info-badge-circle">⏳</span><span>جاري حذف الجلسة القديمة وتوليد (${count}) أسئلة واضحة ومنطقية من المادة المرفوعة حصراً...</span></div>`;
 
     try {
       const dateKey = getTodayDateKey();
@@ -2210,7 +2222,7 @@ ${scientificText.slice(0, 12000)}
       updateSelectedDayBanner();
       window.watchAttendance();
 
-      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم حذف الجلسة القديمة وتوليد (${questionsPool.length}) سؤالاً من المادة المرفوعة حصراً، ليحصل كل طالب في (${escapeHtml(sectionFull)}) على (${count}) أسئلة برمز (${escapeHtml(pin)}).</span></div>`;
+      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم حذف الجلسة القديمة وتوليد (${questionsPool.length}) سؤالاً واضحاً ومنطقياً من المادة المرفوعة حصراً، ليحصل كل طالب في (${escapeHtml(sectionFull)}) على (${count}) أسئلة برمز (${escapeHtml(pin)}).</span></div>`;
     } catch (err) {
       statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">خطأ: ${escapeHtml(err.message)}</span></div>`;
     }
@@ -2237,7 +2249,7 @@ ${scientificText.slice(0, 12000)}
       extraction.topics?.[0] ||
       `محاضرة محفوظة (${getTodayDateKey()})`;
 
-    statusEl.innerHTML = `<div class="info-callout"><span class="info-badge-circle">⏳</span><span>جاري توليد (${count}) أسئلة نموذجية وعلمية مقيدة بالملخص حصراً وحفظ (${escapeHtml(title)}) دائماً...</span></div>`;
+    statusEl.innerHTML = `<div class="info-callout"><span class="info-badge-circle">⏳</span><span>جاري توليد (${count}) أسئلة واضحة ومنطقية مقيدة بالملخص حصراً وحفظ (${escapeHtml(title)}) دائماً...</span></div>`;
 
     try {
       const questions = await generateQuestionsEmbeddedAi(cleanedText, count, sectionFull, "mixed", count);
@@ -2254,7 +2266,7 @@ ${scientificText.slice(0, 12000)}
         createdAt: nowIso
       });
 
-      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم توليد (${questions.length}) أسئلة نموذجية وعلمية مقيدة بالملخص حصراً وحفظ (${escapeHtml(title)}) دائماً في البنك.</span></div>`;
+      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم توليد (${questions.length}) أسئلة واضحة ومنطقية مقيدة بالملخص حصراً وحفظ (${escapeHtml(title)}) دائماً في البنك.</span></div>`;
     } catch (err) {
       statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">${escapeHtml(err.message)}</span></div>`;
     }
