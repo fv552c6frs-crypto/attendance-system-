@@ -518,7 +518,7 @@
   <section class="hero-banner">
     <div>
       <h1 class="hero-title">نظام <span class="gold">الامتحان والتحضير</span> اليومي</h1>
-      <p class="hero-subtitle">إدارة الامتحانات والتحضير اليومي لمادة الحاسوب — جدول خاص ومستقل لكل شعبة دون جمع الشعب</p>
+      <p class="hero-subtitle">إدارة الامتحانات والتحضير اليومي لمادة الحاسوب — جدول خاص لكل شعبة، مرونة في التصحيح، وأسئلة مختلفة لكل طالب</p>
     </div>
     <div class="date-chip">
       <span class="dot-live"></span>
@@ -556,7 +556,7 @@
         <div class="field-row">
           <div class="field-row-label-group">
             <span class="field-icon">🤖</span>
-            <span class="field-label-text">مفتاح Gemini API (لصياغة أسئلة واضحة من الملف المرفوع)</span>
+            <span class="field-label-text">مفتاح Gemini API (لصياغة أسئلة وتصحيح مرن من الملف المرفوع)</span>
           </div>
           <div class="field-control-group">
             <input type="password" id="geminiApiKeyInput" placeholder="أدخل مفتاح Gemini API (AIza...)" onchange="saveGeminiApiKey()" />
@@ -591,7 +591,7 @@
         <div class="field-row">
           <div class="field-row-label-group">
             <span class="field-icon">❓</span>
-            <span class="field-label-text">عدد الأسئلة المطلوبة لكل طالب</span>
+            <span class="field-label-text">عدد الأسئلة المطلوبة لكل طالب (تختلف بين طالب وآخر)</span>
           </div>
           <div class="field-control-group">
             <input type="number" id="qCount" value="5" min="1" max="25" />
@@ -1041,6 +1041,17 @@
       .toLowerCase();
   }
 
+  function computeTokenSimilarity(a, b) {
+    const tokensA = new Set(normalizeArabicText(a).split(" ").filter((t) => t.length > 1));
+    const tokensB = new Set(normalizeArabicText(b).split(" ").filter((t) => t.length > 1));
+    if (!tokensA.size || !tokensB.size) return 0;
+    let overlap = 0;
+    tokensA.forEach((t) => {
+      if (tokensB.has(t)) overlap++;
+    });
+    return overlap / Math.min(tokensA.size, tokensB.size);
+  }
+
   function parseGradeAndBranch(sectionFull) {
     if (sectionFull === "الرابع - ب") return { grade: "الرابع", branch: "ب", sectionFull: "الرابع - ب" };
     if (sectionFull === "الخامس - أ") return { grade: "الخامس", branch: "أ", sectionFull: "الخامس - أ" };
@@ -1446,7 +1457,7 @@
   async function callGeminiJson(promptText) {
     const apiKey = getGeminiApiKey();
     if (!apiKey) {
-      return { error: "يرجى إدخال مفتاح Gemini API أولاً ليتمكن النظام من صياغة الأسئلة بوضوح." };
+      return { error: "يرجى إدخال مفتاح Gemini API أولاً ليتمكن النظام من صياغة الأسئلة والتصحيح المرن." };
     }
 
     let lastError = "تعذر الاتصال بواجهة Gemini API.";
@@ -1459,7 +1470,7 @@
           body: JSON.stringify({
             contents: [{ parts: [{ text: promptText }] }],
             generationConfig: {
-              temperature: 0.25,
+              temperature: 0.35,
               responseMimeType: "application/json"
             }
           })
@@ -1502,7 +1513,7 @@
               : `نوّع الأسئلة بذكاء بين "mcq" (اختيارات من متعدد بـ 4 خيارات واضحة) و "def" (مفهوم/وظيفة) و "fill" (فراغ واضح) و "tf" (صح/خطأ).`;
 
     const prompt = `
-أنت مدرس مادة الحاسوب في العراق. اقرأ النص العلمي التالي واصغ (${desiredCount}) أسئلة اختبارية مدرسية واضحة ومفهومة وسليمة لغوياً لطلاب الصف (${parsedSec.grade}) — شعبة (${parsedSec.branch}) حصراً.
+أنت مدرس مادة الحاسوب في العراق. اقرأ النص العلمي التالي واصغ (${desiredCount}) أسئلة اختبارية مدرسية متنوعة وواضحة وسليمة لغوياً لطلاب الصف (${parsedSec.grade}) — شعبة (${parsedSec.branch}) حصراً، بحيث تغطي مختلف فقرات النص حتى تختلف الأسئلة بين طالب وآخر.
 
 قواعد صارمة جداً:
 1. التزم بالمعلومات العلمية الواردة في النص فقط ولا تختلق معلومات خارجية.
@@ -1561,7 +1572,7 @@ ${cleanContext}
       }
 
       normalized.push({
-        id: `q_${normalized.length}`,
+        id: `q_${normalized.length}_${Math.random().toString(36).slice(2, 6)}`,
         type,
         grade: parsedSec.grade,
         branch: parsedSec.branch,
@@ -1586,20 +1597,20 @@ ${cleanContext}
     const takeCount = Math.min(validPool.length, Math.max(1, requestedCount || 1));
     if (!validPool.length) return [];
 
-    const studentSeedStr = `${studentCode}__${studentName}`;
+    const studentSeedStr = `${studentCode}__${studentName}__${Date.now()}`;
     let seed = 0;
     for (let i = 0; i < studentSeedStr.length; i++) {
-      seed = (seed * 31 + studentSeedStr.charCodeAt(i)) % 100000;
+      seed = (seed * 37 + studentSeedStr.charCodeAt(i)) % 1000003;
     }
 
     const scored = validPool.map((q, idx) => {
       const qKey = q.id || normalizeArabicText(q.question);
       const usage = Number(assignedCountsMap?.[qKey] || 0);
-      const jitter = ((seed + idx * 17 + Math.floor(Math.random() * 29)) % 100) / 100;
+      const randomTieBreaker = ((seed + idx * 97 + Math.floor(Math.random() * 997)) % 1000) / 1000;
       return {
         q,
         qKey,
-        priority: usage * 10 + jitter
+        priority: usage * 100 + randomTieBreaker
       };
     });
 
@@ -1631,8 +1642,11 @@ ${cleanContext}
     }
 
     const prompt = `
-أنت مصحح مادة الحاسوب. قيّم إجابة الطالب بناءً على الجواب النموذجي والملخص المرجعي. إذا أوصل الطالب المعنى أو الفكرة العلمية الصحيحة بوضوح فاعتبر isCorrect = true.
-أعد JSON فقط: {"isCorrect": true_or_false, "aiFeedback": "ملاحظة مختصرة بالعربية"}
+أنت مدرس مصحح متسامح ومرن في مادة الحاسوب. قاعدة التصحيح: إذا كانت إجابة الطالب قريبة بالمعنى أو تعبّر عن الفكرة أو الوظيفة أو المفهوم العلمي الصحيح بأسلوبه الخاص أو بصياغة مختصرة أو بمرادف واضح من الملخص، فاعتبرها صحيحة (isCorrect: true). لا تشترط التطابق الحرفي إذا كان المعنى صحيحاً أو قريباً بوضوح.
+
+أعد JSON فقط بهذا الشكل:
+{"isCorrect": true_or_false, "aiFeedback": "تعليق مختصر يوضح سبب القبول أو النقص بلطف"}
+
 السؤال: ${item.question}
 الجواب النموذجي: ${expected}
 إجابة الطالب: ${cleanAnswer}
@@ -1643,16 +1657,24 @@ ${cleanContext}
     if (!res.error && res.data && typeof res.data.isCorrect === "boolean") {
       return {
         isCorrect: res.data.isCorrect,
-        aiFeedback: repairArabicLineText(String(res.data.aiFeedback || (res.data.isCorrect ? "إجابة صحيحة وموصلة للفكرة." : "إجابة غير دقيقة أو ناقصة.")))
+        aiFeedback: repairArabicLineText(String(res.data.aiFeedback || (res.data.isCorrect ? "إجابة صحيحة أو قريبة للمعنى المطلوب." : "الإجابة بعيدة عن المعنى المطلوب.")))
       };
     }
 
     const normAns = normalizeArabicText(cleanAnswer);
     const normExp = normalizeArabicText(expected);
-    const ok = Boolean(normAns && normExp && (normAns === normExp || normExp.includes(normAns) || normAns.includes(normExp)));
+    const similarity = computeTokenSimilarity(normAns, normExp);
+    const ok = Boolean(
+      normAns && normExp && (
+        normAns === normExp ||
+        normExp.includes(normAns) ||
+        normAns.includes(normExp) ||
+        similarity >= 0.45
+      )
+    );
     return {
       isCorrect: ok,
-      aiFeedback: ok ? "إجابة مطابقة للنص." : (res.error ? `تنبيه التصحيح: ${res.error}` : "إجابة غير مطابقة للجواب النموذجي.")
+      aiFeedback: ok ? "تم قبول الإجابة لقرب معناها من الجواب المطلوب." : (res.error ? `تنبيه التصحيح: ${res.error}` : "إجابة غير قريبة للمعنى المطلوب.")
     };
   }
 
@@ -1691,15 +1713,15 @@ ${cleanContext}
     }
 
     if (!getGeminiApiKey()) {
-      statusEl.innerHTML = `<div class="info-callout" style="background:var(--warning-bg); border-color:#fcd34d;"><span class="warn">!</span><span class="warn">يرجى إدخال مفتاح Gemini API في حقل الإعدادات أعلى الصفحة لتوليد أسئلة واضحة ومفهومة عبر Gemini.</span></div>`;
+      statusEl.innerHTML = `<div class="info-callout" style="background:var(--warning-bg); border-color:#fcd34d;"><span class="warn">!</span><span class="warn">يرجى إدخال مفتاح Gemini API في حقل الإعدادات أعلى الصفحة لتوليد أسئلة متنوعة لكل طالب وتصحيح مرن.</span></div>`;
       return;
     }
 
     resetActiveQuizState();
 
     const lectureText = extractCleanLectureContext(rawLectureText);
-    const poolTarget = Math.min(25, Math.max(count * 2, count + 4));
-    statusEl.innerHTML = `<div class="info-callout"><span class="info-badge-circle">⏳</span><span>جاري إرسال النص إلى Gemini لصياغة (${poolTarget}) أسئلة مخصصة لـ (<strong>${escapeHtml(sectionFull)}</strong>) فقط...</span></div>`;
+    const poolTarget = Math.min(25, Math.max(count * 3, count + 6));
+    statusEl.innerHTML = `<div class="info-callout"><span class="info-badge-circle">⏳</span><span>جاري توليد بنك من (${poolTarget}) أسئلة متنوعة لـ (<strong>${escapeHtml(sectionFull)}</strong>) بحيث يحصل كل طالب على (${count}) أسئلة مختلفة...</span></div>`;
 
     try {
       const genResult = await generateQuestionsWithGemini(lectureText, count, sectionFull, mode, poolTarget);
@@ -1738,7 +1760,7 @@ ${cleanContext}
       updateSelectedDayBanner();
       window.watchAttendance();
 
-      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم توليد (${genResult.questions.length}) سؤالاً مخصصاً لشعبة (${escapeHtml(sectionFull)}) فقط برمز (${escapeHtml(pin)})، ويحصل كل طالب على (${count}) أسئلة.</span></div>`;
+      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم توليد (${genResult.questions.length}) سؤالاً لشعبة (${escapeHtml(sectionFull)}) فقط برمز (${escapeHtml(pin)})؛ أسئلة كل طالب تختلف عن الآخر، مع تصحيح مرن للإجابات القريبة.</span></div>`;
     } catch (err) {
       statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">خطأ: ${escapeHtml(err.message)}</span></div>`;
     }
@@ -2296,7 +2318,7 @@ ${cleanContext}
           }
 
           const placeholderTxt = item.type === "def"
-            ? "اكتب المعنى أو الشرح بأسلوبك..."
+            ? "اكتب المعنى أو الشرح بأسلوبك (تُقبل الإجابات القريبة بالمعنى)..."
             : "اكتب إجابتك...";
 
           return `
