@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -60,7 +59,7 @@
         linear-gradient(180deg, #092558 0%, #154fa8 26%, #6ca6eb 58%, #dcebfa 85%, #eef6ff 100%);
     }
 
-    .container { max-width: 1060px; margin: 0 auto; }
+    .container { max-width: 1120px; margin: 0 auto; }
 
     .school-header {
       background: linear-gradient(135deg, #071d45 0%, #0e387d 52%, #175bc4 100%);
@@ -69,8 +68,6 @@
       padding: 16px 20px;
       color: #ffffff;
       box-shadow: var(--shadow-hero);
-      position: relative;
-      overflow: hidden;
     }
 
     .school-top-bar {
@@ -78,8 +75,6 @@
       grid-template-columns: 1fr auto 1fr;
       align-items: center;
       gap: 12px;
-      position: relative;
-      z-index: 1;
     }
 
     .ministry-tag {
@@ -293,7 +288,7 @@
       box-shadow: 0 0 0 3px rgba(27, 111, 224, 0.18);
     }
 
-    textarea { min-height: 150px; resize: vertical; }
+    textarea { min-height: 130px; resize: vertical; }
 
     .info-callout {
       background: linear-gradient(180deg, #e7f1fd 0%, #d8e8fc 100%);
@@ -369,7 +364,7 @@
     .export-toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
     .export-toolbar button { flex: 1 1 190px; padding: 10px 14px; border-radius: var(--radius-md); }
 
-    .section-pills { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 8px; margin: 10px 0 14px; }
+    .section-pills { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; margin: 10px 0 14px; }
 
     .section-pill {
       padding: 9px 14px;
@@ -414,9 +409,10 @@
       border-radius: var(--radius-md);
       border: 1.5px solid var(--border-soft);
       background: #ffffff;
+      margin-bottom: 12px;
     }
 
-    table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 840px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 820px; }
     th, td { padding: 10px 11px; border-bottom: 1px solid #dce9fa; text-align: right; vertical-align: middle; }
     th { background: linear-gradient(180deg, #0f3d8a 0%, #092659 100%); color: #ffffff; font-weight: 800; white-space: nowrap; }
     tr:nth-child(even) td { background: #f7faff; }
@@ -428,27 +424,6 @@
     .chip-eval { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
 
     .q-box { background: #ffffff; border: 1.5px solid var(--border-soft); border-radius: var(--radius-md); padding: 14px; margin-bottom: 10px; }
-
-    .bank-item-card {
-      background: #ffffff;
-      border: 1.5px solid var(--border-soft);
-      border-radius: var(--radius-md);
-      padding: 14px;
-      margin-bottom: 12px;
-    }
-
-    .bank-item-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      padding-bottom: 8px;
-      margin-bottom: 8px;
-      border-bottom: 1px solid #e2ecfa;
-    }
-
-    .bank-item-title { margin: 0; font-size: 15.5px; font-weight: 900; color: var(--royal-900); }
 
     .option-label {
       display: flex;
@@ -543,7 +518,7 @@
   <section class="hero-banner">
     <div>
       <h1 class="hero-title">نظام <span class="gold">الامتحان والتحضير</span> اليومي</h1>
-      <p class="hero-subtitle">إدارة الامتحانات والتحضير اليومي لمادة الحاسوب — صفوف الرابع (أ، ب) والخامس (أ، ب)</p>
+      <p class="hero-subtitle">إدارة الامتحانات والتحضير اليومي لمادة الحاسوب — جدول خاص ومستقل لكل شعبة دون جمع الشعب</p>
     </div>
     <div class="date-chip">
       <span class="dot-live"></span>
@@ -574,24 +549,24 @@
     <div id="teacherUnlockedContent" style="display:none;">
       <section class="panel-card">
         <div class="section-header-bar">
-          <h2 class="section-header-title">إعداد الجلسة وتوليد الأسئلة والأجوبة تلقائياً من الملف المرفوع</h2>
+          <h2 class="section-header-title">إعداد الجلسة وتوليد الأسئلة حسب الصف والشعبة</h2>
           <button type="button" class="small-btn secondary-soft" onclick="lockTeacherPanel()">🔒 قفل اللوحة</button>
         </div>
 
         <div class="field-row">
           <div class="field-row-label-group">
             <span class="field-icon">🤖</span>
-            <span class="field-label-text">مفتاح Gemini API (اختياري — يعمل الكود تلقائياً بالذكاء المضمّن بدون مفتاح)</span>
+            <span class="field-label-text">مفتاح Gemini API (لصياغة أسئلة واضحة من الملف المرفوع)</span>
           </div>
           <div class="field-control-group">
-            <input type="password" id="geminiApiKeyInput" placeholder="اختياري: مفتاح Gemini API" onchange="saveGeminiApiKey()" />
+            <input type="password" id="geminiApiKeyInput" placeholder="أدخل مفتاح Gemini API (AIza...)" onchange="saveGeminiApiKey()" />
           </div>
         </div>
 
         <div class="field-row">
           <div class="field-row-label-group">
             <span class="field-icon">🏫</span>
-            <span class="field-label-text">الصف والشعبة الخاصة بالجلسة اليومية</span>
+            <span class="field-label-text">الصف والشعبة الخاصة بالجلسة (مستقلة تماماً)</span>
           </div>
           <div class="field-control-group">
             <select id="sessionSection" onchange="syncSectionSelection(this.value)">
@@ -630,11 +605,11 @@
           </div>
           <div class="field-control-group">
             <select id="questionMode">
-              <option value="mixed">مختلط (مفهوم + تعداد + فراغات + اختيارات)</option>
+              <option value="mixed">مختلط (اختيارات + مفاهيم + فراغات + صح/خطأ)</option>
+              <option value="mcq">اختيارات من متعدد (4 خيارات واضحة)</option>
               <option value="def">مفاهيم وشرح علمي</option>
-              <option value="enum">تعداد ونقاط علمية</option>
               <option value="fill">فراغات إجابية</option>
-              <option value="mcq">اختيارات من متعدد</option>
+              <option value="tf">صح أو خطأ</option>
             </select>
           </div>
         </div>
@@ -651,80 +626,20 @@
 
         <div id="autoExtractionSummaryBox"></div>
 
-        <label>الملخص أو المتن العلمي المعتمد (تُصاغ الأسئلة والأجوبة النموذجية من الملف المرفوع أو النص المعتمد حصراً)</label>
-        <textarea id="lectureText" placeholder="ارفع ملف المحاضرة أو الملخص ليتم توليد الأسئلة منه حصراً..."></textarea>
+        <label>الملخص أو المتن العلمي المعتمد للشعبة المحددة</label>
+        <textarea id="lectureText" placeholder="ارفع ملف المحاضرة أو الصق الملخص العلمي الخاص بالصف والشعبة المحددة..."></textarea>
 
         <div class="row-actions">
-          <button type="button" class="primary-cta" id="generateBtn" onclick="createSessionFromLecture()">▶ توليد الأسئلة من الملف وحذف الجلسة القديمة</button>
+          <button type="button" class="primary-cta" id="generateBtn" onclick="createSessionFromLecture()">▶ توليد الأسئلة للشعبة المحددة</button>
           <button type="button" class="danger-soft" onclick="deleteSessionAndMaterialEverywhere()">🗑️ حذف المادة والاختبار من المدرس والطالب</button>
         </div>
         <div id="teacherStatus"></div>
       </section>
 
-      <section class="panel-card" id="lectureBankSection">
-        <div class="section-header-bar">
-          <h2 class="section-header-title">📚 بنك المحاضرات والأسئلة المحفوظة (حفظ دائم حتى الحذف اليدوي)</h2>
-          <span class="chip chip-ok">حفظ دائم</span>
-        </div>
-
-        <div class="info-callout">
-          <span class="info-badge-circle">✓</span>
-          <span>يتم استبعاد الجمل المبتورة والنصوص المشوّهة والترويسات وصياغة أسئلة واضحة ومنطقية من الملخص حصراً مع تقليل التكرار.</span>
-        </div>
-
-        <div class="field-row">
-          <div class="field-row-label-group">
-            <span class="field-icon">🏷️</span>
-            <span class="field-label-text">عنوان المحاضرة أو الملخص (اختياري)</span>
-          </div>
-          <div class="field-control-group">
-            <input type="text" id="bankLectureTitle" placeholder="مثال: الفصل الثاني — أنظمة التشغيل" />
-          </div>
-        </div>
-
-        <div class="field-row">
-          <div class="field-row-label-group">
-            <span class="field-icon">📂</span>
-            <span class="field-label-text">رفع ملف المحاضرة أو الملخص للبنك (PDF أو Word .docx أو TXT)</span>
-          </div>
-          <div class="field-control-group">
-            <input type="file" id="bankLectureFile" accept=".pdf,.docx,.txt" onchange="handleBankLectureFileUpload(event)" />
-          </div>
-        </div>
-
-        <div class="field-row">
-          <div class="field-row-label-group">
-            <span class="field-icon">🔢</span>
-            <span class="field-label-text">عدد الأسئلة المولّدة في البنك</span>
-          </div>
-          <div class="field-control-group">
-            <input type="number" id="bankQCount" value="6" min="1" max="25" />
-          </div>
-        </div>
-
-        <label>الملخص أو المتن العلمي للبنك (يُستخرج تلقائياً عند رفع الملف)</label>
-        <textarea id="bankLectureText" placeholder="ارفع ملف المحاضرة أو الملخص وسيستخرج النظام المواضيع العلمية تلقائياً..."></textarea>
-
-        <div class="row-actions">
-          <button type="button" class="primary-cta" id="saveBankBtn" onclick="generateAndSaveLectureBank()">✨ توليد الأسئلة وحفظ المحاضرة في البنك بشكل دائم</button>
-          <button type="button" class="secondary-soft" onclick="clearBankForm()">تفريغ حقول البنك</button>
-        </div>
-        <div id="bankStatus"></div>
-
-        <div style="margin-top:16px; padding-top:14px; border-top:1.5px solid var(--border-soft);">
-          <h3 style="margin-top:0;">المحاضرات والأسئلة المحفوظة في البنك (<span id="bankCountBadge">0</span>)</h3>
-          <div id="lectureBankList">
-            <div class="hint">جاري تحميل المحاضرات المحفوظة...</div>
-          </div>
-        </div>
-
-        <div id="bankQuestionsViewer" style="margin-top:12px;"></div>
-      </section>
-
       <section class="panel-card">
         <div class="section-header-bar">
-          <h2 class="section-header-title">سجل الأسماء الدائم والحضور والتقييم حسب الشعبة والتاريخ</h2>
-          <span>📅</span>
+          <h2 class="section-header-title">جدول النتائج والحضور والتقييم الخاص بالشعبة المحددة</h2>
+          <span>📊</span>
         </div>
 
         <div class="field-row">
@@ -740,7 +655,7 @@
         <div class="field-row">
           <div class="field-row-label-group">
             <span class="field-icon">🔢</span>
-            <span class="field-label-text">رمز الجلسة لمتابعة الطلاب (اتركه فارغاً لعرض كل طلاب اليوم)</span>
+            <span class="field-label-text">رمز الجلسة لمتابعة الطلاب (اتركه فارغاً لعرض طلاب الشعبة في اليوم)</span>
           </div>
           <div class="field-control-group" style="display:flex; gap:8px; flex-wrap:wrap;">
             <input type="text" id="watchPin" value="" placeholder="الكل (أو اكتب رمز الجلسة)" onchange="watchAttendance()" style="flex:1 1 130px;" />
@@ -761,8 +676,8 @@
         </div>
 
         <div class="export-toolbar">
-          <button type="button" class="success-soft" onclick="exportSectionExcel()">📊 تصدير سجل الشعبة إلى Excel (.csv)</button>
-          <button type="button" class="secondary-soft" onclick="printSectionReport()">🖨️ طباعة سجل الشعبة</button>
+          <button type="button" class="success-soft" onclick="exportSectionExcel()">📊 تصدير جدول الشعبة إلى Excel (.csv)</button>
+          <button type="button" class="secondary-soft" onclick="printSectionReport()">🖨️ طباعة جدول الشعبة</button>
           <button type="button" class="secondary-soft" onclick="recoverAndSyncAllStudents()">🔄 استرجاع ومزامنة الأسماء</button>
           <button type="button" class="danger-soft" onclick="deleteEntireSection()">🗑️ حذف الشعبة بالكامل</button>
         </div>
@@ -779,25 +694,7 @@
 
         <div class="stats-strip" id="sectionStatsStrip"></div>
 
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>التسلسل</th>
-                <th>الرمز الخاص</th>
-                <th>اسم الطالب</th>
-                <th>الصف</th>
-                <th>الشعبة</th>
-                <th>الحضور</th>
-                <th>الدرجة</th>
-                <th>صح / خطأ</th>
-                <th>التقييم</th>
-                <th>التفاصيل وحذف فردي</th>
-              </tr>
-            </thead>
-            <tbody id="attendanceBody"></tbody>
-          </table>
-        </div>
+        <div id="sectionTablesContainer"></div>
 
         <div id="studentDetailsBox" style="margin-top:14px;"></div>
 
@@ -914,7 +811,7 @@
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
   import {
-    getFirestore, collection, addDoc, getDocs, doc, setDoc, getDoc, deleteDoc, query, where, onSnapshot
+    getFirestore, collection, getDocs, doc, setDoc, getDoc, deleteDoc, query, where, onSnapshot
   } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
   const firebaseConfig = {
@@ -931,16 +828,8 @@
   const TEACHER_UNLOCK_KEY = "cs_mutafaqeen_teacher_unlocked_v1";
   const STUDENT_STORAGE_KEY = "cs_mutafaqeen_student_profile_v1";
   const GEMINI_KEY_STORAGE = "cs_mutafaqeen_gemini_api_key_v1";
-  const CANDIDATE_MODELS = ["gemini-2.5-flash", "gemini-flash-latest"];
+  const GEMINI_MODELS = ["gemini-3.5-flash-lite", "gemini-3.8-flash"];
   const SECTIONS_LIST = ["الرابع - أ", "الرابع - ب", "الخامس - أ", "الخامس - ب"];
-
-  const DANGLING_END_WORDS = new Set([
-    "لذا", "لذلك", "حيث", "لان", "لأن", "اذ", "إذ", "اذا", "إذا",
-    "في", "من", "الى", "إلى", "على", "عن", "مع", "بين", "حول", "عند",
-    "و", "ف", "ب", "ل", "ك", "او", "أو", "ان", "أن", "إن", "التي", "الذي", "الذين",
-    "بتطوير", "لتحقيق", "بهدف", "باستخدام", "بواسطة", "يسمح", "تسمح", "يؤدي", "تؤدي",
-    "يمكن", "تمكن", "يتيح", "تتيح", "يعمل", "تعمل", "يستخدم", "تستخدم", "يعتمد", "تعتمد"
-  ]);
 
   const COVER_AND_META_PATTERNS = [
     /جمهورية\s*العراق/i,
@@ -956,11 +845,9 @@
     /^(ال)?صف\s*[:\-–—]?\s*(الأول|الاول|الثاني|الثالث|الرابع|الخامس|السادس)/i,
     /^(ال)?شعبة\s*[:\-–—]?\s*(أ|ا|ب|ج|د|1|2|١|٢)/i,
     /^(إعداد|اعداد|تأليف|تاليف|إشراف|اشراف|تدقيق|مراجعة|تصميم|تنفيذ|إخراج)\s*(الأستاذ|الاستاذ|المدرس|المدرسة|الدكتور|د\.|أ\.)?/i,
-    /^(مدرس|مدرسة|أستاذ|استاذ)\s*(المادة)?\s*[:\-–—]?/i,
     /العام\s*الدراسي/i,
     /الفصل\s*الدراسي/i,
     /الكورس\s*(الأول|الاول|الثاني)/i,
-    /ملخص\s*(الدرس|الفصل|الوحدة)/i,
     /page\s*\d+\s*(of|من)\s*\d+/i,
     /^(الفهرس|المحتويات|قائمة\s*المحتويات|جدول\s*المحتويات|مقدمة\s*الكتاب|صفحة\s*\d+|ص\s*[\.:]?\s*\d+|\d+\s*من\s*\d+)$/i
   ];
@@ -980,10 +867,8 @@
   let selectedDateKey = getTodayDateKey();
   let unsubscribeAttendance = null;
   let unsubscribeStudents = null;
-  let unsubscribeLectureBank = null;
   let allAttendanceEver = [];
   let allAttendanceForDate = [];
-  let savedLectureBankItems = [];
   let registeredStudentsBySection = {
     "الرابع - أ": [],
     "الرابع - ب": [],
@@ -991,37 +876,6 @@
     "الخامس - ب": []
   };
   let currentDisplayedRows = [];
-
-  const ARABIC_SYNONYM_GROUPS = [
-    ["حاسوب", "كمبيوتر", "حاسب", "جهاز", "نظام", "الكتروني", "رقمي", "تقني"],
-    ["برنامج", "برمجيات", "تطبيق", "سوفتوير", "software", "نظام", "اداة"],
-    ["معدات", "عتاد", "هاردوير", "hardware", "مكونات", "مادية", "اجهزة", "قطع"],
-    ["ذاكرة", "حفظ", "تخزين", "مخزن", "خزن", "احتفاظ", "memory", "storage", "ram", "rom"],
-    ["بيانات", "معلومات", "معطيات", "مدخلات", "مخرجات", "قيم", "data", "information"],
-    ["معالجة", "يعالج", "تنفيذ", "ينفذ", "تحليل", "تشغيل", "processing", "cpu", "معالج"],
-    ["شبكة", "شبكات", "انترنت", "اتصال", "تواصل", "ربط", "تراسل", "network", "internet"],
-    ["ملف", "ملفات", "مجلد", "مستند", "وثيقة", "صفحة", "file", "folder", "document"],
-    ["حماية", "امن", "امان", "تشفير", "خصوصية", "سلامة", "منع", "security", "protection"],
-    ["خطا", "خلل", "مشكلة", "عطل", "فيروس", "تلف", "bug", "error", "virus"],
-    ["واجهة", "شاشة", "عرض", "مظهر", "تصميم", "نافذة", "interface", "display", "screen"],
-    ["ادخال", "يدخل", "كتابة", "لوحة", "مفاتيح", "فارة", "ماسح", "input", "keyboard", "mouse"],
-    ["اخراج", "يخرج", "طباعة", "طابعة", "سماعة", "عرض", "output", "printer"],
-    ["سرعة", "كفاءة", "اداء", "دقة", "سهولة", "توفير", "ميزة", "فائدة", "اهمية", "مقارنة", "قوة"],
-    ["يسمح", "يتيح", "يمكن", "يساعد", "يوفر", "يؤدي", "يقوم", "يستخدم", "يستعمل", "يعمل", "يهدف"],
-    ["مختلف", "متعدد", "متنوع", "عدة", "اكثر", "مقارنة", "بديل", "عوضا", "بدلا", "انواع", "اصناف"],
-    ["تحديث", "تطوير", "تحسين", "تعديل", "تغيير", "تخصيص", "ضبط", "update", "upgrade"],
-    ["نسخة", "اصدار", "نوع", "نمط", "صيغة", "شكل", "version", "edition", "type"],
-    ["مستخدم", "مستفيد", "شخص", "فرد", "طالب", "مبرمج", "انسان", "user"],
-    ["قواعد", "بيانات", "جدول", "جداول", "سجل", "سجلات", "حقل", "database", "sql"]
-  ];
-
-  const ARABIC_STOPWORDS = new Set([
-    "في", "من", "الى", "إلى", "على", "عن", "مع", "هو", "هي", "هم", "هن", "انا", "أنا", "نحن",
-    "هذا", "هذه", "ذلك", "تلك", "هؤلاء", "الذي", "التي", "الذين", "اللواتي", "اللاتي",
-    "ما", "ماذا", "كيف", "لماذا", "متى", "اين", "أين", "هل", "قد", "لقد", "سوف", "كان", "كانت",
-    "يكون", "تكون", "ان", "أن", "إن", "لا", "لم", "لن", "او", "أو", "و", "ف", "ب", "ك", "ل",
-    "كل", "بعض", "غير", "بين", "حول", "عند", "منذ", "حتى", "اي", "أي", "اية", "آية", "جدا", "جداً"
-  ]);
 
   function resetActiveQuizState() {
     currentLoadedQuestions = [];
@@ -1039,7 +893,6 @@
   function getQuestionTypeLabel(q) {
     if (q.type === "mcq") return "اختيارات";
     if (q.type === "fill") return "فراغات";
-    if (q.type === "enum") return "تعداد";
     if (q.type === "def") return "مفهوم";
     if (q.type === "tf") return "صح أو خطأ";
     return "سؤال";
@@ -1076,99 +929,6 @@
     else localStorage.removeItem(GEMINI_KEY_STORAGE);
   };
 
-  function balanceParenthesesAndSymbols(text) {
-    let s = String(text || "")
-      .replace(/\s*\+\s*/g, " و ")
-      .replace(/\s{2,}/g, " ")
-      .trim();
-
-    let openCount = 0;
-    let out = "";
-    for (let i = 0; i < s.length; i++) {
-      const ch = s[i];
-      if (ch === "(") {
-        openCount++;
-        out += ch;
-      } else if (ch === ")") {
-        if (openCount > 0) {
-          openCount--;
-          out += ch;
-        }
-      } else {
-        out += ch;
-      }
-    }
-    while (openCount > 0) {
-      out += ")";
-      openCount--;
-    }
-
-    out = out.replace(/\(\s*\)/g, "").replace(/\s{2,}/g, " ").trim();
-    return out;
-  }
-
-  function looksLikeGarbledOrBrokenWord(word) {
-    const w = String(word || "").trim();
-    if (!w) return true;
-    const norm = normalizeArabicText(w);
-    if (!norm) return true;
-    if (/^[\d٠-٩]+$/.test(norm)) return true;
-
-    const arOnly = norm.replace(/[^ا-ي]/g, "");
-    if (arOnly.length > 0) {
-      if (arOnly.length === 1 && !/^[وفبل]$/.test(arOnly)) return true;
-      if (arOnly.length === 2 && !["في", "من", "عن", "مع", "هو", "هي", "ما", "لا", "لم", "لن", "قد", "كل", "ذي", "ذو"].includes(arOnly)) {
-        return true;
-      }
-      if (/(.)\1{2,}/.test(arOnly)) return true;
-      const vowelLike = (arOnly.match(/[ايو]/g) || []).length;
-      if (arOnly.length >= 4 && vowelLike === 0) return true;
-    }
-
-    return false;
-  }
-
-  function hasGarbledOrBrokenWords(text) {
-    const s = repairArabicLineText(text);
-    if (!s) return true;
-    const words = s.split(/\s+/).filter(Boolean);
-    if (words.length < 3) return true;
-
-    let badWords = 0;
-    for (const w of words) {
-      if (looksLikeGarbledOrBrokenWord(w)) badWords++;
-    }
-
-    const shortArabicWords = words.filter((w) => {
-      const n = normalizeArabicText(w);
-      return /^[ا-ي]{1,2}$/.test(n) && !["في", "من", "عن", "مع", "هو", "هي", "ما", "لا", "لم", "لن", "قد", "كل", "او", "أو", "و", "ف", "ب", "ل", "ك"].includes(n);
-    }).length;
-
-    if (shortArabicWords >= 2) return true;
-    return badWords / words.length >= 0.25;
-  }
-
-  function endsWithDanglingWord(text) {
-    const cleaned = balanceParenthesesAndSymbols(repairArabicLineText(text));
-    const words = cleaned.split(/\s+/).filter(Boolean);
-    if (!words.length) return true;
-    const lastNorm = normalizeArabicText(words[words.length - 1]);
-    return DANGLING_END_WORDS.has(lastNorm);
-  }
-
-  function hasBrokenArabicFragments(text) {
-    return hasGarbledOrBrokenWords(text);
-  }
-
-  function isValidScientificPhrase(text, minWords = 4) {
-    const s = balanceParenthesesAndSymbols(repairArabicLineText(text));
-    if (!s || hasGarbledOrBrokenWords(s) || endsWithDanglingWord(s)) return false;
-    if (isCoverOrMetaLine(s) || isDrawingOrSymbolNoiseLine(s)) return false;
-    if (/^(عن|حول|في|من|الى|إلى|على|مع|بين)\s+/i.test(s)) return false;
-    const words = s.split(/\s+/).filter((w) => !looksLikeGarbledOrBrokenWord(w));
-    return words.length >= minWords && s.length >= 16;
-  }
-
   function repairArabicLineText(line) {
     let s = String(line || "")
       .replace(/[\u064B-\u065F\u0670]/g, "")
@@ -1191,114 +951,31 @@
       s = next;
     }
 
-    s = s
+    return s
       .replace(/([\u0600-\u06FF])([A-Za-z0-9])/g, "$1 $2")
       .replace(/([A-Za-z0-9])([\u0600-\u06FF])/g, "$1 $2")
       .replace(/\s+([،؛:.!؟)\]])/g, "$1")
       .replace(/([(\[])\s+/g, "$1")
       .replace(/\s{2,}/g, " ")
       .trim();
-
-    return balanceParenthesesAndSymbols(s);
   }
 
   function isCoverOrMetaLine(line) {
     const trimmed = repairArabicLineText(line);
     if (!trimmed) return true;
     if (/^[\d\s\-–—./:()]+$/.test(trimmed)) return true;
-    if (hasBrokenArabicFragments(trimmed)) return true;
     return COVER_AND_META_PATTERNS.some((rx) => rx.test(trimmed));
   }
 
-  function isDrawingOrSymbolNoiseLine(line) {
-    const trimmed = repairArabicLineText(line);
-    if (!trimmed) return true;
-    if (hasBrokenArabicFragments(trimmed)) return true;
-    const arabicLetters = (trimmed.match(/[\u0600-\u06FF]/g) || []).length;
-    const latinLetters = (trimmed.match(/[a-zA-Z]/g) || []).length;
-    const digits = (trimmed.match(/[0-9٠-٩]/g) || []).length;
-    const nonWord = (trimmed.match(/[^\u0600-\u06FFa-zA-Z0-9٠-٩\s]/g) || []).length;
-    const words = trimmed.split(/\s+/).filter(Boolean);
-
-    if (nonWord > arabicLetters + latinLetters && arabicLetters < 5) return true;
-    if (arabicLetters === 0 && latinLetters === 0 && digits > 0 && words.length <= 4) return true;
-    if (words.length === 1 && arabicLetters < 3 && latinLetters < 3) return true;
-    if (words.length >= 3 && words.every((w) => w.length <= 2) && arabicLetters < 7) return true;
-    if (/(^|\s)[0-9٠-٩]{1,2}($|\s)/.test(trimmed) && words.length <= 4) return true;
-
-    return false;
-  }
-
-  function isScientificContentLine(line) {
-    const trimmed = repairArabicLineText(line);
-    if (!trimmed || isCoverOrMetaLine(trimmed) || isDrawingOrSymbolNoiseLine(trimmed)) return false;
-    const arabicLetters = (trimmed.match(/[\u0600-\u06FF]/g) || []).length;
-    const latinLetters = (trimmed.match(/[a-zA-Z]/g) || []).length;
-    const words = trimmed.split(/\s+/).filter((w) => !looksLikeGarbledOrBrokenWord(w));
-
-    if (words.length >= 5 && (arabicLetters + latinLetters) >= 20) return true;
-    if (/[:：\-–—]/.test(trimmed) && words.length >= 4 && (arabicLetters + latinLetters) >= 16) return true;
-    if (/(تعريف|يقصد|يُقصد|عبارة\s*عن|وظيفة|أنواع|انواع|مكونات|خصائص|مزايا|فوائد|خطوات|نظام|برنامج|ذاكرة|معالج|شبكة|بيانات|معلومات)/i.test(trimmed) && words.length >= 5) {
-      return true;
-    }
-    return false;
-  }
-
-  function extractScientificContentAutomatically(rawText, pageStats = null) {
+  function extractCleanLectureContext(rawText) {
     const lines = String(rawText || "").split(/\r?\n/);
-    const scientificLines = [];
-    const topicsSet = new Set();
-    let skippedCoverOrNoiseLines = 0;
-
-    for (let i = 0; i < lines.length; i++) {
-      const repaired = repairArabicLineText(lines[i]);
-      if (!repaired) continue;
-
-      if (!isScientificContentLine(repaired) || endsWithDanglingWord(repaired)) {
-        skippedCoverOrNoiseLines++;
-        continue;
-      }
-
-      scientificLines.push(repaired);
-
-      const colonMatch = repaired.match(/^([\u0600-\u06FFa-zA-Z0-9\s]{3,34}?)[:：\-–—]/);
-      if (colonMatch && isValidScientificPhrase(colonMatch[1], 2)) {
-        topicsSet.add(balanceParenthesesAndSymbols(colonMatch[1]).trim());
-      }
+    const kept = [];
+    for (const rawLine of lines) {
+      const rep = repairArabicLineText(rawLine);
+      if (!rep || isCoverOrMetaLine(rep)) continue;
+      kept.push(rep);
     }
-
-    const cleanedText = scientificLines.join("\n\n").trim();
-    const topics = Array.from(topicsSet).slice(0, 8);
-
-    return {
-      cleanedText,
-      topics,
-      skippedLines: skippedCoverOrNoiseLines,
-      keptLines: scientificLines.length,
-      skippedPages: pageStats?.skippedPages || 0,
-      keptPages: pageStats?.keptPages || 0
-    };
-  }
-
-  function renderAutoExtractionSummary(summary) {
-    const box = document.getElementById("autoExtractionSummaryBox");
-    if (!box || !summary) return;
-    const topicsHtml = summary.topics?.length
-      ? `<div>المواضيع العلمية المعتمدة من الملخص: <strong>${escapeHtml(summary.topics.join(" • "))}</strong></div>`
-      : "";
-    const pagesHtml = (summary.keptPages || summary.skippedPages)
-      ? ` • الصفحات العلمية المعتمدة: <strong>${summary.keptPages}</strong> (تم تجاوز <strong>${summary.skippedPages}</strong> صفحة غلاف/رسوم/قليلة النص)`
-      : "";
-
-    box.innerHTML = `
-      <div class="info-callout" style="flex-direction:column; align-items:flex-start; gap:4px;">
-        <div>
-          <span class="info-badge-circle">✓</span>
-          <span>تم استخراج المحتوى العلمي المقيد بالملخص: تم الاحتفاظ بـ <strong>${summary.keptLines}</strong> سطراً واستبعاد <strong>${summary.skippedLines}</strong> سطر/شائبة${pagesHtml}.</span>
-        </div>
-        ${topicsHtml}
-      </div>
-    `;
+    return kept.join("\n").trim() || repairArabicLineText(rawText);
   }
 
   function applyTeacherLockUI() {
@@ -1362,94 +1039,6 @@
       .replace(/\s+/g, " ")
       .trim()
       .toLowerCase();
-  }
-
-  function stemArabicWord(word) {
-    let w = normalizeArabicText(word);
-    if (!w) return "";
-    w = w.replace(/^(وال|فال|بال|كال|لل|ال)/, "");
-    if (w.length > 4) {
-      w = w.replace(/(هما|كم|كن|نا|ها|هم|هن|ات|ان|ين|ون|ية|يه|ة|ه|ي)$/, "");
-    }
-    return w || word;
-  }
-
-  function expandConceptSet(text) {
-    const norm = normalizeArabicText(text);
-    const rawWords = norm.split(/\s+/).filter((w) => w.length >= 2 && !ARABIC_STOPWORDS.has(w));
-    const conceptSet = new Set();
-
-    for (const w of rawWords) {
-      const st = stemArabicWord(w);
-      if (st.length >= 2) conceptSet.add(st);
-      if (w.length >= 2) conceptSet.add(w);
-
-      for (const group of ARABIC_SYNONYM_GROUPS) {
-        const matched = group.some((syn) => {
-          const synStem = stemArabicWord(syn);
-          return syn === w || syn === st || synStem === st || (st.length >= 3 && synStem.includes(st)) || (synStem.length >= 3 && st.includes(synStem));
-        });
-        if (matched) {
-          group.forEach((syn) => {
-            conceptSet.add(stemArabicWord(syn));
-            conceptSet.add(syn);
-          });
-        }
-      }
-    }
-
-    return conceptSet;
-  }
-
-  function gradeSmartLocal(item, studentAnswer) {
-    const cleanStudent = normalizeArabicText(studentAnswer);
-    if (!cleanStudent || cleanStudent.length < 2) {
-      return { isCorrect: false, aiFeedback: "لم يكتب الطالب إجابة واضحة." };
-    }
-
-    const expected = stripCorrectMarkerFromText(item.correctAnswer || "");
-    if (!expected) {
-      return { isCorrect: false, aiFeedback: "لا توجد إجابة نموذجية مسجلة." };
-    }
-
-    const cleanExpected = normalizeArabicText(expected);
-    if (cleanExpected && (cleanStudent === cleanExpected || cleanExpected.includes(cleanStudent) || cleanStudent.includes(cleanExpected))) {
-      return { isCorrect: true, aiFeedback: "إجابة صحيحة ومطابقة للمعنى المطلوب في الملخص." };
-    }
-
-    const studentConcepts = expandConceptSet(cleanStudent);
-    const expectedConcepts = expandConceptSet(expected);
-
-    if (!expectedConcepts.size || !studentConcepts.size) {
-      return { isCorrect: false, aiFeedback: "لم يتضح المعنى المطلوب في الإجابة." };
-    }
-
-    let overlap = 0;
-    for (const c of studentConcepts) {
-      if (expectedConcepts.has(c)) {
-        overlap++;
-        continue;
-      }
-      for (const ec of expectedConcepts) {
-        if (c.length >= 3 && ec.length >= 3 && (c.includes(ec) || ec.includes(c))) {
-          overlap += 0.9;
-          break;
-        }
-      }
-    }
-
-    const ratio = overlap / Math.max(1, Math.min(expectedConcepts.size, 3));
-    if (ratio >= 0.34 || overlap >= 1) {
-      return {
-        isCorrect: true,
-        aiFeedback: "إجابة صحيحة لأنها توصل الفكرة العلمية المطلوبة من الملخص."
-      };
-    }
-
-    return {
-      isCorrect: false,
-      aiFeedback: "الإجابة لم توصل الفكرة العلمية المطلوبة في الملخص."
-    };
   }
 
   function parseGradeAndBranch(sectionFull) {
@@ -1593,20 +1182,19 @@
   };
 
   window.syncSectionSelection = function (sectionFull) {
-    activeTeacherSection = sectionFull;
-    highlightSectionPill(sectionFull);
+    const validSec = SECTIONS_LIST.includes(sectionFull) ? sectionFull : "الرابع - أ";
+    activeTeacherSection = validSec;
+    document.getElementById("sessionSection").value = validSec;
+    highlightSectionPill(validSec);
     renderSectionTableAndStats();
   };
 
   window.selectTeacherSection = function (sectionFull) {
-    activeTeacherSection = sectionFull;
-    document.getElementById("sessionSection").value = sectionFull;
-    highlightSectionPill(sectionFull);
-    renderSectionTableAndStats();
+    window.syncSectionSelection(sectionFull);
   };
 
   function highlightSectionPill(sectionFull) {
-    document.querySelectorAll(".section-pill").forEach((btn) => {
+    document.querySelectorAll("#sectionPills .section-pill").forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.section === sectionFull);
     });
   }
@@ -1629,7 +1217,7 @@
   function updateSelectedDayBanner() {
     const info = formatArabicDayAndDate(selectedDateKey);
     document.getElementById("selectedDayBanner").textContent =
-      `سجل اليوم المختار: ${info.dayName} — ${info.formattedDate} (${selectedDateKey}) • الشعبة: ${activeTeacherSection}`;
+      `سجل اليوم المختار: ${info.dayName} — ${info.formattedDate} (${selectedDateKey}) • جدول خاص بشعبة: ${activeTeacherSection}`;
   }
 
   window.onArchiveDateChange = function () {
@@ -1672,7 +1260,6 @@
     }
 
     watchRegisteredStudents();
-    watchLectureBank();
     window.watchAttendance();
   }
 
@@ -1711,7 +1298,7 @@
     document.getElementById("autoExtractionSummaryBox").innerHTML = "";
     resetActiveQuizState();
 
-    statusEl.innerHTML = `<div class="info-callout"><span class="info-badge-circle">⏳</span><span>جاري حذف الجلسة والأسئلة من المدرس والطالب...</span></div>`;
+    statusEl.innerHTML = `<div class="info-callout"><span class="info-badge-circle">⏳</span><span>جاري حذف الجلسة والأسئلة من المدرس والطالب لشعبة (${escapeHtml(sectionFull)})...</span></div>`;
 
     try {
       const snap = await getDocs(collection(db, "sessions"));
@@ -1728,42 +1315,15 @@
         }
       }
 
-      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم حذف المادة والأسئلة والجلسة (${deletedCount}) من المدرس والطالب بالكامل؛ لن تظهر أي أسئلة قديمة للطالب حتى ترفع ملفاً وتولّد جلسة جديدة.</span></div>`;
+      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم حذف المادة والأسئلة والجلسة (${deletedCount}) لشعبة (${escapeHtml(sectionFull)}) فقط.</span></div>`;
     } catch (err) {
       statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">تعذر حذف الجلسة: ${escapeHtml(err.message)}</span></div>`;
     }
   };
 
-  window.clearLectureText = window.deleteSessionAndMaterialEverywhere;
-
-  window.clearBankForm = function () {
-    document.getElementById("bankLectureTitle").value = "";
-    document.getElementById("bankLectureText").value = "";
-    document.getElementById("bankLectureFile").value = "";
-    document.getElementById("bankQuestionsViewer").innerHTML = "";
-    document.getElementById("bankStatus").innerHTML = `
-      <div class="info-callout"><span class="info-badge-circle">i</span><span>تم تفريغ حقول إدخال المحاضرة للبنك.</span></div>
-    `;
-  };
-
-  function sanitizeSentenceForQuestion(raw) {
-    let s = balanceParenthesesAndSymbols(repairArabicLineText(String(raw || "")))
-      .replace(/مجموعة\s*أسئلة[^،.؛\n]*/g, "")
-      .replace(/\(\s*\d+\s*سؤال[ااً]?\s*\)/g, "")
-      .replace(/["""«»]/g, "")
-      .replace(/\s{2,}/g, " ")
-      .trim();
-
-    const words = s.split(/\s+/).filter(Boolean);
-    while (words.length > 3 && DANGLING_END_WORDS.has(normalizeArabicText(words[words.length - 1]))) {
-      words.pop();
-    }
-    return balanceParenthesesAndSymbols(words.join(" ")).trim();
-  }
-
   async function runOcrOnPdfPage(page) {
     if (!window.Tesseract) return "";
-    const viewport = page.getViewport({ scale: 1.8 });
+    const viewport = page.getViewport({ scale: 1.6 });
     const canvas = document.createElement("canvas");
     canvas.width = viewport.width;
     canvas.height = viewport.height;
@@ -1782,9 +1342,7 @@
       }
       const buffer = await file.arrayBuffer();
       const pdf = await window.pdfjsLib.getDocument({ data: buffer }).promise;
-      const keptPagesText = [];
-      let skippedPages = 0;
-      let keptPages = 0;
+      const pages = [];
 
       for (let p = 1; p <= pdf.numPages; p++) {
         const page = await pdf.getPage(p);
@@ -1821,115 +1379,78 @@
             prevItem = it;
           }
           return repairArabicLineText(built);
-        }).filter(Boolean);
+        }).filter((l) => l && !isCoverOrMetaLine(l));
 
-        let scientificCount = pageLines.filter((ln) => isScientificContentLine(ln)).length;
-        const brokenCount = pageLines.filter((ln) => hasBrokenArabicFragments(ln)).length;
-
-        if ((scientificCount === 0 || brokenCount >= 2) && p <= 6) {
+        if (pageLines.join(" ").trim().length < 30 && p <= 5) {
           if (statusEl) {
-            statusEl.innerHTML = `<div class="info-callout"><span class="info-badge-circle">🔍</span><span>جاري قراءة صفحة (${p} من ${pdf.numPages}) عبر التعرف الضوئي OCR لضمان وضوح الحروف...</span></div>`;
+            statusEl.innerHTML = `<div class="info-callout"><span class="info-badge-circle">🔍</span><span>جاري قراءة صفحة (${p} من ${pdf.numPages}) عبر OCR...</span></div>`;
           }
           const ocrRaw = await runOcrOnPdfPage(page);
           const ocrLines = String(ocrRaw || "")
             .split(/\r?\n+/)
             .map((l) => repairArabicLineText(l))
-            .filter((l) => l && !isCoverOrMetaLine(l) && !isDrawingOrSymbolNoiseLine(l));
-          const ocrSci = ocrLines.filter((ln) => isScientificContentLine(ln));
-          if (ocrSci.length > scientificCount) {
+            .filter((l) => l && !isCoverOrMetaLine(l));
+          if (ocrLines.join(" ").length > pageLines.join(" ").length) {
             pageLines = ocrLines;
-            scientificCount = ocrSci.length;
           }
         }
 
-        const joinedPage = pageLines.join("\n");
-        const totalChars = joinedPage.replace(/\s+/g, "").length;
-        const isLikelyCoverPage = p <= 2 && (scientificCount < 2 || totalChars < 140);
-        const isMostlyDrawingOrSparsePage = scientificCount === 0 && totalChars < 90;
-
-        if (isLikelyCoverPage || isMostlyDrawingOrSparsePage) {
-          skippedPages++;
-          continue;
+        if (pageLines.length) {
+          pages.push(pageLines.join("\n"));
         }
-
-        keptPages++;
-        keptPagesText.push(joinedPage);
       }
 
-      const rawCombined = keptPagesText.join("\n\n") || "";
-      const summary = extractScientificContentAutomatically(rawCombined, { keptPages, skippedPages });
-      return { text: summary.cleanedText, summary };
+      return pages.join("\n\n").trim();
     }
 
     if (ext === "docx") {
       const buffer = await file.arrayBuffer();
       const result = await window.mammoth.extractRawText({ arrayBuffer: buffer });
-      const summary = extractScientificContentAutomatically(result.value || "");
-      return { text: summary.cleanedText, summary };
+      return extractCleanLectureContext(result.value || "");
     }
 
     const rawTxt = await file.text();
-    const summary = extractScientificContentAutomatically(rawTxt);
-    return { text: summary.cleanedText, summary };
+    return extractCleanLectureContext(rawTxt);
   }
 
   window.handleLectureFileUpload = async function (event) {
     const file = event.target.files?.[0];
     const statusEl = document.getElementById("teacherStatus");
     const textareaEl = document.getElementById("lectureText");
+    const sectionFull = document.getElementById("sessionSection").value;
     if (!file) return;
 
     resetActiveQuizState();
-    statusEl.innerHTML = `<div class="info-callout"><span class="info-badge-circle">⏳</span><span>جاري قراءة الملف (${escapeHtml(file.name)}) واستبعاد الترويسات والجمل المبتورة والنصوص المشوّهة...</span></div>`;
+    statusEl.innerHTML = `<div class="info-callout"><span class="info-badge-circle">⏳</span><span>جاري قراءة الملف (${escapeHtml(file.name)}) لشعبة (${escapeHtml(sectionFull)})...</span></div>`;
 
     try {
-      const { text, summary } = await extractTextFromUploadedFile(file, statusEl);
+      const text = await extractTextFromUploadedFile(file, statusEl);
       if (!text) {
-        statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">لم يتم العثور على سطور علمية واضحة داخل الملف؛ يمكنك لصق الملخص العلمي الواضح مباشرة في مربع النص.</span></div>`;
+        statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">لم يتم العثور على نص واضح داخل الملف.</span></div>`;
         return;
       }
 
       textareaEl.value = text;
-      renderAutoExtractionSummary(summary);
-
-      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم استخراج المحتوى العلمي من الملف (${escapeHtml(file.name)}) وتصفير الأسئلة القديمة. اضغط على زر التوليد لتحديث اختبار الطلاب.</span></div>`;
+      document.getElementById("autoExtractionSummaryBox").innerHTML = `
+        <div class="info-callout">
+          <span class="info-badge-circle">✓</span>
+          <span>تم تحميل نص المحاضرة (${text.length} حرف) وتخصيصه لشعبة (<strong>${escapeHtml(sectionFull)}</strong>) فقط.</span>
+        </div>
+      `;
+      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم تحميل الملف (${escapeHtml(file.name)}) بنجاح.</span></div>`;
     } catch (err) {
       statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">تعذر قراءة الملف: ${escapeHtml(err.message)}</span></div>`;
     }
   };
 
-  window.handleBankLectureFileUpload = async function (event) {
-    const file = event.target.files?.[0];
-    const statusEl = document.getElementById("bankStatus");
-    const textareaEl = document.getElementById("bankLectureText");
-    const titleEl = document.getElementById("bankLectureTitle");
-    if (!file) return;
-
-    statusEl.innerHTML = `<div class="info-callout"><span class="info-badge-circle">⏳</span><span>جاري استخراج المتن العلمي من الملف (${escapeHtml(file.name)}) للبنك...</span></div>`;
-
-    try {
-      const { text, summary } = await extractTextFromUploadedFile(file, statusEl);
-      if (!text) {
-        statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">لم يتم العثور على محتوى علمي واضح داخل الملف.</span></div>`;
-        return;
-      }
-
-      if (!titleEl.value.trim()) {
-        titleEl.value = summary.topics?.[0] || file.name.replace(/\.[^.]+$/, "");
-      }
-      textareaEl.value = text;
-
-      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم استخراج المتن العلمي (${text.length} حرف) للبنك تلقائياً.</span></div>`;
-    } catch (err) {
-      statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">تعذر قراءة الملف: ${escapeHtml(err.message)}</span></div>`;
-    }
-  };
-
-  async function tryOptionalGeminiJson(promptText) {
+  async function callGeminiJson(promptText) {
     const apiKey = getGeminiApiKey();
-    if (!apiKey) return null;
+    if (!apiKey) {
+      return { error: "يرجى إدخال مفتاح Gemini API أولاً ليتمكن النظام من صياغة الأسئلة بوضوح." };
+    }
 
-    for (const modelName of CANDIDATE_MODELS) {
+    let lastError = "تعذر الاتصال بواجهة Gemini API.";
+    for (const modelName of GEMINI_MODELS) {
       try {
         const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
         const response = await fetch(endpoint, {
@@ -1938,266 +1459,130 @@
           body: JSON.stringify({
             contents: [{ parts: [{ text: promptText }] }],
             generationConfig: {
-              temperature: 0.2,
+              temperature: 0.25,
               responseMimeType: "application/json"
             }
           })
         });
-        if (!response.ok) continue;
+
+        if (!response.ok) {
+          const errBody = await response.json().catch(() => ({}));
+          lastError = errBody?.error?.message || `خطأ HTTP ${response.status} مع النموذج ${modelName}`;
+          continue;
+        }
+
         const data = await response.json();
         const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
         const cleaned = rawText.replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
-        return JSON.parse(cleaned);
-      } catch (_) {}
-    }
-    return null;
-  }
-
-  function cleanCompletePhrase(text, maxWords = 18) {
-    const clean = balanceParenthesesAndSymbols(repairArabicLineText(text));
-    const words = clean.split(/\s+/).filter((w) => !looksLikeGarbledOrBrokenWord(w));
-    if (!words.length) return "";
-    const sliced = words.slice(0, maxWords);
-    while (sliced.length > 3 && DANGLING_END_WORDS.has(normalizeArabicText(sliced[sliced.length - 1]))) {
-      sliced.pop();
-    }
-    return balanceParenthesesAndSymbols(sliced.join(" ")).trim();
-  }
-
-  function isTooSimilarQuestion(qA, qB) {
-    const normA = normalizeArabicText(qA.question);
-    const normB = normalizeArabicText(qB.question);
-    if (!normA || !normB) return false;
-    if (normA === normB || normA.includes(normB) || normB.includes(normA)) return true;
-
-    const wordsA = new Set(normA.split(/\s+/).filter((w) => w.length >= 3 && !ARABIC_STOPWORDS.has(w)));
-    const wordsB = new Set(normB.split(/\s+/).filter((w) => w.length >= 3 && !ARABIC_STOPWORDS.has(w)));
-    if (!wordsA.size || !wordsB.size) return false;
-
-    let inter = 0;
-    wordsA.forEach((w) => {
-      if (wordsB.has(w)) inter++;
-    });
-    const union = new Set([...wordsA, ...wordsB]).size;
-    return union > 0 && inter / union >= 0.65;
-  }
-
-  function buildClearTopicQuestions(summaryText, count, mode) {
-    if (!count || count <= 0) return [];
-    const extracted = extractScientificContentAutomatically(summaryText);
-    const sourceText = extracted.cleanedText || repairArabicLineText(summaryText);
-
-    const rawParts = sourceText
-      .split(/[\n\r.،؛:!؟]+/)
-      .map((s) => sanitizeSentenceForQuestion(s))
-      .filter((s) => isValidScientificPhrase(s, 5) && s.split(/\s+/).length <= 30);
-
-    const uniquePool = Array.from(new Set(rawParts));
-    if (!uniquePool.length) {
-      const cleanFallback = cleanCompletePhrase(sourceText, 16);
-      if (!isValidScientificPhrase(cleanFallback, 4)) return [];
-      return [
-        {
-          id: "q_0",
-          type: "def",
-          question: "ما الفكرة العلمية الأساسية الواردة في المادة الدراسية؟",
-          options: [],
-          correctAnswer: cleanFallback
-        }
-      ];
-    }
-
-    const questions = [];
-
-    for (let i = 0; i < uniquePool.length && questions.length < count; i++) {
-      const sentence = uniquePool[i];
-      const fullSentence = cleanCompletePhrase(sentence, 20);
-      if (!isValidScientificPhrase(fullSentence, 5)) continue;
-
-      const colonMatch = fullSentence.match(/^([\u0600-\u06FFa-zA-Z0-9\s]{3,34}?)\s*[:：\-–—]\s*(.+)$/);
-      const hasTopicPrefix =
-        Boolean(colonMatch) &&
-        !hasGarbledOrBrokenWords(colonMatch[1]) &&
-        !isCoverOrMetaLine(colonMatch[1]) &&
-        !endsWithDanglingWord(colonMatch[1]) &&
-        isValidScientificPhrase(colonMatch[2], 4);
-
-      const topicName = hasTopicPrefix ? cleanCompletePhrase(colonMatch[1], 5) : "";
-      const topicBody = hasTopicPrefix ? cleanCompletePhrase(colonMatch[2], 18) : fullSentence;
-
-      const hasEnumerationSignals =
-        /(أنواع|انواع|مكونات|خصائص|مزايا|فوائد|خطوات|عناصر|أقسام|اقسام)/i.test(fullSentence) &&
-        fullSentence.split(/\s+/).filter((w) => normalizeArabicText(w) === "و" || normalizeArabicText(w) === "او").length >= 2;
-
-      let chosenType = mode;
-      if (mode === "mixed") {
-        if (hasEnumerationSignals) chosenType = "enum";
-        else if (i % 3 === 0) chosenType = "def";
-        else if (i % 3 === 1) chosenType = "fill";
-        else chosenType = "mcq";
-      }
-
-      let qObj = null;
-
-      if (chosenType === "fill") {
-        const words = fullSentence.split(/\s+/);
-        const candidateIndices = words
-          .map((w, idx) => ({ w, idx }))
-          .filter(({ w }) => {
-            const cleanW = normalizeArabicText(w);
-            return (
-              cleanW.length >= 4 &&
-              !ARABIC_STOPWORDS.has(cleanW) &&
-              !DANGLING_END_WORDS.has(cleanW) &&
-              !looksLikeGarbledOrBrokenWord(w) &&
-              !/^[\d٠-٩]+$/.test(cleanW)
-            );
-          });
-
-        if (candidateIndices.length > 0) {
-          const picked = candidateIndices[i % candidateIndices.length];
-          const targetWord = balanceParenthesesAndSymbols(picked.w);
-          const maskedWords = [...words];
-          maskedWords[picked.idx] = "______";
-          const maskedSentence = balanceParenthesesAndSymbols(maskedWords.join(" "));
-          if (isValidScientificPhrase(fullSentence, 5) && targetWord.length >= 3 && !endsWithDanglingWord(maskedSentence)) {
-            qObj = {
-              type: "fill",
-              question: `أكمل الفراغ التالي: ${maskedSentence}`,
-              options: [],
-              correctAnswer: targetWord
-            };
-          }
-        }
-      } else if (chosenType === "mcq") {
-        const correctOpt = cleanCompletePhrase(topicBody, 14);
-        const wrongPool = uniquePool
-          .filter((_, idx) => idx !== i)
-          .map((u) => {
-            const cleanU = cleanCompletePhrase(u, 15);
-            const m = cleanU.match(/^([\u0600-\u06FFa-zA-Z0-9\s]{3,34}?)\s*[:：\-–—]\s*(.+)$/);
-            return m && isValidScientificPhrase(m[2], 4) ? cleanCompletePhrase(m[2], 14) : cleanCompletePhrase(cleanU, 14);
-          })
-          .filter((x) => isValidScientificPhrase(x, 4) && normalizeArabicText(x) !== normalizeArabicText(correctOpt));
-
-        const distractors = Array.from(new Set(wrongPool)).slice(0, 3);
-        if (distractors.length === 3 && isValidScientificPhrase(correctOpt, 4)) {
-          const qText = topicName
-            ? `ما المعلومة الصحيحة حول (${topicName})؟`
-            : "اختر العبارة الصحيحة بحسب المادة الدراسية:";
-          qObj = {
-            type: "mcq",
-            question: qText,
-            options: [correctOpt, ...distractors].sort(() => Math.random() - 0.5),
-            correctAnswer: correctOpt
-          };
-        }
-      } else if (chosenType === "enum" && hasEnumerationSignals) {
-        const ans = cleanCompletePhrase(topicBody, 18);
-        if (isValidScientificPhrase(ans, 4)) {
-          const qText = topicName
-            ? `اذكر العناصر أو النقاط الرئيسية المتعلقة بـ (${topicName}):`
-            : `اذكر النقاط الرئيسية في العبارة التالية: ${fullSentence}`;
-          qObj = {
-            type: "enum",
-            question: qText,
-            options: [],
-            correctAnswer: ans
-          };
-        }
-      }
-
-      if (!qObj) {
-        const ans = cleanCompletePhrase(topicBody, 18);
-        if (isValidScientificPhrase(ans, 4)) {
-          const qText = topicName
-            ? `ما المقصود بـ (${topicName})؟`
-            : `وضّح الفكرة العلمية في العبارة التالية: ${fullSentence}`;
-          qObj = {
-            type: "def",
-            question: qText,
-            options: [],
-            correctAnswer: ans
-          };
-        }
-      }
-
-      if (qObj && isValidScientificPhrase(qObj.correctAnswer, 2)) {
-        const duplicate = questions.some((existing) => isTooSimilarQuestion(existing, qObj));
-        if (!duplicate) {
-          questions.push({
-            id: `q_${questions.length}`,
-            ...qObj
-          });
-        }
+        const parsed = JSON.parse(cleaned);
+        return { data: parsed };
+      } catch (err) {
+        lastError = err?.message || lastError;
       }
     }
 
-    return questions;
+    return { error: lastError };
   }
 
-  async function generateQuestionsEmbeddedAi(summaryText, count, sectionFull, mode, targetPoolSize = null) {
-    if (!count || count <= 0) return [];
+  async function generateQuestionsWithGemini(lectureText, count, sectionFull, mode, targetPoolSize = null) {
+    if (!count || count <= 0) return { questions: [], error: "عدد الأسئلة غير صالح." };
     const desiredCount = Math.min(25, Math.max(count, targetPoolSize || count));
-    const scientificText = extractScientificContentAutomatically(summaryText).cleanedText || repairArabicLineText(summaryText);
+    const cleanContext = extractCleanLectureContext(lectureText).slice(0, 14000);
+    const parsedSec = parseGradeAndBranch(sectionFull);
+
+    const modeInstruction =
+      mode === "mcq"
+        ? `اجعل جميع الأسئلة من نوع "mcq" (اختيارات من متعدد) ولكل سؤال 4 خيارات واضحة ومهذّبة ومتقاربة في الصياغة، مع خيار واحد صحيح فقط مطابق لـ "correctAnswer".`
+        : mode === "def"
+          ? `اجعل الأسئلة من نوع "def" تطلب تعريفاً أو شرحاً أو وظيفة علمية واضحة ومباشرة.`
+          : mode === "fill"
+            ? `اجعل الأسئلة من نوع "fill" بصيغة جملة كاملة واضحة تحتوي على فراغ واحد "______" يمثل مفهوم أو مصطلح من النص.`
+            : mode === "tf"
+              ? `اجعل الأسئلة من نوع "tf" بصيغة عبارة علمية واضحة ولها خياران فقط ["صح", "خطأ"] و "correctAnswer" يكون "صح" أو "خطأ".`
+              : `نوّع الأسئلة بذكاء بين "mcq" (اختيارات من متعدد بـ 4 خيارات واضحة) و "def" (مفهوم/وظيفة) و "fill" (فراغ واضح) و "tf" (صح/خطأ).`;
+
     const prompt = `
-التزم التزاماً صارماً بالموضوع والمعلومات العلمية الموجودة في النص التالي فقط، ولا تخرج خارج موضوعاته أو تضيف معلومات غير موجودة فيه أو تذكر أسماء أشخاص أو عناوين أغلفة أو أرقام صفحات أو جملاً مبتورة أو نصوصاً مشوّهة.
-صغ (${desiredCount}) أسئلة مدرسية واضحة ومباشرة ومنطقية ومفهومة ومتنوعة وغير متكررة بلغة عربية فصيحة سليمة لطلاب (${sectionFull}) مع أجوبتها النموذجية من النص نفسه لتوزيع أسئلة مختلفة بين الطلاب.
-لا تستخدم سؤال تعداد إلا إذا كان النص يحتوي على تعداد فعلي، ولا تترك أي سؤال بجملة ناقصة أو مبتورة أو بأقواس غير متوازنة.
-أعد JSON Array فقط:
-[{"type":"def","question":"...","options":[],"correctAnswer":"..."}]
-نوع الأسئلة المطلوب: ${mode}.
-النص المعتمد:
+أنت مدرس مادة الحاسوب في العراق. اقرأ النص العلمي التالي واصغ (${desiredCount}) أسئلة اختبارية مدرسية واضحة ومفهومة وسليمة لغوياً لطلاب الصف (${parsedSec.grade}) — شعبة (${parsedSec.branch}) حصراً.
+
+قواعد صارمة جداً:
+1. التزم بالمعلومات العلمية الواردة في النص فقط ولا تختلق معلومات خارجية.
+2. لا تضع عناوين مدمجة أو جملاً مبتورة أو نصوصاً مشوّهة كخيارات أو كأسئلة.
+3. في أسئلة "mcq": اكتب سؤالاً واضحاً ومحدداً، وضع 4 خيارات كاملة وواضحة ومهذّبة في "options"، واجعل "correctAnswer" مطابقاً حرفياً لأحد الخيارات الأربعة.
+4. صحّح أي تقطيع حروف أو أخطاء إملائية ناتجة عن استخراج ملف PDF تلقائياً.
+5. أعد النتيجة بصيغة JSON Array فقط بدون أي نص إضافي:
+[
+  {
+    "type": "mcq",
+    "question": "نص السؤال الواضح",
+    "options": ["خيار 1", "خيار 2", "خيار 3", "خيار 4"],
+    "correctAnswer": "الخيار الصحيح حرفياً"
+  }
+]
+
+${modeInstruction}
+
+النص العلمي المعتمد:
 """
-${scientificText.slice(0, 12000)}
+${cleanContext}
 """
 `;
-    const geminiList = await tryOptionalGeminiJson(prompt);
-    if (Array.isArray(geminiList) && geminiList.length > 0) {
-      const normalized = [];
-      for (const q of geminiList) {
-        const item = {
-          id: `q_${normalized.length}`,
-          type: ["open", "fill", "mcq", "tf", "enum", "def"].includes(q.type) ? q.type : "def",
-          question: sanitizeSentenceForQuestion(String(q.question || "")),
-          options: Array.isArray(q.options)
-            ? q.options
-                .map((o) => sanitizeSentenceForQuestion(String(o)))
-                .filter((o) => isValidScientificPhrase(o, 3))
-            : [],
-          correctAnswer: sanitizeSentenceForQuestion(String(q.correctAnswer || ""))
-        };
-        if (!isValidScientificPhrase(item.question, 4) || !isValidScientificPhrase(item.correctAnswer, 2)) continue;
-        if (item.type === "mcq" && item.options.length < 4) continue;
-        if (normalized.some((ex) => isTooSimilarQuestion(ex, item))) continue;
-        normalized.push(item);
-      }
 
-      if (normalized.length >= count) return normalized.slice(0, desiredCount);
-      const extra = buildClearTopicQuestions(scientificText, desiredCount, mode);
-      for (const exQ of extra) {
-        if (normalized.length >= desiredCount) break;
-        if (!normalized.some((n) => isTooSimilarQuestion(n, exQ))) {
-          normalized.push({ ...exQ, id: `q_${normalized.length}` });
-        }
-      }
-      return normalized.slice(0, desiredCount);
+    const res = await callGeminiJson(prompt);
+    if (res.error || !Array.isArray(res.data)) {
+      return { questions: [], error: res.error || "لم يُعد Gemini قائمة أسئلة صالحة." };
     }
 
-    return buildClearTopicQuestions(scientificText, desiredCount, mode);
+    const normalized = [];
+    for (const q of res.data) {
+      if (!q || typeof q !== "object") continue;
+      const type = ["mcq", "def", "fill", "tf"].includes(q.type) ? q.type : "def";
+      const question = repairArabicLineText(q.question || "");
+      let options = Array.isArray(q.options)
+        ? q.options.map((o) => repairArabicLineText(stripCorrectMarkerFromText(o))).filter(Boolean)
+        : [];
+      let correctAnswer = repairArabicLineText(stripCorrectMarkerFromText(q.correctAnswer || ""));
+
+      if (!question || question.length < 8 || !correctAnswer) continue;
+
+      if (type === "tf") {
+        options = ["صح", "خطأ"];
+        if (!["صح", "خطأ"].includes(correctAnswer)) {
+          correctAnswer = normalizeArabicText(correctAnswer).includes("خطا") ? "خطأ" : "صح";
+        }
+      } else if (type === "mcq") {
+        options = Array.from(new Set(options));
+        if (!options.includes(correctAnswer)) {
+          if (options.length >= 4) options[0] = correctAnswer;
+          else options = [correctAnswer, ...options].slice(0, 4);
+        }
+        if (options.length < 3) continue;
+      } else {
+        options = [];
+      }
+
+      normalized.push({
+        id: `q_${normalized.length}`,
+        type,
+        grade: parsedSec.grade,
+        branch: parsedSec.branch,
+        sectionFull,
+        question,
+        options,
+        correctAnswer
+      });
+    }
+
+    if (!normalized.length) {
+      return { questions: [], error: "لم ينتج Gemini أسئلة مطابقة للشروط من النص المرسل." };
+    }
+
+    return { questions: normalized.slice(0, desiredCount), error: "" };
   }
 
   function pickDistinctQuestionsForStudent(sessionQuestions, requestedCount, assignedCountsMap = {}, studentCode = "", studentName = "") {
-    const validPool = [];
-    for (const q of (Array.isArray(sessionQuestions) ? sessionQuestions : [])) {
-      if (!q || !isValidScientificPhrase(q.question, 4) || !isValidScientificPhrase(q.correctAnswer, 2)) continue;
-      if (q.type === "mcq" && (!Array.isArray(q.options) || q.options.filter((o) => isValidScientificPhrase(o, 3)).length < 4)) {
-        continue;
-      }
-      if (validPool.some((existing) => isTooSimilarQuestion(existing, q))) continue;
-      validPool.push(q);
-    }
-
+    const validPool = (Array.isArray(sessionQuestions) ? sessionQuestions : []).filter(
+      (q) => q && String(q.question || "").trim().length >= 8 && String(q.correctAnswer || "").trim().length > 0
+    );
     const takeCount = Math.min(validPool.length, Math.max(1, requestedCount || 1));
     if (!validPool.length) return [];
 
@@ -2222,50 +1607,53 @@ ${scientificText.slice(0, 12000)}
     const chosen = scored.slice(0, takeCount).map((entry) => ({
       ...entry.q,
       _poolKey: entry.qKey,
-      options: Array.isArray(entry.q.options)
-        ? [...entry.q.options].filter((o) => isValidScientificPhrase(o, 3)).sort(() => Math.random() - 0.5)
-        : []
+      options: Array.isArray(entry.q.options) && entry.q.type === "mcq"
+        ? [...entry.q.options].sort(() => Math.random() - 0.5)
+        : (entry.q.options || [])
     }));
 
     return chosen.sort(() => Math.random() - 0.5);
   }
 
-  async function gradeSingleAnswerEmbeddedAi(item, studentAnswer, lectureText) {
+  async function gradeSingleAnswerWithGemini(item, studentAnswer, lectureText) {
     const cleanAnswer = String(studentAnswer ?? "").trim();
     if (!cleanAnswer) {
       return { isCorrect: false, aiFeedback: "لم يكتب أو يحدد الطالب إجابة." };
     }
 
     const expected = stripCorrectMarkerFromText(item.correctAnswer || "");
-    if (!expected) {
-      return { isCorrect: false, aiFeedback: "لا توجد إجابة نموذجية مرجعية." };
-    }
-
     if (isChoiceQuestion(item)) {
       const ok = normalizeArabicText(cleanAnswer) === normalizeArabicText(expected);
       return {
         isCorrect: ok,
-        aiFeedback: ok ? "اختيار علمي صحيح مطابق للملخص." : "الاختيار غير مطابق للإجابة الصحيحة في الملخص."
+        aiFeedback: ok ? "اختيار صحيح مطابق للملخص." : "الاختيار غير مطابق للإجابة الصحيحة."
       };
     }
 
     const prompt = `
-قيّم إجابة الطالب بمرونة عالية بناءً على الملخص المرجعي: إذا أوصل الطالب الفكرة أو المعنى العلمي الصحيح بأي صياغة واضحة، اعتبر الإجابة صحيحة (isCorrect = true).
+أنت مصحح مادة الحاسوب. قيّم إجابة الطالب بناءً على الجواب النموذجي والملخص المرجعي. إذا أوصل الطالب المعنى أو الفكرة العلمية الصحيحة بوضوح فاعتبر isCorrect = true.
 أعد JSON فقط: {"isCorrect": true_or_false, "aiFeedback": "ملاحظة مختصرة بالعربية"}
 السؤال: ${item.question}
-الإجابة النموذجية من الملخص: ${expected}
+الجواب النموذجي: ${expected}
 إجابة الطالب: ${cleanAnswer}
-الملخص المرجعي: ${String(lectureText || "").slice(0, 3000)}
+الملخص المرجعي: ${String(lectureText || "").slice(0, 3500)}
 `;
-    const geminiGrade = await tryOptionalGeminiJson(prompt);
-    if (geminiGrade && typeof geminiGrade.isCorrect === "boolean") {
+
+    const res = await callGeminiJson(prompt);
+    if (!res.error && res.data && typeof res.data.isCorrect === "boolean") {
       return {
-        isCorrect: geminiGrade.isCorrect,
-        aiFeedback: repairArabicLineText(String(geminiGrade.aiFeedback || (geminiGrade.isCorrect ? "إجابة صحيحة وموصلة للفكرة العلمية." : "إجابة غير واضحة أو بعيدة عن الفكرة العلمية.")))
+        isCorrect: res.data.isCorrect,
+        aiFeedback: repairArabicLineText(String(res.data.aiFeedback || (res.data.isCorrect ? "إجابة صحيحة وموصلة للفكرة." : "إجابة غير دقيقة أو ناقصة.")))
       };
     }
 
-    return gradeSmartLocal(item, cleanAnswer);
+    const normAns = normalizeArabicText(cleanAnswer);
+    const normExp = normalizeArabicText(expected);
+    const ok = Boolean(normAns && normExp && (normAns === normExp || normExp.includes(normAns) || normAns.includes(normExp)));
+    return {
+      isCorrect: ok,
+      aiFeedback: ok ? "إجابة مطابقة للنص." : (res.error ? `تنبيه التصحيح: ${res.error}` : "إجابة غير مطابقة للجواب النموذجي.")
+    };
   }
 
   async function purgeOldSessionsForSectionAndPin(sectionFull, pin, dateKey) {
@@ -2284,6 +1672,7 @@ ${scientificText.slice(0, 12000)}
   window.createSessionFromLecture = async function () {
     const statusEl = document.getElementById("teacherStatus");
     const sectionFull = document.getElementById("sessionSection").value;
+    const parsedSec = parseGradeAndBranch(sectionFull);
     const pin = document.getElementById("sessionPin").value.trim();
     const rawCount = Number(document.getElementById("qCount").value);
     const count = Number.isNaN(rawCount) ? 5 : Math.min(25, Math.max(1, rawCount));
@@ -2301,32 +1690,36 @@ ${scientificText.slice(0, 12000)}
       return;
     }
 
+    if (!getGeminiApiKey()) {
+      statusEl.innerHTML = `<div class="info-callout" style="background:var(--warning-bg); border-color:#fcd34d;"><span class="warn">!</span><span class="warn">يرجى إدخال مفتاح Gemini API في حقل الإعدادات أعلى الصفحة لتوليد أسئلة واضحة ومفهومة عبر Gemini.</span></div>`;
+      return;
+    }
+
     resetActiveQuizState();
 
-    const extraction = extractScientificContentAutomatically(rawLectureText);
-    const lectureText = extraction.cleanedText || repairArabicLineText(rawLectureText);
-    renderAutoExtractionSummary(extraction);
-
-    const poolTarget = Math.min(25, Math.max(count * 3, count + 6));
-    statusEl.innerHTML = `<div class="info-callout"><span class="info-badge-circle">⏳</span><span>جاري حذف الجلسة القديمة وتوليد (${count}) أسئلة واضحة ومنطقية من المادة المرفوعة حصراً...</span></div>`;
+    const lectureText = extractCleanLectureContext(rawLectureText);
+    const poolTarget = Math.min(25, Math.max(count * 2, count + 4));
+    statusEl.innerHTML = `<div class="info-callout"><span class="info-badge-circle">⏳</span><span>جاري إرسال النص إلى Gemini لصياغة (${poolTarget}) أسئلة مخصصة لـ (<strong>${escapeHtml(sectionFull)}</strong>) فقط...</span></div>`;
 
     try {
+      const genResult = await generateQuestionsWithGemini(lectureText, count, sectionFull, mode, poolTarget);
+      if (genResult.error || !genResult.questions.length) {
+        statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">تعذر توليد الأسئلة عبر Gemini: ${escapeHtml(genResult.error || "خطأ غير معروف")}</span></div>`;
+        return;
+      }
+
       const dateKey = getTodayDateKey();
       const dayInfo = formatArabicDayAndDate(dateKey);
 
       await purgeOldSessionsForSectionAndPin(sectionFull, pin, dateKey);
-
-      const questionsPool = await generateQuestionsEmbeddedAi(lectureText, count, sectionFull, mode, poolTarget);
-      if (!questionsPool.length) {
-        statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">لم يتمكن النظام من استخراج أسئلة علمية واضحة من النص؛ تأكد من رفع ملف واضح أو كتابة نص علمي مفهوم.</span></div>`;
-        return;
-      }
 
       const sessionDocId = buildSessionDocId(dateKey, sectionFull, pin);
       const sessionKey = `${dateKey}__${sectionFull}__${pin}`;
 
       await setDoc(doc(db, "sessions", sessionDocId), {
         pin,
+        grade: parsedSec.grade,
+        branch: parsedSec.branch,
         sectionFull,
         dateKey,
         dayName: dayInfo.dayName,
@@ -2335,7 +1728,7 @@ ${scientificText.slice(0, 12000)}
         studentQuestionCount: count,
         assignedCounts: {},
         createdAt: new Date().toISOString(),
-        questions: questionsPool
+        questions: genResult.questions
       });
 
       selectedDateKey = dateKey;
@@ -2345,158 +1738,9 @@ ${scientificText.slice(0, 12000)}
       updateSelectedDayBanner();
       window.watchAttendance();
 
-      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم حذف الجلسة القديمة وتوليد (${questionsPool.length}) سؤالاً واضحاً ومنطقياً من المادة المرفوعة حصراً، ليحصل كل طالب في (${escapeHtml(sectionFull)}) على (${count}) أسئلة برمز (${escapeHtml(pin)}).</span></div>`;
+      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم توليد (${genResult.questions.length}) سؤالاً مخصصاً لشعبة (${escapeHtml(sectionFull)}) فقط برمز (${escapeHtml(pin)})، ويحصل كل طالب على (${count}) أسئلة.</span></div>`;
     } catch (err) {
       statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">خطأ: ${escapeHtml(err.message)}</span></div>`;
-    }
-  };
-
-  window.generateAndSaveLectureBank = async function () {
-    const statusEl = document.getElementById("bankStatus");
-    const titleInput = document.getElementById("bankLectureTitle");
-    const textInput = document.getElementById("bankLectureText");
-    const countInput = document.getElementById("bankQCount");
-    const sectionFull = document.getElementById("sessionSection")?.value || activeTeacherSection;
-
-    const rawLectureText = (textInput.value || "").trim();
-    const count = Math.min(25, Math.max(1, Number(countInput.value) || 6));
-
-    if (!rawLectureText) {
-      statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">يرجى رفع ملف المحاضرة أو الملخص أو إدخال المتن العلمي أولاً.</span></div>`;
-      return;
-    }
-
-    const extraction = extractScientificContentAutomatically(rawLectureText);
-    const cleanedText = extraction.cleanedText || repairArabicLineText(rawLectureText);
-    const title = (titleInput.value || "").trim() ||
-      extraction.topics?.[0] ||
-      `محاضرة محفوظة (${getTodayDateKey()})`;
-
-    statusEl.innerHTML = `<div class="info-callout"><span class="info-badge-circle">⏳</span><span>جاري توليد (${count}) أسئلة واضحة ومنطقية مقيدة بالملخص حصراً وحفظ (${escapeHtml(title)}) دائماً...</span></div>`;
-
-    try {
-      const questions = await generateQuestionsEmbeddedAi(cleanedText, count, sectionFull, "mixed", count);
-      const nowIso = new Date().toISOString();
-      const dateKey = getTodayDateKey();
-
-      await addDoc(collection(db, "lecture_banks"), {
-        title,
-        sectionFull,
-        dateKey,
-        lectureText: cleanedText,
-        questions,
-        permanent: true,
-        createdAt: nowIso
-      });
-
-      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم توليد (${questions.length}) أسئلة واضحة ومنطقية مقيدة بالملخص حصراً وحفظ (${escapeHtml(title)}) دائماً في البنك.</span></div>`;
-    } catch (err) {
-      statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">${escapeHtml(err.message)}</span></div>`;
-    }
-  };
-
-  function watchLectureBank() {
-    if (unsubscribeLectureBank) unsubscribeLectureBank();
-    unsubscribeLectureBank = onSnapshot(collection(db, "lecture_banks"), (snapshot) => {
-      const items = [];
-      snapshot.forEach((docSnap) => {
-        const d = docSnap.data() || {};
-        items.push({
-          id: docSnap.id,
-          title: d.title || "محاضرة بدون عنوان",
-          sectionFull: d.sectionFull || "عام",
-          dateKey: d.dateKey || "",
-          lectureText: d.lectureText || "",
-          questions: Array.isArray(d.questions) ? d.questions : [],
-          createdAt: d.createdAt || ""
-        });
-      });
-      items.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
-      savedLectureBankItems = items;
-      renderLectureBankList();
-    });
-  }
-
-  function renderLectureBankList() {
-    const badgeEl = document.getElementById("bankCountBadge");
-    const listEl = document.getElementById("lectureBankList");
-    if (badgeEl) badgeEl.textContent = String(savedLectureBankItems.length);
-
-    if (!savedLectureBankItems.length) {
-      listEl.innerHTML = `<div class="hint">لا توجد محاضرات محفوظة في البنك حالياً. ارفع ملف محاضرة أو ملخص وسيستخرج النظام المواضيع والأسئلة تلقائياً.</div>`;
-      return;
-    }
-
-    listEl.innerHTML = savedLectureBankItems.map((item, idx) => `
-      <div class="bank-item-card">
-        <div class="bank-item-header">
-          <div>
-            <h4 class="bank-item-title">${idx + 1}. ${escapeHtml(item.title)}</h4>
-            <div class="hint">
-              عدد الأسئلة المحفوظة: <strong>${item.questions.length}</strong>
-              ${item.dateKey ? ` • تاريخ الحفظ: <strong>${escapeHtml(item.dateKey)}</strong>` : ""}
-              • طول المتن العلمي: <strong>${item.lectureText.length}</strong> حرف
-            </div>
-          </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button type="button" class="small-btn secondary-soft" onclick="viewBankLectureQuestions(${idx})">👁️ عرض الأسئلة والأجوبة</button>
-            <button type="button" class="small-btn success-soft" onclick="loadBankLectureIntoSession(${idx})">📥 نقل للجلسة</button>
-            <button type="button" class="small-btn danger-soft" onclick="deleteBankLectureManual(${idx})">🗑️ حذف المحاضرة</button>
-          </div>
-        </div>
-        <div class="hint" style="max-height:54px; overflow:hidden;">${escapeHtml(item.lectureText.slice(0, 220))}${item.lectureText.length > 220 ? "..." : ""}</div>
-      </div>
-    `).join("");
-  }
-
-  window.viewBankLectureQuestions = function (idx) {
-    const item = savedLectureBankItems[idx];
-    if (!item) return;
-    const viewer = document.getElementById("bankQuestionsViewer");
-    viewer.innerHTML = `
-      <div class="q-box" style="background:#f5f9ff;">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-          <h3 style="margin:0;">الأسئلة والأجوبة المحفوظة: ${escapeHtml(item.title)}</h3>
-          <button type="button" class="small-btn secondary-soft" onclick="document.getElementById('bankQuestionsViewer').innerHTML=''">إغلاق</button>
-        </div>
-        ${(item.questions || []).map((q, qIdx) => `
-          <div class="q-box" style="margin-top:10px;">
-            <div dir="auto"><strong>س${qIdx + 1}:</strong> ${escapeHtml(formatQuestionForStudentDisplay(q))}</div>
-            ${Array.isArray(q.options) && q.options.length ? `<div class="hint" dir="auto">الخيارات: ${q.options.map((o) => escapeHtml(stripCorrectMarkerFromText(o))).join(" — ")}</div>` : ""}
-            <div style="margin-top:4px;" dir="auto">الجواب النموذجي (لك فقط): <span class="ok">${escapeHtml(stripCorrectMarkerFromText(q.correctAnswer) || "—")}</span></div>
-          </div>
-        `).join("")}
-      </div>
-    `;
-  };
-
-  window.loadBankLectureIntoSession = function (idx) {
-    const item = savedLectureBankItems[idx];
-    if (!item) return;
-    resetActiveQuizState();
-    document.getElementById("lectureText").value = item.lectureText || "";
-    if (item.questions?.length) {
-      document.getElementById("qCount").value = String(item.questions.length);
-    }
-    document.getElementById("teacherStatus").innerHTML = `
-      <div class="info-callout" style="background:var(--success-bg); border-color:#86efac;">
-        <span class="ok">✓</span>
-        <span class="ok">تم نقل محاضرة (${escapeHtml(item.title)}) إلى الجلسة؛ اضغط على زر التوليد وحذف الجلسة القديمة لتحديث اختبار الطلاب.</span>
-      </div>
-    `;
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-
-  window.deleteBankLectureManual = async function (idx) {
-    const item = savedLectureBankItems[idx];
-    if (!item) return;
-    const statusEl = document.getElementById("bankStatus");
-    try {
-      await deleteDoc(doc(db, "lecture_banks", item.id));
-      document.getElementById("bankQuestionsViewer").innerHTML = "";
-      statusEl.innerHTML = `<div class="info-callout" style="background:var(--success-bg); border-color:#86efac;"><span class="ok">✓</span><span class="ok">تم حذف المحاضرة (${escapeHtml(item.title)}) من البنك يدوياً.</span></div>`;
-    } catch (err) {
-      statusEl.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">تعذر حذف المحاضرة: ${escapeHtml(err.message)}</span></div>`;
     }
   };
 
@@ -2609,11 +1853,11 @@ ${scientificText.slice(0, 12000)}
   window.exportSectionExcel = function () {
     const statusEl = document.getElementById("manualAddStatus");
     if (!currentDisplayedRows.length) {
-      statusEl.innerHTML = `<span class="bad">لا توجد بيانات لتصديرها.</span>`;
+      statusEl.innerHTML = `<span class="bad">لا توجد بيانات لتصديرها في شعبة (${escapeHtml(activeTeacherSection)}).</span>`;
       return;
     }
 
-    const headers = ["التسلسل", "الرمز الخاص", "اسم الطالب", "الصف", "الشعبة", "التاريخ", "الحضور", "الدرجة", "الصحيحة", "الخاطئة", "التقييم"];
+    const headers = ["التسلسل", "الرمز الخاص", "اسم الطالب", "الصف", "الشعبة", "التاريخ", "الحضور", "النتيجة", "الصحيحة", "الخاطئة", "التقييم"];
     const rows = currentDisplayedRows.map((r, idx) => [
       idx + 1,
       r.studentCode || "-",
@@ -2622,7 +1866,7 @@ ${scientificText.slice(0, 12000)}
       r.branch || "",
       selectedDateKey,
       r.present ? "حاضر" : "غائب",
-      r.present && typeof r.score === "number" ? `${r.score} من ${r.total}` : "—",
+      r.present && typeof r.score === "number" ? `${r.score} من ${r.total}` : (r.present ? "حاضر فقط" : "—"),
       r.present && typeof r.score === "number" ? (r.correctCount ?? 0) : "—",
       r.present && typeof r.score === "number" ? (r.wrongCount ?? 0) : "—",
       r.evaluation || "لم يحضر"
@@ -2633,12 +1877,12 @@ ${scientificText.slice(0, 12000)}
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `سجل_${activeTeacherSection.replace(/\s+/g, "_")}_${selectedDateKey}.csv`;
+    link.download = `جدول_${activeTeacherSection.replace(/\s+/g, "_")}_${selectedDateKey}.csv`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
-    statusEl.innerHTML = `<span class="ok">✓ تم تصدير ملف Excel (.csv).</span>`;
+    statusEl.innerHTML = `<span class="ok">✓ تم تصدير جدول (${escapeHtml(activeTeacherSection)}) إلى Excel (.csv).</span>`;
   };
 
   window.printSectionReport = function () { window.print(); };
@@ -2705,7 +1949,8 @@ ${scientificText.slice(0, 12000)}
     const roster = registeredStudentsBySection[activeTeacherSection] || [];
     const daySectionAttendance = allAttendanceForDate.filter((r) => {
       const rSec = normalizeSectionName(r.sectionFull || r.section, r.grade || r.stage, r.branch || r.group);
-      return rSec === activeTeacherSection;
+      const rGrade = (r.grade || parseGradeAndBranch(rSec).grade).trim();
+      return rSec === activeTeacherSection && rGrade === secInfo.grade;
     });
 
     const attByCode = new Map();
@@ -2725,8 +1970,8 @@ ${scientificText.slice(0, 12000)}
         rosterDocId: st.id,
         studentCode: st.personalCode || (match?.studentCode || match?.personalCode || "-"),
         studentName: st.name,
-        grade: st.grade || secInfo.grade,
-        branch: st.branch || secInfo.branch,
+        grade: secInfo.grade,
+        branch: secInfo.branch,
         sectionFull: activeTeacherSection,
         present: Boolean(match),
         score: match ? match.score : null,
@@ -2748,8 +1993,8 @@ ${scientificText.slice(0, 12000)}
           rosterDocId: buildStudentDocId(rCode, activeTeacherSection, rName),
           studentCode: rCode || "-",
           studentName: rName,
-          grade: rec.grade || secInfo.grade,
-          branch: rec.branch || secInfo.branch,
+          grade: secInfo.grade,
+          branch: secInfo.branch,
           sectionFull: activeTeacherSection,
           present: true,
           score: rec.score,
@@ -2772,42 +2017,66 @@ ${scientificText.slice(0, 12000)}
 
     document.getElementById("sectionStatsStrip").innerHTML = `
       <div class="stat-box"><div class="stat-label">الشعبة المعروضة</div><div class="stat-val" style="font-size:16px; color:#0f3d8a;">${escapeHtml(activeTeacherSection)}</div></div>
-      <div class="stat-box"><div class="stat-label">طلاب الشعبة الدائمون</div><div class="stat-val">${totalStudents}</div></div>
-      <div class="stat-box"><div class="stat-label">الحاضرون في اليوم</div><div class="stat-val ok">${presentCount}</div></div>
-      <div class="stat-box"><div class="stat-label">الغائبون في اليوم</div><div class="stat-val bad">${absentCount}</div></div>
+      <div class="stat-box"><div class="stat-label">طلاب الشعبة</div><div class="stat-val">${totalStudents}</div></div>
+      <div class="stat-box"><div class="stat-label">الحاضرون</div><div class="stat-val ok">${presentCount}</div></div>
+      <div class="stat-box"><div class="stat-label">الغائبون</div><div class="stat-val bad">${absentCount}</div></div>
       <div class="stat-box"><div class="stat-label">نسبة التقييم</div><div class="stat-val warn">${avgPercent}%</div></div>
     `;
 
-    const tbody = document.getElementById("attendanceBody");
-    if (!currentDisplayedRows.length) {
-      tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; color:#56739e; padding:18px; font-weight:700;">لا يوجد طلاب محفوظون حالياً في شعبة (${escapeHtml(activeTeacherSection)}).</td></tr>`;
-      return;
-    }
+    const rowsHtml = !currentDisplayedRows.length
+      ? `<tr><td colspan="10" style="text-align:center; color:#56739e; padding:18px; font-weight:700;">لا يوجد طلاب محفوظون حالياً في شعبة (${escapeHtml(activeTeacherSection)}).</td></tr>`
+      : currentDisplayedRows.map((r, idx) => {
+          const hasScore = r.present && typeof r.score === "number" && typeof r.total === "number" && r.total > 0;
+          const scoreText = hasScore ? `${r.score} / ${r.total}` : (r.present ? "حاضر فقط" : "—");
+          const صحخطأText = hasScore ? `<span class="ok">${r.correctCount}</span> / <span class="bad">${r.wrongCount}</span>` : "—";
+          const statusBadge = r.present ? `<span class="chip chip-ok">حاضر</span>` : `<span class="chip chip-bad">غائب</span>`;
 
-    tbody.innerHTML = currentDisplayedRows.map((r, idx) => {
-      const hasScore = r.present && typeof r.score === "number" && typeof r.total === "number" && r.total > 0;
-      const scoreText = hasScore ? `${r.score} / ${r.total}` : (r.present ? "حاضر فقط" : "—");
-      const صحخطأText = hasScore ? `<span class="ok">${r.correctCount}</span> / <span class="bad">${r.wrongCount}</span>` : "—";
-      const statusBadge = r.present ? `<span class="chip chip-ok">حاضر</span>` : `<span class="chip chip-bad">غائب</span>`;
+          return `
+            <tr>
+              <td><strong>${idx + 1}</strong></td>
+              <td>${escapeHtml(r.studentCode)}</td>
+              <td><strong>${escapeHtml(r.studentName)}</strong></td>
+              <td>${escapeHtml(r.grade)}</td>
+              <td>${escapeHtml(r.branch)}</td>
+              <td>${statusBadge}</td>
+              <td><strong>${scoreText}</strong></td>
+              <td>${صحخطأText}</td>
+              <td><span class="chip chip-eval">${escapeHtml(r.evaluation)}</span></td>
+              <td style="display:flex; gap:6px; flex-wrap:wrap;">
+                ${hasScore ? `<button type="button" class="small-btn" onclick="showStudentDetails(${idx})">عرض الإجابات</button>` : `<span class="hint" style="align-self:center;">${r.present ? "لم يؤدِّ الاختبار" : "بانتظار الحضور"}</span>`}
+                <button type="button" class="small-btn danger-soft" onclick="deleteStudentIndividual(${idx})">حذف فردي</button>
+              </td>
+            </tr>
+          `;
+        }).join("");
 
-      return `
-        <tr>
-          <td><strong>${idx + 1}</strong></td>
-          <td>${escapeHtml(r.studentCode)}</td>
-          <td><strong>${escapeHtml(r.studentName)}</strong></td>
-          <td>${escapeHtml(r.grade)}</td>
-          <td>${escapeHtml(r.branch)}</td>
-          <td>${statusBadge}</td>
-          <td><strong>${scoreText}</strong></td>
-          <td>${صحخطأText}</td>
-          <td><span class="chip chip-eval">${escapeHtml(r.evaluation)}</span></td>
-          <td style="display:flex; gap:6px; flex-wrap:wrap;">
-            ${hasScore ? `<button type="button" class="small-btn" onclick="showStudentDetails(${idx})">عرض الإجابات</button>` : `<span class="hint" style="align-self:center;">${r.present ? "لم يؤدِّ الاختبار" : "بانتظار الحضور"}</span>`}
-            <button type="button" class="small-btn danger-soft" onclick="deleteStudentIndividual(${idx})">حذف فردي</button>
-          </td>
-        </tr>
-      `;
-    }).join("");
+    document.getElementById("sectionTablesContainer").innerHTML = `
+      <div class="sub-stage-card" style="margin-top:0;">
+        <div class="sub-stage-header">
+          <h3 class="sub-stage-title">جدول خاص بـ: الصف ${escapeHtml(secInfo.grade)} — شعبة ${escapeHtml(secInfo.branch)} (${escapeHtml(activeTeacherSection)})</h3>
+          <span class="chip chip-eval">${currentDisplayedRows.length} طالب</span>
+        </div>
+        <div class="table-wrap" style="margin-bottom:0;">
+          <table>
+            <thead>
+              <tr>
+                <th>التسلسل</th>
+                <th>الرمز الخاص</th>
+                <th>اسم الطالب</th>
+                <th>الصف</th>
+                <th>الشعبة</th>
+                <th>الحضور</th>
+                <th>النتيجة</th>
+                <th>صح / خطأ</th>
+                <th>التقييم</th>
+                <th>التفاصيل وحذف فردي</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      </div>
+    `;
   }
 
   window.showStudentDetails = function (index) {
@@ -2816,7 +2085,7 @@ ${scientificText.slice(0, 12000)}
     document.getElementById("studentDetailsBox").innerHTML = `
       <div class="q-box" style="background:#f5f9ff;">
         <h3>تفاصيل تقييم الطالب (مرجع المدرس): ${escapeHtml(rec.studentName)} (${escapeHtml(rec.sectionFull)} • الرمز: ${escapeHtml(rec.studentCode)})</h3>
-        <p class="hint">التاريخ: ${escapeHtml(selectedDateKey)} • الدرجة: <strong>${rec.score} / ${rec.total}</strong> • التقييم: <strong class="ok">${escapeHtml(rec.evaluation)}</strong></p>
+        <p class="hint">التاريخ: ${escapeHtml(selectedDateKey)} • النتيجة: <strong>${rec.score} / ${rec.total}</strong> • التقييم: <strong class="ok">${escapeHtml(rec.evaluation)}</strong></p>
         ${(rec.details || []).map((d, i) => `
           <div class="q-box" style="margin-top:8px;">
             <div dir="auto"><strong>س${i + 1}:</strong> ${escapeHtml(d.question)}</div>
@@ -2956,16 +2225,25 @@ ${scientificText.slice(0, 12000)}
 
       const matching = snap.docs
         .map((d) => ({ id: d.id, ...d.data() }))
-        .filter((s) => normalizeSectionName(s.sectionFull, s.grade, s.branch) === sectionFull && s.dateKey === todayKey && String(s.lectureText || "").trim().length > 0)
+        .filter((s) => {
+          const sSec = normalizeSectionName(s.sectionFull, s.grade, s.branch);
+          const sGrade = (s.grade || parseGradeAndBranch(sSec).grade).trim();
+          return sSec === sectionFull && sGrade === grade && s.dateKey === todayKey && String(s.lectureText || "").trim().length > 0;
+        })
         .sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
 
       const chosen = matching[0];
       if (!chosen) {
-        quizArea.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">لا توجد مادة اختبار مضافة لشعبتك بهذا الرمز اليوم (أو تم حذفها من المدرس).</span></div>`;
+        quizArea.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">لا توجد مادة اختبار مضافة لشعبتك (${escapeHtml(sectionFull)}) بهذا الرمز اليوم.</span></div>`;
         return;
       }
 
-      const pool = Array.isArray(chosen.questions) ? chosen.questions : [];
+      const pool = (Array.isArray(chosen.questions) ? chosen.questions : []).filter((q) => {
+        const qSec = normalizeSectionName(q.sectionFull, q.grade, q.branch);
+        const qGrade = (q.grade || parseGradeAndBranch(qSec).grade).trim();
+        return qSec === sectionFull && qGrade === grade;
+      });
+
       const requestedPerStudent = Number(chosen.studentQuestionCount) || Math.min(5, pool.length || 1);
       const assignedCounts = { ...(chosen.assignedCounts || {}) };
 
@@ -2978,7 +2256,7 @@ ${scientificText.slice(0, 12000)}
       );
 
       if (!pickedQuestions.length) {
-        quizArea.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">لا توجد أسئلة فعّالة حالياً؛ يرجى رفع ملف المادة وتوليد الأسئلة من لوحة المدرس.</span></div>`;
+        quizArea.innerHTML = `<div class="info-callout" style="background:var(--danger-bg); border-color:#fca5a5;"><span class="bad">!</span><span class="bad">لا توجد أسئلة فعّالة حالياً لشعبتك؛ يرجى توليد الأسئلة من لوحة المدرس.</span></div>`;
         return;
       }
 
@@ -3017,11 +2295,9 @@ ${scientificText.slice(0, 12000)}
             `;
           }
 
-          const placeholderTxt = item.type === "enum"
-            ? "اكتب النقاط بأسلوبك أو كما وردت في الملخص..."
-            : item.type === "def"
-              ? "اكتب المعنى أو الفكرة بأسلوبك..."
-              : "اكتب إجابتك...";
+          const placeholderTxt = item.type === "def"
+            ? "اكتب المعنى أو الشرح بأسلوبك..."
+            : "اكتب إجابتك...";
 
           return `
             <div class="q-box">
@@ -3061,7 +2337,7 @@ ${scientificText.slice(0, 12000)}
         studentAnswer = textEl ? textEl.value.trim() : "";
       }
 
-      const graded = await gradeSingleAnswerEmbeddedAi(item, studentAnswer, currentLoadedLectureContext);
+      const graded = await gradeSingleAnswerWithGemini(item, studentAnswer, currentLoadedLectureContext);
       if (graded.isCorrect) correctCount++;
       else wrongCount++;
 
@@ -3106,7 +2382,7 @@ ${scientificText.slice(0, 12000)}
         <h3>تم حفظ نتيجة الاختبار اليومي والتقييم بنجاح</h3>
         <p>الطالب: <strong>${escapeHtml(profile.name)}</strong> • الشعبة: <strong>${escapeHtml(profile.sectionFull)}</strong> • الرمز: <strong>${escapeHtml(profile.personalCode)}</strong></p>
         <p>اليوم والتاريخ: <strong>${escapeHtml(dayInfo.dayName)} — ${dateKey}</strong></p>
-        <p>الدرجة: <strong>${score} / ${total}</strong> • التقييم: <span class="ok">${escapeHtml(evaluation)}</span></p>
+        <p>النتيجة: <strong>${score} / ${total}</strong> • التقييم: <span class="ok">${escapeHtml(evaluation)}</span></p>
         <p class="ok">الإجابات الصحيحة: ${correctCount}</p>
         <p class="bad">الإجابات الخاطئة: ${wrongCount}</p>
       </div>
@@ -3125,4 +2401,3 @@ ${scientificText.slice(0, 12000)}
 </script>
 </body>
 </html>
-
